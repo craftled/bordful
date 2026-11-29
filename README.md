@@ -95,8 +95,30 @@ See [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Bordful is [MIT licensed](LICENSE).
 
+## Sponsors
+
+Bordful is supported by these open source programs.
+
+<p>
+  <a href="https://neon.com"
+    ><img src=".github/assets/neon.svg" alt="Neon" height="40"></a
+  >
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://sentry.io">
+    <picture>
+      <source
+        media="(prefers-color-scheme: dark)"
+        srcset=".github/assets/sentry-logo-white.svg"
+      >
+      <source
+        media="(prefers-color-scheme: light)"
+        srcset=".github/assets/sentry-logo-black.svg"
+      >
+      <img src=".github/assets/sentry-logo-black.svg" alt="Sentry" height="40">
+    </picture>
+  </a>
+</p>
+
 ## Built by Craftled
 
 Built by [Craftled](https://craftled.com).
-
-Error monitoring sponsored by [Sentry](https://sentry.io).
