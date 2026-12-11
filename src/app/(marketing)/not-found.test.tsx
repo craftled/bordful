@@ -44,7 +44,7 @@ test("marketing not found is branded when the flag is on", () => {
   ).toBe("/");
 });
 
-test("marketing not found links phones to the homepage, Docs, Pricing and Showcase", () => {
+test("marketing not found links phones to the homepage, Docs and Showcase", () => {
   process.env.BORDFUL_MARKETING = "true";
   render(<NotFound />);
 
@@ -58,7 +58,6 @@ test("marketing not found links phones to the homepage, Docs, Pricing and Showca
   ).toBe("/docs");
   for (const [label, href] of [
     ["Docs", "/docs"],
-    ["Pricing", "/pricing"],
     ["Showcase", "/showcase"],
   ] as const) {
     expect(

@@ -46,7 +46,7 @@ export const wpJobManager = defineAlternative({
     },
     {
       text: "You want the code and the Postgres database on your own accounts, under the MIT license.",
-      sources: ["bordful-readme", "bordful-pricing"],
+      sources: ["bordful-readme"],
     },
     {
       text: "You do not want an empty board on launch day. A fresh deploy shows sample jobs, and you can connect a Bordfeed feed later.",
@@ -88,7 +88,7 @@ export const wpJobManager = defineAlternative({
       },
       bordful: {
         text: "Free and open source under the MIT license.",
-        sources: ["bordful-readme", "bordful-pricing"],
+        sources: ["bordful-readme"],
       },
     },
     {
@@ -120,8 +120,8 @@ export const wpJobManager = defineAlternative({
         sources: ["wpjm-home", "wpjm-bundle"],
       },
       bordful: {
-        text: "Free. Optional Custom Setup is $999 once.",
-        sources: ["bordful-pricing"],
+        text: "Free.",
+        sources: ["bordful-readme"],
       },
     },
     {
@@ -173,7 +173,7 @@ export const wpJobManager = defineAlternative({
     {
       label: "Core software",
       competitor: { text: "Free.", sources: ["wporg"] },
-      bordful: { text: "Free.", sources: ["bordful-pricing"] },
+      bordful: { text: "Free.", sources: ["bordful-readme"] },
     },
     {
       label: "Paid extras",
@@ -183,7 +183,7 @@ export const wpJobManager = defineAlternative({
       },
       bordful: {
         text: "None. Every feature is in the free template.",
-        sources: ["bordful-pricing"],
+        sources: ["bordful-readme"],
       },
     },
     {
@@ -192,7 +192,7 @@ export const wpJobManager = defineAlternative({
         text: "No standalone add-on prices on the pages we checked. See the vendor site.",
         sources: ["wpjm-bundle", "wpjm-spl", "wpjm-wcpl"],
       },
-      bordful: { text: "Not applicable.", sources: ["bordful-pricing"] },
+      bordful: { text: "Not applicable.", sources: ["bordful-readme"] },
     },
     {
       label: "Setup help",
@@ -201,8 +201,8 @@ export const wpJobManager = defineAlternative({
         sources: ["wpjm-bundle"],
       },
       bordful: {
-        text: "Custom Setup, $999 once: installation, custom domain, a 1-hour consultation and 1 year of Bordfeed Pro.",
-        sources: ["bordful-pricing"],
+        text: "Deploy docs and the public GitHub repository. No paid setup or support.",
+        sources: ["bordful-deploy", "bordful-readme"],
       },
     },
     {
@@ -271,8 +271,8 @@ export const wpJobManager = defineAlternative({
     {
       question: "Bordful vs WP Job Manager: which costs less?",
       answer:
-        "Both are free at the core. WP Job Manager's Pro Bundle of add-ons starts at $159 per year. Bordful has no paid add-ons, and Custom Setup is an optional $999 one-time fee. With either, you pay for your own hosting.",
-      sources: ["wpjm-home", "wpjm-bundle", "bordful-pricing", "bordful-faq"],
+        "Both are free at the core. WP Job Manager's Pro Bundle of add-ons starts at $159 per year. Bordful has no paid add-ons or paid services of its own. With either, you pay for your own hosting.",
+      sources: ["wpjm-home", "wpjm-bundle", "bordful-readme", "bordful-faq"],
     },
     {
       question: "Can I import my WP Job Manager listings into Bordful?",
@@ -296,8 +296,8 @@ export const wpJobManager = defineAlternative({
     {
       question: "Do I need to code to run Bordful?",
       answer:
-        "Some. The Deploy button sets up Vercel, Neon Postgres and Vercel Blob for you, but updates and changes happen in a Git repository. If you would rather not, Custom Setup installs it for you for $999 once.",
-      sources: ["bordful-deploy", "bordful-pricing"],
+        "Some. The Deploy button sets up Vercel, Neon Postgres and Vercel Blob for you, but updates and changes happen in a Git repository.",
+      sources: ["bordful-deploy"],
     },
   ],
   sources: [
@@ -362,13 +362,6 @@ export const wpJobManager = defineAlternative({
       title: "WordPress Tools > Export documentation",
       url: "https://wordpress.org/documentation/article/tools-export-screen/",
       fact: "Export writes a WXR (XML) file with posts, custom post types, custom fields, taxonomies and users.",
-      checkedOn: "2026-11-16",
-    },
-    {
-      id: "bordful-pricing",
-      title: "Bordful pricing",
-      url: "https://bordful.com/pricing",
-      fact: "Open Source is free under the MIT license. Custom Setup is $999 once with installation, custom domain, a 1-hour consultation and 1 year of Bordfeed Pro.",
       checkedOn: "2026-11-16",
     },
     {

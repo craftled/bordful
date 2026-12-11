@@ -163,7 +163,7 @@ export function mergeVary(vary: string | null, token: string): string {
 
 // "/pages-md/<path>" for every ".md" URL (known pages serve markdown, the
 // rest get the route's plain-text 404) and for the HTML URL of a page with a
-// markdown version ("/pricing", "/", "/alternatives/wp-job-manager") when
+// markdown version ("/features", "/", "/alternatives/wp-job-manager") when
 // acceptsMarkdown(accept). Docs paths go through docsMarkdownRewrite
 // first. A path with a broken percent escape returns null before any rewrite
 // (see the comment inside). Otherwise null.
