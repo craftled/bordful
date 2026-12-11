@@ -10,7 +10,7 @@ Stay on the [airtable branch](https://github.com/craftled/bordful/tree/airtable)
 
 Read [Changelog](CHANGELOG.md) before you merge. Breaking notes are listed there.
 
-1.0 requires Node.js 26 LTS. `engines.node` is `^26.13.1` (Payload 4.0.0-beta.12 needs 26.13.1 or later), which overrides the Node.js version in your Vercel project settings, so the next deploy runs on Node 26. Built-in fetch then uses HTTP/2. Set the Vercel environment variable `VERCEL_FETCH_DISABLE_H2=1` to keep HTTP/1.1.
+1.0 requires Node.js 26 LTS. `engines.node` is `^26.13.1` (Payload 4 betas need 26.13.1 or later), which overrides the Node.js version in your Vercel project settings, so the next deploy runs on Node 26. Built-in fetch then uses HTTP/2. Set the Vercel environment variable `VERCEL_FETCH_DISABLE_H2=1` to keep HTTP/1.1.
 
 ### Upgrade command
 
@@ -52,6 +52,14 @@ bun run check
 ```
 
 Then push and deploy. Migrations run on deploy.
+
+### Payload beta.14 migration
+
+Payload 4.0.0-beta.14 changes how Postgres stores the rows of array fields, so the update includes a one-way data migration (`payload_beta_14_row_ids`). Before you deploy it:
+
+- Back up your database. Neon branches and snapshots both work.
+- Expect it to run during the deploy's build, while the old deployment is still serving. Once it has run, the old code can no longer sign users in, so a failed build leaves the board broken until you fix it and redeploy. There is no `down`; to go back, restore the backup.
+- If you added array or block fields, or your own migrations, generate your own row-ID migration with `bun run payload migrate:create <name> --file @payloadcms/db-postgres/row-ids` before you deploy. The migration stops if the affected tables have custom indexes, triggers, grants or outside foreign keys.
 
 ### By hand
 

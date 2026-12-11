@@ -139,16 +139,16 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_CD9CA795".
+ * via the `definition` "LexicalNodes_A61051A9".
  */
-export type LexicalNodes_CD9CA795 =
+export type LexicalNodes_A61051A9 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_CD9CA795>
+  | SerializedParagraphNode<LexicalNodes_A61051A9>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
-  | SerializedQuoteNode<LexicalNodes_CD9CA795>
+  | SerializedQuoteNode<LexicalNodes_A61051A9>
   | SerializedRelationshipNode<
       | 'users'
       | 'companies'
@@ -160,11 +160,11 @@ export type LexicalNodes_CD9CA795 =
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_CD9CA795, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_CD9CA795, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_CD9CA795>
-  | SerializedListItemNode<LexicalNodes_CD9CA795>
-  | SerializedHeadingNode<LexicalNodes_CD9CA795>;
+  | SerializedAutoLinkNode<LexicalNodes_A61051A9, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_A61051A9, LexicalLinkFields>
+  | SerializedListNode<LexicalNodes_A61051A9>
+  | SerializedListItemNode<LexicalNodes_A61051A9>
+  | SerializedHeadingNode<LexicalNodes_A61051A9>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -297,15 +297,9 @@ export interface User {
         refreshedAt?: string | null;
         label?: string | null;
         type?: string | null;
-        metadata?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
+        metadata?: {
+          [k: string]: unknown;
+        } | null;
       }[]
     | null;
   password?: string | null;
@@ -403,7 +397,7 @@ export interface Company {
   careersUrl?: string | null;
   linkedinUrl?: string | null;
   twitterUrl?: string | null;
-  description?: LexicalRichText<LexicalNodes_CD9CA795> | null;
+  description?: LexicalRichText<LexicalNodes_A61051A9> | null;
   industry?: string | null;
   location?: string | null;
   headcount?: number | null;
@@ -437,7 +431,7 @@ export interface Job {
    * A short plain-text summary of the role. Board search matches it.
    */
   summary?: string | null;
-  description?: LexicalRichText<LexicalNodes_CD9CA795> | null;
+  description?: LexicalRichText<LexicalNodes_A61051A9> | null;
   applyUrl?: string | null;
   applyEmail?: string | null;
   applyMethod?: string | null;
