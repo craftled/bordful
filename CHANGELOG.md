@@ -54,6 +54,8 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Fixed
 
+- Only an admin can unlock a locked account. Payload lets any signed-in user do it by default, so an editor could keep unlocking an admin and go on guessing the password.
+- First sign-ups sent at the same moment on an empty board no longer all become admin. One creates the admin and the rest are refused.
 - No more `SECURITY WARNING` about SSL modes in the logs. A `DATABASE_URL` with `sslmode=require` (what Neon gives you), `prefer` or `verify-ca` is now passed to Postgres as `sslmode=verify-full`. That is how pg already treated it, and it stays that way when pg 9 makes `require` mean something weaker.
 - Links no longer prefetch. Pages render per request and have no loading boundary, so a prefetch only returned the route tree while costing one server invocation per link in view (about 40 on `/jobs`). Search prefetches also failed with a 429 behind the firewall bot challenge. Clicks navigate as before. Links use `AppLink` from `@/components/app-link`, and lint rejects a direct `next/link` import.
 - The `/jobs.md` markdown had an empty heading when the board title was blank. It now uses "Latest jobs", like the page. It also no longer leaves a blank paragraph for an empty description, and the company, location and type in job rows are spaced. Docs markdown no longer has a double blank line after the llms.txt note.
