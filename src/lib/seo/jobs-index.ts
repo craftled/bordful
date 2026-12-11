@@ -21,6 +21,7 @@ export function jobsIndexMetadata(input: {
     alternates: {
       canonical: url,
       types: {
+        "application/atom+xml": `${siteUrl}/atom.xml`,
         "application/feed+json": `${siteUrl}/feed.json`,
         "application/rss+xml": `${siteUrl}/feed.xml`,
         // Served only on a marketing build; a fork gets no link to a 404.

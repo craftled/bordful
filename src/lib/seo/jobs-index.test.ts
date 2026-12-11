@@ -15,6 +15,7 @@ test("the jobs index advertises the feeds and a description", () => {
   expect(marketing.alternates).toEqual({
     canonical: "https://bordful.com/jobs",
     types: {
+      "application/atom+xml": "https://bordful.com/atom.xml",
       "application/feed+json": "https://bordful.com/feed.json",
       "application/rss+xml": "https://bordful.com/feed.xml",
       "text/markdown": "https://bordful.com/jobs.md",
@@ -43,6 +44,7 @@ test("the jobs index advertises the feeds and a description", () => {
   expect(fork.twitter).toMatchObject({ card: "summary" });
   // A fork serves no markdown, so it links to none.
   expect(fork.alternates?.types).toEqual({
+    "application/atom+xml": "https://jobs.example/atom.xml",
     "application/feed+json": "https://jobs.example/feed.json",
     "application/rss+xml": "https://jobs.example/feed.xml",
   });

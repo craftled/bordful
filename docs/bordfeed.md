@@ -6,7 +6,7 @@ A new board starts in sample mode. Connecting Bordfeed replaces those sample job
 
 On first boot, Bordful loads up to 20 jobs from the template in `board.defaultTemplateId` (default `fully-remote`). That template id is stored on first boot, so a board that upgrades keeps its earlier template. The daily cron at 06:00 UTC refreshes them. See [Deploy](deploy.md).
 
-Sample jobs use origin `bordfeed_sample`. They are `noindex`. They are left out of the sitemap, the RSS and JSON feeds, and JobPosting JSON-LD. They are never included in alert emails.
+Sample jobs use origin `bordfeed_sample`. They are `noindex`. They are left out of the sitemap, the RSS, Atom and JSON feeds, and JobPosting JSON-LD. They are never included in alert emails.
 
 The footer shows a "Jobs by Bordfeed" link while the board is in sample mode. You can hide that credit only when the connection state is `connected`.
 

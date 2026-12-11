@@ -1,13 +1,9 @@
 import { resolveServerUrl } from "@/config/server-url";
 import { getSiteSettings } from "@/lib/read";
-import type { SiteSettingsView } from "@/lib/read/types";
 import { FEED_CACHE_CONTROL } from "@/lib/seo/feed-cache";
+import { feedDescription } from "@/lib/seo/feed-description";
 import { getFeedJobs } from "@/lib/seo/queries";
 import { buildRssFeed } from "@/lib/seo/rss";
-
-function channelDescription(settings: SiteSettingsView): string {
-  return settings.board.description || settings.tagline || settings.name;
-}
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +15,7 @@ export async function GET() {
   const siteUrl = resolveServerUrl();
   const body = buildRssFeed({
     jobs,
-    siteDescription: channelDescription(settings),
+    siteDescription: feedDescription(settings),
     siteName: settings.name,
     siteUrl,
   });

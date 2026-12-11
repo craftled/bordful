@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 
-import { GET as getAtom } from "@/app/atom.xml/route";
 import {
   isThinArchive,
   MIN_INDEXED_ARCHIVE_JOBS,
@@ -14,6 +13,7 @@ import {
   sampleRemoteDataAnalystJob,
 } from "../../../tests/fixtures/board";
 
+import { buildAtomEntry, buildAtomFeed } from "./atom";
 import { buildJobPostingJsonLd } from "./job-posting";
 import { buildJsonFeed } from "./json-feed";
 import { truncateAtWord } from "./plaintext";
@@ -456,12 +456,78 @@ test("feed descriptions do not split a code point", () => {
   expect(truncateAtWord(over, 500).includes("\uFFFD")).toBe(false);
 });
 
-test("atom.xml redirects to the RSS feed", async () => {
-  const response = await getAtom(new Request("https://board.example/atom.xml"));
-  expect(response.status).toBe(301);
-  expect(response.headers.get("location")).toBe(
-    "https://board.example/feed.xml"
+test("Atom feed is deterministic, newest first and names its own URL", () => {
+  const input = {
+    jobs: [designerFeed, backendFeed],
+    siteDescription: "Example Board",
+    siteName,
+    siteUrl,
+  };
+  const feed = buildAtomFeed(input);
+
+  expect(feed).toBe(buildAtomFeed(input));
+  expect(
+    feed.startsWith(
+      '<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Example Board</title><subtitle>Example Board</subtitle>'
+    )
+  ).toBe(true);
+  expect(feed).toContain(
+    '<link rel="self" type="application/atom+xml" href="https://board.example/atom.xml"/>'
   );
+  expect(feed).toContain(
+    '<link rel="alternate" type="text/html" href="https://board.example/"/><id>https://board.example/</id><updated>2026-10-21T09:00:00Z</updated>'
+  );
+  expect(feed.indexOf("example-product-designer")).toBeLessThan(
+    feed.indexOf("example-senior-backend-engineer")
+  );
+  expect(feed.endsWith("</entry></feed>")).toBe(true);
+});
+
+const ATOM_UPDATED =
+  /<updated>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z<\/updated>/u;
+
+test("Atom entry carries id, dates, author and escaped text", () => {
+  const named = feedJob(
+    { ...backendList, title: 'R&D <Lead> "Ops"' },
+    "Needs <care> & time."
+  );
+  const entry = buildAtomEntry(named, siteUrl, "2026-10-21T09:00:00Z");
+
+  expect(entry).toContain(
+    "<title>R&amp;D &lt;Lead&gt; &quot;Ops&quot; at Example Co</title>"
+  );
+  expect(entry).toContain(
+    '<link rel="alternate" type="text/html" href="https://board.example/jobs/example-senior-backend-engineer"/>'
+  );
+  expect(entry).toContain(
+    "<id>https://board.example/jobs/example-senior-backend-engineer</id>"
+  );
+  expect(entry).toMatch(ATOM_UPDATED);
+  expect(entry).toContain("<author><name>Example Co</name></author>");
+  expect(entry).toContain(
+    '<summary type="text">Needs &lt;care&gt; &amp; time.</summary>'
+  );
+});
+
+test("Atom feed with no dated job uses the epoch, not the clock", () => {
+  const undated = { ...backendFeed, publishedAt: null };
+  const feed = buildAtomFeed({
+    jobs: [undated],
+    siteDescription: "Example Board",
+    siteName,
+    siteUrl,
+  });
+
+  expect(feed).toContain("<updated>1970-01-01T00:00:00Z</updated>");
+  expect(feed).not.toContain("<published>");
+  expect(
+    buildAtomFeed({
+      jobs: [],
+      siteDescription: "Example Board",
+      siteName,
+      siteUrl,
+    })
+  ).toContain("<updated>1970-01-01T00:00:00Z</updated></feed>");
 });
 
 test("an archive below MIN_INDEXED_ARCHIVE_JOBS is noindex and left out of the sitemap", () => {

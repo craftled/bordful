@@ -50,7 +50,7 @@ export const ABOUT_CONTENT: AboutContent = {
       "Bordful is an open-source job board template. Deploy it and a board with real sample jobs from Bordfeed is live in about two minutes. From there you can connect your own Bordfeed feed, post jobs through a Stripe payment link, and send email alerts with Resend.",
     ],
     [
-      "The board also publishes RSS and JSON feeds, and each public job can carry JobPosting JSON-LD.",
+      "The board also publishes RSS, Atom and JSON feeds, and each public job can carry JobPosting JSON-LD.",
     ],
   ],
   cards: [
