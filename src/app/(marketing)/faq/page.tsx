@@ -19,8 +19,8 @@ export const metadata: Metadata = marketingPageMetadata({
   title: "FAQ",
 });
 
-// The questions live in the shared Faq component, so the home page, pricing
-// and this page never drift apart.
+// The questions live in the shared Faq component, so the home page and this
+// page never drift apart.
 export default async function FaqPage() {
   assertMarketingEnabled();
   const nonce = (await headers()).get("x-nonce") ?? undefined;

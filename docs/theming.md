@@ -23,7 +23,7 @@ Ten keys, each `#rrggbb`:
 | `border` | `#e4e4e3` |
 | `ring` | `#161616` |
 
-Each color field shows the value, a swatch, and Reset to default. Paired fields show a contrast hint: background with foreground, primary with primary foreground, muted with muted foreground, and accent with accent foreground. The hint reads "Low contrast" when the ratio is below 4.5. Border and ring have no pair.
+Each color field shows the value, a swatch, and Reset to default. Paired fields show a contrast hint: background with foreground, primary with primary foreground, muted with muted foreground, and accent with accent foreground. The hint shows the ratio (for example `4.7:1`) and adds "Low contrast" when it is below 4.5. Border and ring have no pair.
 
 ## Fonts
 

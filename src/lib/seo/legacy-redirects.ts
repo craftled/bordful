@@ -1,7 +1,7 @@
 import { isMarketingEnabled } from "../../config/flags";
 
-// Old bordful.com URLs from the pre-rebuild marketing site. The
-// demo.bordful.com host rule stays in vercel.json and is not listed here.
+// Old bordful.com URLs: the pre-rebuild marketing site, plus /pricing
+// since the pricing page was dropped. The demo.bordful.com host rule stays in vercel.json and is not listed here.
 export const legacyRedirects = [
   { destination: "/", source: "/blog", statusCode: 301 },
   { destination: "/", source: "/blog/:path*", statusCode: 301 },
