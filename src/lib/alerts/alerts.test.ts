@@ -256,6 +256,31 @@ test("selectDigestJobs goes by when a late import reached the board", () => {
   ).toEqual(["draft-published-later", "late"]);
 });
 
+test("selectDigestJobs keeps a late import when the digest is full", () => {
+  const jobs = Array.from({ length: 25 }, (_, index) =>
+    card({
+      addedAt: "2026-10-22T09:00:00.000Z",
+      publishedAt: "2026-10-22T09:00:00.000Z",
+      slug: `on-time-${index}`,
+    })
+  );
+  jobs.push(
+    card({
+      addedAt: "2026-10-22T10:00:00.000Z",
+      publishedAt: "2026-10-15T09:00:00.000Z",
+      slug: "late",
+    })
+  );
+
+  const picked = selectDigestJobs(
+    jobs,
+    { query: {}, watermark: "2026-10-22T08:00:00.000Z" },
+    now
+  ).map((job) => job.slug);
+  expect(picked).toHaveLength(20);
+  expect(picked[0]).toBe("late");
+});
+
 test("matchesAlertQuery uses the board salary edges and visa words", () => {
   const bands = [
     card({ salaryMaxUsd: 49_999, salaryMinUsd: 49_999, slug: "under" }),
