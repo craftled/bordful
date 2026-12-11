@@ -1,0 +1,20 @@
+.notice {
+  margin-block-end: var(--spacer-4);
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacer-1) var(--spacer-3);
+  align-items: center;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Payload lets a banner icon shrink when the text beside it wraps. */
+.notice svg {
+  flex-shrink: 0;
+}
