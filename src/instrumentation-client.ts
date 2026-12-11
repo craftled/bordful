@@ -1,6 +1,7 @@
 import { initBotId } from "botid/client/core";
 import type { EnvRecord } from "@/lib/sentry/config";
 import { clientInitOptions } from "@/lib/sentry/config";
+import { isTokenPage } from "@/lib/sentry/scrub";
 
 // BotID only works on Vercel: off Vercel its challenge script 404s and the
 // protected fetch rejects, which would break signup on self-hosted forks.
@@ -33,7 +34,11 @@ const sentryOptions = clientInitOptions(sentryEnv);
 // then is dropped, which only costs one navigation span.
 let sentryClient: typeof import("@/lib/sentry/client-sdk") | null = null;
 
-if (process.env.NEXT_PUBLIC_SENTRY_DSN && sentryOptions) {
+if (
+  process.env.NEXT_PUBLIC_SENTRY_DSN &&
+  sentryOptions &&
+  !isTokenPage(window.location.pathname)
+) {
   const options = sentryOptions;
   const { replay, ...initOptions } = options;
   // Replay (rrweb) is about half the SDK, so it is a separate import that only
