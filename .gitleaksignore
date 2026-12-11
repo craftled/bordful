@@ -5,3 +5,8 @@ ee5324f748e63a715b8615a20881f9c1597fc02f:src/storage/media-storage.test.ts:gener
 # name 'MLKEM768-X25519' in a SubtleCrypto example. Not a secret.
 d1be743702f163e93e179b8e556cbabd167a3201:.agents/skills/modern-web-guidance/guides/security/client-side-encryption.md:generic-api-key:187
 d1be743702f163e93e179b8e556cbabd167a3201:.agents/skills/modern-web-guidance/guides/security/client-side-encryption.md:generic-api-key:201
+# Airtable personal access token committed in .env.development on 2024-12-11
+# (9116f2f) and removed in 562f197. Checked in Airtable on 2026-12-11: its token
+# ID (patGEFeOj6G17CKyN) is no longer in the account's personal access tokens,
+# so it no longer works. gitleaks 8.30.1 added the rule that flags it.
+9116f2ff5a485a34fb0c68f34f004e7496b95f78:.env.development:airtable-personnal-access-token:1
