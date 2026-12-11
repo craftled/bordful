@@ -9,12 +9,12 @@ The page (`/post`) and the nav item stay hidden until you set a payment link and
 1. In Stripe, create a payment link. Use test mode first.
 2. Add custom fields for job title, company, and apply URL.
 3. Set the after-payment redirect to `{your site}/post/thanks` (for example `https://board.example/post/thanks`).
-4. In Site settings, Post a Job, paste the link into Payment link URL. The link must be `https`.
-5. Set a price label (for example `$99`). The label is display text. Stripe charges whatever the payment link charges.
-6. Leave duration at 30 days, or set 1 to 365.
-7. Enable Post a Job.
+4. In Site settings, Post Job, paste the link into Payment Link Url. The link must be `https`.
+5. Set Price Label (for example `$99`). The label is display text. Stripe charges whatever the payment link charges. It is optional: with it empty the button reads "Post a job", otherwise "Post a job for $99".
+6. Leave Duration Days at 30, or set 1 to 365. A change applies to jobs you publish afterwards, not to listings that are already live.
+7. Enable Post Job.
 
-Enabling requires a payment link. After that, the nav item "Post a job" appears, and `/post` shows the price, the duration ("Listed for 30 days"), and a link to the payment URL.
+Enabling requires a payment link. After that, the nav item and the footer link "Post a job" appear, and `/post` shows the price, the duration ("Listed for 30 days"), and a link to the payment URL. A Stripe test-mode link (a `buy.stripe.com` or `checkout.stripe.com` path that starts with `/test_`) shows a test-mode notice on `/post`.
 
 `/post/thanks` is the page visitors see after Stripe redirects them. It is `noindex`.
 
@@ -23,16 +23,16 @@ Enabling requires a payment link. After that, the nav item "Post a job" appears,
 When a payment arrives, open the Stripe receipt and create the job in `/admin`:
 
 1. Set Origin to `paid`.
-2. Put the Stripe payment id in Payment reference.
+2. Put the Stripe payment id in Payment Reference.
 3. Fill the listing, including the apply URL from the custom field.
 4. Publish it.
 
-Publishing a paid job sets Valid through to the publish time plus `durationDays` (30 days by default).
+Saving a published `paid` job that has no Valid Through sets it to the publish time plus Duration Days (30 days by default).
 
 ## Expiry
 
-The expire cron runs daily at 05:30 UTC (`/api/cron/expire`). It unpublishes jobs whose Valid through is in the past. The row stays in the admin as a draft.
+The expire cron runs daily at 05:30 UTC (`/api/cron/expire`). It unpublishes jobs whose Valid Through is in the past. The row stays in the admin as a draft.
 
-To extend a listing, edit Valid through and publish again. A date you set is kept. The hook does not overwrite it with a new 30 day window. Publishing a draft with a Valid through in the past shows an error until you set a future date. This applies to every origin. To end a live listing early, unpublish it or set Valid through to a past date.
+To extend a listing, edit Valid Through and publish again. A date you set is kept. The hook does not overwrite it with a new 30 day window. When someone signed in to the admin publishes a draft with a Valid Through in the past, the admin shows an error until they set a future date. This applies to every origin. Writes from the Bordfeed sync and the crons are exempt. To end a live listing early, unpublish it or set Valid Through to a past date.
 
-Other origins are not given a duration by this feature. The same cron still unpublishes them when Valid through is set and has passed.
+Other origins are not given a duration by this feature. The same cron still unpublishes them when Valid Through is set and has passed.

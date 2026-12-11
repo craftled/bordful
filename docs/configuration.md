@@ -41,7 +41,7 @@ An extra CSP origin is an origin, not a URL path. `https://cdn.example.com` is t
 
 The script policy uses a per-request nonce with `'strict-dynamic'`. Browsers that support `'strict-dynamic'` (all current ones) ignore origin lists in `script-src`, so listing a host does not let a plain `<script src>` tag from it run. A script runs when it carries the page nonce or when an already trusted script inserts it. `extraScriptOrigins` only matters for older browsers without `'strict-dynamic'`.
 
-The rest of the policy has no option. `img-src` allows only the board itself, `blob:` and `data:` URLs, Vercel Blob (`*.public.blob.vercel-storage.com`), `bordfeed.com` and `*.bordfeed.com`, and `img.logo.dev`, so an image or iframe from another host is blocked. `form-action` allows only the board, `buy.stripe.com` and `checkout.stripe.com`. `frame-src`, `frame-ancestors` and `object-src` are `'none'`. Static files and prefetch requests skip the CSP header.
+The rest of the policy has no option. `img-src` allows only the board itself, `blob:` and `data:` URLs, Vercel Blob (`*.public.blob.vercel-storage.com`), `bordfeed.com` and `*.bordfeed.com`, and `img.logo.dev` (bordful.com also allows `topboilerplates.com`), so an image or iframe from another host is blocked. `form-action` allows only the board, `buy.stripe.com` and `checkout.stripe.com`. `frame-src`, `frame-ancestors` and `object-src` are `'none'`. Static files and prefetch requests skip the CSP header.
 
 To load a third-party script from a `src/custom/**` slot, use `next/script`. Next inserts it from its own nonced code after the page loads, so it runs with no nonce of yours. Add every host that script calls to `extraConnectOrigins`.
 
@@ -64,9 +64,9 @@ Admins edit the Site settings global. Editors do not.
 | (top) | Name (default `Job Board`), tagline, logo (media upload). |
 | Theme | Ten color overrides, heading font, body font, radius. See [Theming](theming.md). |
 | Board | Title, description, jobs per page (5 to 100, default 20), public detail fields. |
-| Post a Job | Enabled (default off), payment link URL, price label (default empty), duration in days (default 30, 1 to 365). See [Post a Job](post-a-job.md). |
-| Alerts | Enabled (default off), default frequency (`weekly` or `daily`, default `weekly`), sender name, sender email. See [Job alerts](alerts.md). |
-| Showcase | List my board (default off). |
+| Post Job | Enabled (default off), Payment Link Url, Price Label (default empty), Duration Days (default 30, 1 to 365). See [Post a Job](post-a-job.md). |
+| Alerts | Enabled (default off), Default Frequency (`weekly` or `daily`, default `weekly`), From Name, From Email. See [Job alerts](alerts.md). |
+| Showcase | List My Board (default off). |
 
 Public detail fields, all on by default: `salary`, `location`, `employmentType`, `workplaceType`, `careerLevel`, `languages`, `categories`, `validThrough`.
 

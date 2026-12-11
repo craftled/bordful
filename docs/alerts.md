@@ -6,11 +6,11 @@ Alerts email matching jobs through Resend. They stay off until you add `RESEND_A
 
 1. Add `RESEND_API_KEY` to the environment. See [Deploy](deploy.md).
 2. In Resend, verify the domain you will send from.
-3. In Site settings, Alerts, set the sender name and sender email (for example `Example Board` and `alerts@board.example`).
-4. Leave the default frequency on `weekly`, or choose `daily`.
+3. In Site settings, Alerts, set From Name and From Email (for example `Example Board` and `alerts@board.example`).
+4. Leave Default Frequency on `weekly`, or choose `daily`.
 5. Enable Alerts.
 
-The From line is the sender name, or the site name when the sender name is empty, and the sender email.
+The From line is From Name, or the site name when From Name is empty, and From Email.
 
 `RESEND_BASE_URL` is optional. Leave it empty to use the Resend API.
 
@@ -31,9 +31,11 @@ A signup nobody confirms is deleted after 7 days by the daily `/api/cron/expire`
 `/api/cron/alerts` runs daily at 08:00 UTC. A subscriber receives a digest only when both are true:
 
 - Their period has passed since the last digest, or since they confirmed (7 days for weekly, 1 day for daily).
-- At least one new published job matches their filters. A job counts as new from when it reaches your board, even if it was posted earlier. A digest lists the 20 matching jobs that reached your board last.
+- At least one new published job matches their filters. A job counts as new from when it reaches your board, even if it was posted earlier. A digest lists the 20 matching jobs that reached your board last. When nothing matches, nothing is sent and the subscriber is checked again at the next run.
 
 A subscriber counts as due one hour before the period ends, so a daily subscriber is not skipped when the cron runs a few minutes earlier than the day before.
+
+A run looks at the 1000 newest published jobs, sorted by their posted date. On a board with more published jobs than that, a job imported late with a posted date older than all of them is not seen. A failed send is retried at the next run.
 
 Sample jobs are never emailed. Jobs already covered by an earlier digest are not sent again. A second run in the same period does not send another copy.
 

@@ -219,7 +219,7 @@ export function QuestionList({
 }
 
 // "section" is the home layout: heading on the left, questions on the right.
-// "page" stacks a centered heading over the list, as on the pricing page.
+// "page" stacks a centered heading over the list, as on the FAQ page.
 export function Faq({ variant = "section" }: { variant?: "section" | "page" }) {
   if (variant === "page") {
     return (

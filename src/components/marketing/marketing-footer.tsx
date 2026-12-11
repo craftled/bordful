@@ -134,7 +134,7 @@ export function MarketingFooter({ className }: { className?: string }) {
 }
 
 // Paper's slim desktop footer for the inner marketing pages (features,
-// pricing, showcase, FAQ, terms, privacy): a 58px bar in place of the full
+// showcase, FAQ, terms, privacy): a 58px bar in place of the full
 // footer, which the shell hides at md+ once this is on the page. Phones keep
 // the full footer.
 export function MarketingSlimFooter() {

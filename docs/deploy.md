@@ -20,11 +20,11 @@ Migrations run automatically. With `NODE_ENV=production`, Payload applies `prodM
 
 ## Environment variables
 
-E2E-only variables (`BORDFUL_TEST_CLOCK`, `MOCK_PORT`, `APP_PORT`, `APP_MARKETING_PORT`, `PLAYWRIGHT_BASE_URL`, `E2E_MARKETING_BASE_URL`) are omitted here, except `DATABASE_URL_TEST` and `E2E_FLOWS`, which the table lists. Do not set any of them on a deployed board.
+E2E-only variables (`BORDFUL_TEST_CLOCK`, `MOCK_PORT`, `APP_PORT`, `APP_MARKETING_PORT`, `PLAYWRIGHT_BASE_URL`, `E2E_MARKETING_BASE_URL`, `AXE_RESULTS_FILE`, `CI`) are omitted here, except `DATABASE_URL_TEST` and `E2E_FLOWS`, which the table lists. Do not set any of them on a deployed board.
 
 | Variable | Required | Who sets it | Notes |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | Yes | Neon integration on Vercel. You, on any other host. | Postgres connection string. |
+| `DATABASE_URL` | Yes | Neon integration on Vercel. You, on any other host. | Postgres connection string. `sslmode=prefer`, `require` and `verify-ca` are passed to Postgres as `verify-full`, which is how `pg` already treats them. Add `uselibpqcompat=true` to keep the libpq meaning. The pool closes idle connections after 5 seconds, and on Vercel the function stays awake until they are closed. |
 | `PAYLOAD_SECRET` | Yes | You | 32+ random characters. Mark Sensitive. Production uses one value. Preview uses a different value and its own Neon branch. |
 | `CRON_SECRET` | Yes | You | Bearer secret for `/api/cron/bordfeed`, `/api/cron/expire`, and `/api/cron/alerts`. |
 | `NEXT_PUBLIC_SERVER_URL` | No | You | Public origin, no trailing slash. Optional on Vercel (Production uses the production domain, Preview its deployment URL). Off Vercel it falls back to `http://localhost:3000`, so set it. Inlined at build time. |
@@ -148,7 +148,7 @@ Anyone who has `DATABASE_URL` can reset a password this way, so treat it like an
 
 ## Self-hosting outside Vercel
 
-Run Node.js 26 LTS (see `.nvmrc`).
+Run Node.js 26.13.1 or later in the 26 line (`.nvmrc` pins 26.13.1, and `engines.node` is `^26.13.1`).
 
 Use any Postgres 17 database and set `DATABASE_URL` yourself. Set `PAYLOAD_SECRET` and `CRON_SECRET` yourself. With neither `BLOB_READ_WRITE_TOKEN` nor `BLOB_STORE_ID` set, media uploads go to the local `media/` directory, so the host needs a persistent disk. Blob is required on Vercel and on other read-only or serverless hosts. Outside Vercel there is no OIDC, so create a read-write token for the store and set `BLOB_READ_WRITE_TOKEN`. Run migrations once:
 
