@@ -105,26 +105,35 @@ function publishedMillis(value: string | null): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
+// An imported job can reach the board days after it was posted. Going by the
+// posted date alone would drop it from every digest sent in between.
+function listedMillis(job: JobListItem): number | null {
+  const published = publishedMillis(job.publishedAt);
+  if (published === null) {
+    return null;
+  }
+  return Math.max(published, publishedMillis(job.addedAt ?? null) ?? published);
+}
+
 function inDigestWindow(
   job: JobListItem,
   after: string | null,
   now: Date
 ): boolean {
-  const published = publishedMillis(job.publishedAt);
+  const listed = listedMillis(job);
   const start = publishedMillis(after);
-  if (published === null || start === null) {
+  if (listed === null || start === null) {
     return false;
   }
-  // An imported job can reach the board days after it was posted. Going by the
-  // posted date alone would drop it from every digest sent in between.
-  const listed = Math.max(
-    published,
-    publishedMillis(job.addedAt ?? null) ?? published
-  );
   return listed > start && listed <= now.getTime();
 }
 
+// Newest on the board first, so the limit does not always cut late imports.
 function byNewest(left: JobListItem, right: JobListItem): number {
+  const listed = (listedMillis(right) ?? 0) - (listedMillis(left) ?? 0);
+  if (listed !== 0) {
+    return listed;
+  }
   const published = (right.publishedAt ?? "").localeCompare(
     left.publishedAt ?? ""
   );
