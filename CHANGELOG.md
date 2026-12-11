@@ -36,6 +36,8 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Changed
 
+- Payload 4.0.0-beta.14. **It includes a one-way database migration** for array-field rows (sessions, job languages, categories and skills, and the job queue log), and an index on API keys. Back up your database before you deploy it. See [UPGRADING.md](UPGRADING.md#payload-beta14-migration).
+- Next.js 16.5.1, Sentry 11.27, sharp 0.35.6, resend 6.43, botid 1.5.15, lucide-react 1.90, radix-ui 1.8.4, tailwind-merge 3.7.3, and newer Vite, Vitest tooling, Playwright 1.66, Biome 2.6.10 and jsdom 31.2. `next dev` now also adds a Next.js upgrade-reminders block to `AGENTS.md`; it is committed so `bun run bordful:upgrade` does not see it as a local change.
 - graphql 17.1.0. Payload still declares graphql ^16.8.1, but Bordful disables GraphQL, and the board, admin, CLI and integration tests run clean on 17.
 - The admin's Bordfeed card, update notice, theme color fields and password help page now use Payload's own components, so they match the rest of the admin in light and dark mode. Disconnecting Bordfeed asks for confirmation in a dialog.
 - Disconnecting Bordfeed deletes every imported job instead of turning them into drafts, and the confirm step says how many. A reconnect imports only the newest `jobsPerSync` jobs, so drafts used to pile up in the admin and never came back. Companies are kept. Disconnect waits while a sync is running.
@@ -46,7 +48,7 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 - A Bordfeed incident, where most checked jobs are reported gone, now needs two later syncs at least 12 hours apart to see the same jobs, and unpublishes at most 10 of them per sync, and only with `BORDFEED_ALLOW_MASS_UNPUBLISH=1`. See [docs/bordfeed.md](docs/bordfeed.md#daily-sync).
 - The admin sign-in cookie is `Secure` with `SameSite=Lax`.
 - The sitemap lists `/post` and `/alerts` when they are enabled, and the taxonomy archives with at least 3 indexable jobs. `/jobs` has a description, Open Graph and Twitter tags, and links to the RSS and JSON feeds.
-- Rebuilt on Payload 4 (4.0.0-beta.12, with Lexical 0.53) and Postgres. beta.7 and later include Payload security fixes, and beta.12 adds more.
+- Rebuilt on Payload 4 (4.0.0-beta.14, with Lexical 0.53) and Postgres. beta.7 and later include Payload security fixes, and beta.12 adds more.
 - The browser Sentry SDK loads Session Replay only when `NEXT_PUBLIC_SENTRY_REPLAY` is `true`. With Replay off, each page downloads about 65 KB of gzipped Sentry code instead of 157 KB.
 - Marketing screenshots are WebP instead of PNG, 2.5 MB down to about 1.1 MB. The social share image stays PNG.
 - `pg` is a direct dependency, pinned to the version `@payloadcms/db-postgres` uses, because the install check imports it.
