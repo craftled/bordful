@@ -115,7 +115,9 @@ A per-IP rate limit does not help here. The traffic that prompted this rule came
 
 ## Admin sign-in
 
-After 5 failed sign-ins an account locks for 10 minutes, then it can sign in again.
+Create the first admin as soon as the board is deployed. Until then, anyone who opens `/admin` can create it.
+
+After 5 failed sign-ins an account locks for 10 minutes, then it can sign in again. An admin can unlock it sooner.
 
 Bordful does not send password reset emails. The "Forgot password?" link on the login page points here. If you lose your password, ask another admin to set a new one in Users, or set it yourself from a clone of your repo. On Vercel, run:
 
