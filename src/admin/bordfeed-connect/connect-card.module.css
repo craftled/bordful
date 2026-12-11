@@ -1,62 +1,55 @@
-/* Payload 4 dropped the --theme-* palette; each value falls back to the
-   --color-* token that replaced it, which Payload sets per admin theme. */
+/* Payload has no public panel component, so the card itself is built from its
+   design tokens. Everything inside it is a Payload component. */
 .card {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 40rem;
-  padding: 1rem 1.25rem;
-  margin: 0 0 1.5rem;
-  color: var(--theme-text, var(--color-text));
-  background: var(--theme-elevation-50, var(--color-bg-secondary));
-  border: 1px solid var(--theme-elevation-150, var(--color-border));
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-3);
+  max-inline-size: 40rem;
+  padding: var(--spacer-3);
+  margin-block-end: var(--spacer-4);
+  background: var(--color-bg);
+  border: var(--stroke-width-small) solid var(--color-border);
+  border-radius: var(--radius-large);
 }
 
 .card h2 {
   margin: 0;
+  font-size: var(--text-heading-medium-font-size);
+  font-weight: var(--text-heading-medium-font-weight);
+  line-height: var(--text-heading-medium-line-height);
+  letter-spacing: var(--text-heading-medium-letter-spacing);
 }
 
-.form,
-.stack {
-  display: grid;
-  gap: 0.5rem;
+/* The live regions are always in the page, so only a filled one takes room. */
+.messages {
+  margin-block-start: calc(-1 * var(--spacer-3));
 }
 
-.form label,
-.stack label {
-  display: grid;
-  gap: 0.25rem;
+.messages > :not(:empty) {
+  margin-block-start: var(--spacer-3);
 }
 
-.form input,
-.form select,
-.stack input {
-  padding: 0.4rem 0.5rem;
-  color: var(--theme-text, var(--color-text));
-  background: var(--theme-input-bg, var(--theme-elevation-0, var(--color-bg)));
-  border: 1px solid var(--theme-elevation-150, var(--color-border-control));
+/* Payload lets a banner icon shrink when the text beside it wraps. */
+.messages svg {
+  flex-shrink: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-3);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.message {
-  margin: 0;
-}
-
-.error {
-  margin: 0;
-  color: var(--theme-error-500, var(--color-text-danger));
+  gap: var(--spacer-2);
 }
 
 .hint {
   margin: 0;
 }
 
-.check {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+.status {
+  margin-block-end: var(--spacer-4);
 }

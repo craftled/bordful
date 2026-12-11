@@ -1,3 +1,4 @@
+import { Banner } from "@payloadcms/ui";
 import type { ServerProps } from "payload";
 import type { JSX } from "react";
 
@@ -7,6 +8,7 @@ import { registrationIsExpired } from "@/lib/bordfeed/connection-machine";
 import { readConnection } from "@/lib/bordfeed/connection-store";
 import { readSyncLimits } from "@/lib/bordfeed/sync-budget";
 import { querySiteSettings } from "@/lib/read/queries";
+import styles from "./connect-card.module.css";
 import type { ConnectCardView } from "./connect-card-client";
 import { ConnectCardClient } from "./connect-card-client";
 
@@ -50,9 +52,13 @@ export async function BordfeedConnectCard({
   const record = await readConnection(payload);
   if (await deniedFor(payload, user)) {
     return (
-      <p data-state={record.state} data-testid="bordfeed-connect-card">
-        {`Bordfeed status: ${record.state}.`}
-      </p>
+      <div
+        className={styles.status}
+        data-state={record.state}
+        data-testid="bordfeed-connect-card"
+      >
+        <Banner>{`Bordfeed status: ${record.state}.`}</Banner>
+      </div>
     );
   }
 

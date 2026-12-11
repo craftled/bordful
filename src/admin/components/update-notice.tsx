@@ -1,17 +1,11 @@
+import { Banner } from "@payloadcms/ui";
 import type { ServerProps } from "payload";
 import type { ReactElement } from "react";
 
 import { hasRole } from "@/access/roles";
 import { checkForUpdate } from "@/lib/update-check/check";
 
-const panelStyle = {
-  background: "var(--theme-elevation-100, var(--color-bg-secondary))",
-  border: "1px solid var(--theme-elevation-150, var(--color-border))",
-  borderRadius: "var(--border-radius-m, 4px)",
-  color: "var(--theme-text, var(--color-text))",
-  marginBottom: "var(--spacer-4, 1rem)",
-  padding: "var(--spacer-4, 1rem)",
-} as const;
+import styles from "./update-notice.module.css";
 
 function isStaff(user: ServerProps["user"]): boolean {
   return hasRole(user, "admin") || hasRole(user, "editor");
@@ -33,28 +27,32 @@ export async function UpdateNotice(
     const { current, latest } = result;
     return (
       <section
+        className={styles.notice}
         data-current={current}
         data-latest={latest}
         data-testid="update-notice"
-        style={panelStyle}
       >
-        <p>{`Bordful ${latest} is available. This board runs ${current}.`}</p>
-        <p>
-          <a
-            href={`https://github.com/craftled/bordful/releases/tag/v${latest}`}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Release notes
-          </a>{" "}
-          <a
-            href="https://github.com/craftled/bordful/blob/main/UPGRADING.md"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            How to upgrade
-          </a>
-        </p>
+        <Banner type="brand">
+          <span className={styles.content}>
+            {`Bordful ${latest} is available. This board runs ${current}.`}
+            <a
+              className={styles.link}
+              href={`https://github.com/craftled/bordful/releases/tag/v${latest}`}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Release notes
+            </a>
+            <a
+              className={styles.link}
+              href="https://github.com/craftled/bordful/blob/main/UPGRADING.md"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              How to upgrade
+            </a>
+          </span>
+        </Banner>
       </section>
     );
   } catch {
