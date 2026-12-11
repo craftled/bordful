@@ -32,6 +32,11 @@ const MALFORMED = [
   "/companies/%E0%A4%A.md",
   "/features/%ZZ.md",
   "/alternatives/%ZZ.md",
+  // A backslash, encoded or not, ends in a 500 on Vercel.
+  "/jobs%5C",
+  "/showcase%5c",
+  "/%5C%5C%5C",
+  "/jobs/%5Cexample.md",
 ];
 
 const BROWSER_ACCEPT =
@@ -95,6 +100,9 @@ test("detects paths with a broken percent escape", () => {
   for (const path of MALFORMED) {
     expect(hasMalformedEncoding(path)).toBe(true);
   }
+  // A raw backslash. A URL parser turns it into a slash before the proxy
+  // test request is built, so only this check covers it.
+  expect(hasMalformedEncoding("/jobs\\")).toBe(true);
   expect(hasMalformedEncoding("/jobs/caf%C3%A9")).toBe(false);
   expect(hasMalformedEncoding("/jobs/example-role")).toBe(false);
 });

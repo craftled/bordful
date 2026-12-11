@@ -18,9 +18,16 @@ import { BORDFUL_ICON } from "@/lib/seo/icons";
 // No route serves this path, so a rewrite here renders the regular 404 page.
 export const MALFORMED_PATH_REWRITE = "/_bordful/malformed-path";
 
+const BACKSLASH = /%5c|\\/iu;
+
 // A broken percent escape (/jobs/%ZZ) makes Next throw while decoding the
-// dynamic segment, which ends in a plain-text 500.
+// dynamic segment, which ends in a plain-text 500. A backslash (/jobs%5C) makes
+// Vercel look for a page file of that name, which also ends in a 500. No page
+// has a backslash in its path.
 export function hasMalformedEncoding(pathname: string): boolean {
+  if (BACKSLASH.test(pathname)) {
+    return true;
+  }
   try {
     decodeURIComponent(pathname);
     return false;

@@ -57,6 +57,8 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Fixed
 
+- On Vercel, pages no longer fail now and then to refresh with "Connection terminated unexpectedly". Idle database connections are closed before Vercel pauses the server, after 5 seconds instead of 10.
+- URLs with a backslash, such as `/jobs%5C`, show the 404 page instead of a server error.
 - With Sentry on, a visitor's board search no longer reaches Sentry. The server trace for `/jobs?q=nurse` carried the whole query string in `http.target`. Query strings are now removed from URLs in events, spans and breadcrumbs, on the server and in the browser.
 - Job alerts no longer miss jobs imported days after they were posted. A job now counts as new from when it reaches your board, and alerts list the latest arrivals first.
 - A deleted or replaced image stops showing at its old link within about an hour. With Vercel Blob it could stay cached for up to a year.
