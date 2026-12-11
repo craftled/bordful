@@ -13,13 +13,11 @@ import {
 } from "@/components/marketing/alternatives/registry";
 import { Bento } from "@/components/marketing/bento";
 import { DOCS_SLUGS } from "@/components/marketing/docs-content";
-import { FAQ_PAGE_CTA, FAQ_PAGE_HEADER, Faq } from "@/components/marketing/faq";
+import { FAQ_PAGE_CTA, Faq } from "@/components/marketing/faq";
 import { FaqPageTabs } from "@/components/marketing/faq-page-tabs";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/hero";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
-import { PRICING_PAGE_HEADER, Pricing } from "@/components/marketing/pricing";
-import { SectionHeader } from "@/components/marketing/section-header";
 import { Statement } from "@/components/marketing/statement";
 import { TechStack } from "@/components/marketing/tech-stack";
 import { Timeline } from "@/components/marketing/timeline";
@@ -278,37 +276,10 @@ test("the home markdown matches the rendered sections", () => {
     render(<Walkthrough />).container.innerHTML,
     render(<Timeline />).container.innerHTML,
     render(<Bento />).container.innerHTML,
-    render(<Pricing />).container.innerHTML,
     render(<Faq />).container.innerHTML,
     render(<FinalCta />).container.innerHTML,
   ].join("\n");
   expectParity("/", html);
-});
-
-test("the pricing markdown matches the rendered page", () => {
-  vi.stubEnv("BORDFUL_MARKETING", "true");
-  const html = [
-    render(
-      <SectionHeader
-        description={PRICING_PAGE_HEADER.description}
-        eyebrow={PRICING_PAGE_HEADER.eyebrow}
-        headingLevel="h1"
-        title={PRICING_PAGE_HEADER.title}
-        titleMuted={PRICING_PAGE_HEADER.titleMuted}
-      />
-    ).container.innerHTML,
-    render(<Pricing variant="standalone" />).container.innerHTML,
-    render(
-      <SectionHeader
-        description={FAQ_PAGE_HEADER.description}
-        headingLevel="h2"
-        title={FAQ_PAGE_HEADER.title}
-        titleMuted={FAQ_PAGE_HEADER.titleMuted}
-      />
-    ).container.innerHTML,
-    render(<Faq variant="page" />).container.innerHTML,
-  ].join("\n");
-  expectParity("/pricing", html);
 });
 
 test("the features markdown matches the rendered page", async () => {

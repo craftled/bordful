@@ -1,9 +1,10 @@
 "use client";
 
 import {
-  FieldError,
-  FieldLabel,
+  Button,
+  FieldDescription,
   fieldBaseClass,
+  TextInput,
   useField,
   useFormFields,
 } from "@payloadcms/ui";
@@ -12,7 +13,7 @@ import type { ChangeEvent } from "react";
 import { useCallback } from "react";
 
 import { pairedColorKey } from "@/theme/contrast";
-
+import styles from "./color-field.module.css";
 import {
   colorFieldKey,
   colorFieldLabel,
@@ -24,10 +25,15 @@ function stringValue(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-export function ColorField({ field, path, readOnly }: TextFieldClientProps) {
-  const { setValue, showError, value } = useField<string>({
-    potentiallyStalePath: path,
+export function ColorField({
+  field,
+  path: pathFromProps,
+  readOnly,
+}: TextFieldClientProps) {
+  const { disabled, path, setValue, showError, value } = useField<string>({
+    potentiallyStalePath: pathFromProps,
   });
+  const locked = Boolean(readOnly || disabled);
   const key = colorFieldKey(path);
   const label = colorFieldLabel(key, field.label);
   const textValue = stringValue(value);
@@ -41,13 +47,7 @@ export function ColorField({ field, path, readOnly }: TextFieldClientProps) {
   });
   const model = colorFieldModel(textValue, pairedValue, key);
   const inputId = `color-field-${key}-input`;
-  const onTextChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      setValue(event.target.value);
-    },
-    [setValue]
-  );
-  const onSwatchChange = useCallback(
+  const onChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       setValue(event.target.value);
     },
@@ -57,56 +57,55 @@ export function ColorField({ field, path, readOnly }: TextFieldClientProps) {
     setValue("");
   }, [setValue]);
 
+  // TextInput spreads these onto its <input>, but its type lists only a few.
+  const inputAttributes = {
+    autoCapitalize: "off",
+    autoComplete: "off",
+    "data-testid": inputId,
+    spellCheck: false,
+  } as const;
+
   return (
-    <div
-      className={`${fieldBaseClass} text`}
-      data-testid={`color-field-${key}`}
-    >
-      <FieldLabel
-        htmlFor={inputId}
-        label={label}
-        path={path}
-        required={field.required}
-      />
-      <div className={`${fieldBaseClass}__wrap`}>
-        <FieldError path={path} showError={showError} />
-        <div
-          style={{
-            alignItems: "center",
-            display: "flex",
-            gap: "var(--spacer-2, 0.5rem)",
-          }}
+    <div className={fieldBaseClass} data-testid={`color-field-${key}`}>
+      <div className={styles.row}>
+        <TextInput
+          className={styles.hex}
+          htmlAttributes={inputAttributes}
+          id={inputId}
+          label={label}
+          onChange={onChange}
+          path={path}
+          placeholder={model.swatch}
+          readOnly={locked}
+          required={field.required}
+          showError={showError}
+          value={textValue}
+        />
+        <input
+          aria-label={`${label} swatch`}
+          className={styles.swatch}
+          disabled={locked}
+          onChange={onChange}
+          type="color"
+          value={model.swatch}
+        />
+        <Button
+          buttonStyle="secondary"
+          disabled={locked}
+          margin={false}
+          onClick={onReset}
+          size="large"
         >
-          <input
-            autoCapitalize="off"
-            autoComplete="off"
-            data-testid={inputId}
-            disabled={Boolean(readOnly)}
-            id={inputId}
-            onChange={onTextChange}
-            placeholder={model.swatch}
-            spellCheck={false}
-            type="text"
-            value={textValue}
-          />
-          <input
-            aria-label={`${label} swatch`}
-            disabled={Boolean(readOnly)}
-            onChange={onSwatchChange}
-            type="color"
-            value={model.swatch}
-          />
-          <button disabled={Boolean(readOnly)} onClick={onReset} type="button">
-            Reset to default
-          </button>
-        </div>
-        {model.ratio === null ? null : (
-          <p>
-            {`${model.ratio}:1`}
-            {model.lowContrast ? " Low contrast" : ""}
-          </p>
-        )}
+          Reset to default
+        </Button>
       </div>
+      {model.ratio === null ? null : (
+        <FieldDescription
+          description={`${model.ratio}:1${model.lowContrast ? " Low contrast" : ""}`}
+          path={path}
+        />
+      )}
+      <FieldDescription description={field.admin?.description} path={path} />
     </div>
   );
 }

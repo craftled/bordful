@@ -18,17 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Paper's phone 404 lists the three places most visitors were heading.
+// Paper's phone 404 lists the places most visitors were heading.
 const PHONE_LINKS = [
   {
     description: "Set up and configure your board.",
     href: "/docs",
     label: "Docs",
-  },
-  {
-    description: "Free to self-host, or we set it up.",
-    href: "/pricing",
-    label: "Pricing",
   },
   {
     description: "Boards built with Bordful.",

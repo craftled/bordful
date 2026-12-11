@@ -1,8 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import type { ChangeEvent, SyntheticEvent } from "react";
 import {
+  Banner,
+  Button,
+  CheckboxInput,
+  Collapsible,
+  ConfirmationModal,
+  SelectInput,
+  TextInput,
+  useModal,
+} from "@payloadcms/ui";
+import { useRouter } from "next/navigation";
+import type { ChangeEvent, ComponentProps } from "react";
+import {
+  startTransition,
   useActionState,
   useCallback,
   useEffect,
@@ -137,6 +148,67 @@ function formatSyncTime(iso: string): string {
   return `${month} ${day}, ${year}, ${hours}:${minutes} UTC`;
 }
 
+// TextInput spreads these onto its <input>, but its type lists only a few.
+// Naming them here keeps the browser's own checks: type, pattern, required.
+const EMAIL_ATTRIBUTES = {
+  autoComplete: "email",
+  "data-testid": "bordfeed-email",
+  required: true,
+  type: "email",
+} as const;
+
+const BOARD_NAME_ATTRIBUTES = {
+  autoComplete: "off",
+  "data-testid": "bordfeed-board-name",
+  maxLength: 100,
+  required: true,
+} as const;
+
+const CODE_ATTRIBUTES = {
+  autoComplete: "one-time-code",
+  "data-testid": "bordfeed-code",
+  inputMode: "numeric",
+  pattern: String.raw`\d{6}`,
+  required: true,
+} as const;
+
+const API_KEY_ATTRIBUTES = {
+  autoComplete: "off",
+  "data-testid": "bordfeed-paste-key",
+  spellCheck: false,
+  type: "password",
+} as const;
+
+const DISCONNECT_MODAL = "bordfeed-disconnect";
+const DISCONNECT_WARNING_ID = "bordfeed-disconnect-warning";
+
+function SubmitButton({
+  buttonStyle,
+  children,
+  pending,
+  testId,
+}: {
+  buttonStyle?: "secondary";
+  children: string;
+  pending: boolean;
+  testId: string;
+}) {
+  return (
+    <div className={styles.actions}>
+      <Button
+        buttonStyle={buttonStyle}
+        extraButtonProps={{ "data-testid": testId }}
+        loading={pending}
+        margin={false}
+        size="large"
+        type="submit"
+      >
+        {children}
+      </Button>
+    </div>
+  );
+}
+
 function RegisterForm({
   action,
   boardName,
@@ -175,43 +247,32 @@ function RegisterForm({
           free Bordfeed account.
         </p>
       ) : null}
-      <label htmlFor="bordfeed-email">
-        Email
-        <input
-          autoComplete="email"
-          data-testid="bordfeed-email"
-          id="bordfeed-email"
-          name="email"
-          onChange={onEmailChange}
-          required
-          type="email"
-          value={email}
-        />
-      </label>
-      <label htmlFor="bordfeed-board-name">
-        Board name
-        <input
-          data-testid="bordfeed-board-name"
-          id="bordfeed-board-name"
-          maxLength={100}
-          name="boardName"
-          onChange={onBoardNameChange}
-          required
-          type="text"
-          value={boardName}
-        />
-      </label>
-      <button
-        className="btn btn--style-primary"
-        data-testid="bordfeed-register-submit"
-        disabled={pending}
-        type="submit"
-      >
+      <TextInput
+        htmlAttributes={EMAIL_ATTRIBUTES}
+        id="bordfeed-email"
+        label="Email"
+        onChange={onEmailChange}
+        path="email"
+        required
+        value={email}
+      />
+      <TextInput
+        htmlAttributes={BOARD_NAME_ATTRIBUTES}
+        id="bordfeed-board-name"
+        label="Board name"
+        onChange={onBoardNameChange}
+        path="boardName"
+        required
+        value={boardName}
+      />
+      <SubmitButton pending={pending} testId="bordfeed-register-submit">
         Send code
-      </button>
+      </SubmitButton>
     </form>
   );
 }
+
+type SelectChange = NonNullable<ComponentProps<typeof SelectInput>["onChange"]>;
 
 function WorkspaceForm({
   action,
@@ -226,33 +287,35 @@ function WorkspaceForm({
   pending: boolean;
   workspaces: { name: string; slug: string }[];
 }) {
+  const [workspace, setWorkspace] = useState(workspaces[0]?.slug ?? "");
+  const onWorkspaceChange = useCallback<SelectChange>((option) => {
+    if (!Array.isArray(option) && typeof option?.value === "string") {
+      setWorkspace(option.value);
+    }
+  }, []);
+
   return (
     <form action={action} className={styles.form}>
       <input name="boardName" type="hidden" value={boardName} />
       <input name="email" type="hidden" value={email} />
-      <label htmlFor="bordfeed-workspace-select">
-        Choose which Bordfeed workspace to connect.
-        <select
-          data-testid="bordfeed-workspace-select"
-          id="bordfeed-workspace-select"
+      <input name="workspace" type="hidden" value={workspace} />
+      <div data-testid="bordfeed-workspace-select">
+        <SelectInput
+          isClearable={false}
+          label="Choose which Bordfeed workspace to connect."
           name="workspace"
-          required
-        >
-          {workspaces.map((workspace) => (
-            <option key={workspace.slug} value={workspace.slug}>
-              {workspace.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        className="btn btn--style-primary"
-        data-testid="bordfeed-workspace-submit"
-        disabled={pending}
-        type="submit"
-      >
+          onChange={onWorkspaceChange}
+          options={workspaces.map(({ name, slug }) => ({
+            label: name,
+            value: slug,
+          }))}
+          path="workspace"
+          value={workspace}
+        />
+      </div>
+      <SubmitButton pending={pending} testId="bordfeed-workspace-submit">
         Continue
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -264,29 +327,25 @@ function VerifyForm({
   action: (payload: FormData) => void;
   pending: boolean;
 }) {
+  const [code, setCode] = useState("");
+  const onCodeChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setCode(event.target.value);
+  }, []);
+
   return (
     <form action={action} className={styles.form}>
-      <label htmlFor="bordfeed-code">
-        6-digit code
-        <input
-          autoComplete="one-time-code"
-          data-testid="bordfeed-code"
-          id="bordfeed-code"
-          inputMode="numeric"
-          name="code"
-          pattern="\d{6}"
-          required
-          type="text"
-        />
-      </label>
-      <button
-        className="btn btn--style-primary"
-        data-testid="bordfeed-verify-submit"
-        disabled={pending}
-        type="submit"
-      >
+      <TextInput
+        htmlAttributes={CODE_ATTRIBUTES}
+        id="bordfeed-code"
+        label="6-digit code"
+        onChange={onCodeChange}
+        path="code"
+        required
+        value={code}
+      />
+      <SubmitButton pending={pending} testId="bordfeed-verify-submit">
         Verify code
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -302,37 +361,49 @@ function PasteForm({
   open: boolean;
   pending: boolean;
 }) {
-  const onDetailsToggle = useCallback(
-    (event: SyntheticEvent<HTMLDetailsElement>) => {
-      onOpenChange(event.currentTarget.open);
+  const [apiKey, setApiKey] = useState("");
+  const onToggle = useCallback(
+    (collapsed: boolean) => {
+      onOpenChange(!collapsed);
     },
     [onOpenChange]
   );
+  const onApiKeyChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setApiKey(event.target.value);
+  }, []);
+  // The form stays on the page after a save, so drop the key once it is sent.
+  const submit = useCallback(
+    (payload: FormData) => {
+      setApiKey("");
+      action(payload);
+    },
+    [action]
+  );
 
   return (
-    <details className={styles.stack} onToggle={onDetailsToggle} open={open}>
-      <summary>Already have a Bordfeed API key?</summary>
-      <form action={action} className={styles.form}>
-        <label htmlFor="bordfeed-paste-key">
-          API key
-          <input
-            autoComplete="off"
-            data-testid="bordfeed-paste-key"
-            id="bordfeed-paste-key"
-            name="apiKey"
-            type="password"
-          />
-        </label>
-        <button
-          className="btn btn--style-secondary"
-          data-testid="bordfeed-paste-key-submit"
-          disabled={pending}
-          type="submit"
+    <Collapsible
+      header={<span>Already have a Bordfeed API key?</span>}
+      isCollapsed={!open}
+      onToggle={onToggle}
+    >
+      <form action={submit} className={styles.form}>
+        <TextInput
+          htmlAttributes={API_KEY_ATTRIBUTES}
+          id="bordfeed-paste-key"
+          label="API key"
+          onChange={onApiKeyChange}
+          path="apiKey"
+          value={apiKey}
+        />
+        <SubmitButton
+          buttonStyle="secondary"
+          pending={pending}
+          testId="bordfeed-paste-key-submit"
         >
           Save API key
-        </button>
+        </SubmitButton>
       </form>
-    </details>
+    </Collapsible>
   );
 }
 
@@ -362,35 +433,27 @@ function AttributionField({
       setChecked(showAttribution);
     }
   }, [creditResult, showAttribution]);
-  const onCreditChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const { form } = event.currentTarget;
-    setChecked(event.currentTarget.checked);
-    const hidden = form?.elements.namedItem("show");
-    if (hidden instanceof HTMLInputElement) {
-      hidden.value = event.currentTarget.checked ? "true" : "false";
-    }
-    form?.requestSubmit();
-  }, []);
+  const onToggle = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const show = event.target.checked;
+      setChecked(show);
+      const payload = new FormData();
+      payload.set("show", String(show));
+      startTransition(() => {
+        action(payload);
+      });
+    },
+    [action]
+  );
 
   return (
-    <form action={action}>
-      <input
-        name="show"
-        type="hidden"
-        value={showAttribution ? "false" : "true"}
-      />
-      <label className={styles.check} htmlFor="bordfeed-show-attribution">
-        <input
-          checked={checked}
-          data-testid="bordfeed-show-attribution"
-          disabled={!connected || pending}
-          id="bordfeed-show-attribution"
-          onChange={onCreditChange}
-          type="checkbox"
-        />
-        Show the Jobs by Bordfeed credit
-      </label>
-    </form>
+    <CheckboxInput
+      checked={checked}
+      id="bordfeed-show-attribution"
+      label="Show the Jobs by Bordfeed credit"
+      onToggle={onToggle}
+      readOnly={!connected || pending}
+    />
   );
 }
 
@@ -409,59 +472,46 @@ function ConnectedTools({
   syncAction: (payload: FormData) => void;
   syncPending: boolean;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  const { openModal } = useModal();
   const askConfirm = useCallback(() => {
-    setConfirming(true);
-  }, []);
-  const cancelConfirm = useCallback(() => {
-    setConfirming(false);
-  }, []);
+    openModal(DISCONNECT_MODAL);
+  }, [openModal]);
+  const disconnect = useCallback(() => {
+    startTransition(() => {
+      resetForm(new FormData());
+    });
+  }, [resetForm]);
 
   return (
-    <div className={styles.stack}>
+    <div className={styles.actions}>
       <form action={syncAction}>
-        <button
-          className="btn btn--style-primary"
-          data-testid="bordfeed-sync-now"
-          disabled={syncPending}
-          type="submit"
-        >
+        <SubmitButton pending={syncPending} testId="bordfeed-sync-now">
           Sync now
-        </button>
+        </SubmitButton>
       </form>
-      {confirming ? (
-        <form action={resetForm} className={styles.form}>
-          <p className={styles.hint} data-testid="bordfeed-reset-warning">
+      <Button
+        buttonStyle="secondary"
+        extraButtonProps={{ "data-testid": "bordfeed-reset" }}
+        loading={resetPending}
+        margin={false}
+        onClick={askConfirm}
+        size="large"
+      >
+        Disconnect
+      </Button>
+      <ConfirmationModal
+        aria-describedby={DISCONNECT_WARNING_ID}
+        body={
+          <p data-testid="bordfeed-reset-warning" id={DISCONNECT_WARNING_ID}>
             {disconnectWarning(importedJobs, jobsPerSync)}
           </p>
-          <div className={styles.actions}>
-            <button
-              className="btn btn--style-secondary"
-              data-testid="bordfeed-reset"
-              disabled={resetPending}
-              type="submit"
-            >
-              Disconnect and show sample jobs
-            </button>
-            <button
-              className="btn btn--style-secondary"
-              onClick={cancelConfirm}
-              type="button"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <button
-          className="btn btn--style-secondary"
-          data-testid="bordfeed-reset"
-          onClick={askConfirm}
-          type="button"
-        >
-          Disconnect
-        </button>
-      )}
+        }
+        confirmLabel="Disconnect"
+        heading="Disconnect Bordfeed"
+        modalSlug={DISCONNECT_MODAL}
+        onConfirm={disconnect}
+        role="alertdialog"
+      />
     </div>
   );
 }
@@ -567,16 +617,14 @@ export function ConnectCardClient({ view }: { view: ConnectCardView }) {
       data-testid="bordfeed-connect-card"
     >
       <h2>Connect Bordfeed</h2>
-      <p
-        className={styles.message}
-        data-testid="bordfeed-message"
-        role="status"
-      >
-        {statusText}
-      </p>
-      <p className={styles.error} data-testid="bordfeed-error" role="alert">
-        {errorText}
-      </p>
+      <div className={styles.messages}>
+        <div data-testid="bordfeed-message" role="status">
+          {statusText ? <Banner>{statusText}</Banner> : null}
+        </div>
+        <div data-testid="bordfeed-error" role="alert">
+          {errorText ? <Banner type="danger">{errorText}</Banner> : null}
+        </div>
+      </div>
       {showRegister ? (
         <RegisterForm
           action={registerAction}
@@ -590,8 +638,10 @@ export function ConnectCardClient({ view }: { view: ConnectCardView }) {
       {showVerify ? (
         <>
           <VerifyForm action={verifyAction} pending={verifyPending} />
-          <details className={styles.stack}>
-            <summary>Use a different email</summary>
+          <Collapsible
+            header={<span>Use a different email</span>}
+            initCollapsed
+          >
             <RegisterForm
               action={registerAction}
               boardName={boardName}
@@ -601,7 +651,7 @@ export function ConnectCardClient({ view }: { view: ConnectCardView }) {
               onEmail={setEmail}
               pending={registerPending}
             />
-          </details>
+          </Collapsible>
         </>
       ) : null}
       {workspaces ? (
@@ -636,7 +686,7 @@ export function ConnectCardClient({ view }: { view: ConnectCardView }) {
           syncPending={syncPending}
         />
       ) : null}
-      <p data-testid="bordfeed-last-sync">
+      <p className={styles.hint} data-testid="bordfeed-last-sync">
         {view.lastSyncAt ? (
           <>
             {"Last sync "}

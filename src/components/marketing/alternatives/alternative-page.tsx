@@ -1,16 +1,16 @@
 import { AppLink as Link } from "@/components/app-link";
 import { Container } from "@/components/marketing/container";
 import { QuestionList } from "@/components/marketing/faq";
-import { CUSTOM_SETUP_URL, DEPLOY_URL } from "@/components/marketing/links";
+import { DEPLOY_URL } from "@/components/marketing/links";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
 import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
+import { GITHUB_URL } from "@/components/marketing/site";
 import { Button } from "@/components/ui/button";
 
 import { Breadcrumb } from "./breadcrumb";
 import {
-  ALTERNATIVES_CUSTOM_SETUP_NOTE,
   ALTERNATIVES_PAGE_CTA,
   ALTERNATIVES_PAGE_LABELS,
   factsCheckedOn,
@@ -95,18 +95,11 @@ function Hero({ page }: { page: Alternative }) {
             className="h-11 px-4 text-[15px] md:h-9 md:text-[13px]"
             variant="outline"
           >
-            <a
-              href={CUSTOM_SETUP_URL}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              Custom Setup, $999 once
+            <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">
+              View on GitHub
             </a>
           </Button>
         </div>
-        <p className="text-subtle text-[12px] leading-[18px] md:text-center">
-          {ALTERNATIVES_CUSTOM_SETUP_NOTE}
-        </p>
       </Container>
     </Section>
   );
@@ -465,8 +458,8 @@ export function AlternativeView({ page }: { page: Alternative }) {
           { external: true, href: DEPLOY_URL, label: "Deploy to Vercel" },
           {
             external: true,
-            href: CUSTOM_SETUP_URL,
-            label: "Custom Setup, $999 once",
+            href: GITHUB_URL,
+            label: "View on GitHub",
           },
         ]}
         description={ALTERNATIVES_PAGE_CTA.description}

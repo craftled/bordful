@@ -5,6 +5,7 @@ import { loginInBrowser } from "./support/admin";
 import { bordfeedRequests, resetMock } from "./support/mock";
 import { readGlobal } from "./support/seed";
 
+const CREDIT_LABEL = "Show the Jobs by Bordfeed credit";
 const INSTALL_ID = /^[a-f0-9]{64}$/u;
 const CONNECTED_MESSAGE = /^Connected\. Synced 25 jobs/u;
 const FEED_JOBS_PATH = /^\/api\/v1\/feeds\/[^/]+\/jobs$/u;
@@ -18,7 +19,7 @@ function queryValues(value: string | string[] | undefined): string[] {
 
 async function setShowAttribution(page: Page, show: boolean): Promise<void> {
   await page.goto("/admin");
-  const toggle = page.getByTestId("bordfeed-show-attribution");
+  const toggle = page.getByLabel(CREDIT_LABEL);
   await expect(toggle).toBeEnabled();
   if (show) {
     await toggle.check();
@@ -26,15 +27,6 @@ async function setShowAttribution(page: Page, show: boolean): Promise<void> {
     await toggle.uncheck();
   }
 
-  // An unchecked checkbox is left out of FormData, so the action body does
-  // not contain the field name. The global is what the board reads.
-  const form = toggle.locator("xpath=ancestor::form[1]");
-  await form.evaluate((node) => {
-    if (!(node instanceof HTMLFormElement)) {
-      throw new Error("attribution toggle is not inside a form");
-    }
-    node.requestSubmit();
-  });
   await expect
     .poll(
       async () => {
@@ -48,7 +40,7 @@ async function setShowAttribution(page: Page, show: boolean): Promise<void> {
     )
     .toBe(show);
   await page.reload();
-  const stored = page.getByTestId("bordfeed-show-attribution");
+  const stored = page.getByLabel(CREDIT_LABEL);
   if (show) {
     await expect(stored).toBeChecked();
   } else {
@@ -83,6 +75,10 @@ test.describe("E6 bordfeed-connect", { tag: ["@E6"] }, () => {
       "5 signups per hour"
     );
     await expect(page.getByTestId("bordfeed-paste-key")).toBeVisible();
+    await expect(page.getByTestId("bordfeed-paste-key")).toHaveAttribute(
+      "type",
+      "password"
+    );
     await expect(card).toHaveAttribute("data-state", "sample");
 
     await page.getByTestId("bordfeed-email").fill("workspace@example.com");
@@ -93,10 +89,11 @@ test.describe("E6 bordfeed-connect", { tag: ["@E6"] }, () => {
     await page.getByTestId("bordfeed-code").fill("424242");
     await page.getByTestId("bordfeed-verify-submit").click();
     const workspace = page.getByTestId("bordfeed-workspace-select");
-    await expect(
-      workspace.locator("option[value='example-workspace']")
-    ).toHaveCount(1);
-    await workspace.selectOption("example-workspace");
+    await workspace.getByRole("combobox").click();
+    await page.getByRole("option", { name: "Example Workspace" }).click();
+    await expect(page.locator("input[name='workspace']")).toHaveValue(
+      "example-workspace"
+    );
     await page.getByTestId("bordfeed-workspace-submit").click();
     await page.getByTestId("bordfeed-code").fill("424242");
     await page.getByTestId("bordfeed-verify-submit").click();
@@ -145,5 +142,37 @@ test.describe("E6 bordfeed-connect", { tag: ["@E6"] }, () => {
     await setShowAttribution(page, true);
     await page.goto("/");
     await expect(page.getByTestId("bordfeed-credit")).toHaveCount(1);
+  });
+
+  // Windows high contrast replaces Payload's transparent and white colors.
+  test("stays readable in forced colors", async ({ page }) => {
+    await loginInBrowser(page);
+    await page.emulateMedia({ forcedColors: "active" });
+
+    const toggle = page.getByRole("button", {
+      name: "Already have a Bordfeed API key?",
+    });
+    // Hiding it by color or opacity leaves a patch over the visible label.
+    await expect
+      .poll(async () => (await toggle.locator("span").boundingBox())?.width)
+      .toBeLessThanOrEqual(1);
+
+    await expect(page.getByLabel(CREDIT_LABEL)).toBeChecked();
+    const box = page.locator(
+      "#bordfeed-show-attribution + .checkbox-input__visuals"
+    );
+    const textColor = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "CanvasText";
+      document.body.append(probe);
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+    await expect(
+      box.locator(".checkbox-input__check .checkbox-input__mark")
+    ).toHaveCSS("stroke", textColor);
+    // Only a focused box may have the focus ring.
+    await expect(box).toHaveCSS("outline-style", "none");
   });
 });

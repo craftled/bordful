@@ -1,1 +1,26 @@
 /* Payload admin stylesheet entry. */
+
+/* Windows high contrast replaces most colors, which undoes three things
+   Payload does with color alone. */
+@media (forced-colors: active) {
+  /* Payload hides this text with a transparent color. The browser also paints
+     a solid patch behind it, so it must take no room. Clipping keeps it in the
+     button's accessible name. */
+  .collapsible__toggle > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* SVG strokes keep their own color, so the white tick was lost. */
+  .checkbox-input__mark {
+    stroke: CanvasText;
+  }
+
+  /* A transparent outline turns visible, so every box looked focused. */
+  .checkbox-input__control:not(:focus-visible) + .checkbox-input__visuals {
+    outline-style: none;
+  }
+}
