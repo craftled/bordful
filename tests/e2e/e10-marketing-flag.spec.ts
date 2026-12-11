@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const MARKETING_PAGES = [
-  "/pricing",
   "/showcase",
   "/changelog",
   "/about",
@@ -67,7 +66,6 @@ test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
     await expect(page.getByTestId("job-list")).toBeVisible();
     await expect(page.getByTestId("top-boilerplates-badge")).toHaveCount(0);
 
-    await expectOneHeading(page, new URL("/pricing", marketing).href);
     await expectOneHeading(page, new URL("/showcase", marketing).href);
     await expectOneHeading(page, new URL("/changelog", marketing).href);
     await expectOneHeading(page, new URL("/about", marketing).href);

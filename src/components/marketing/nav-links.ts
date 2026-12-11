@@ -15,7 +15,6 @@ export interface MarketingLinkColumn {
 export const MARKETING_HEADER_LINKS: MarketingLink[] = [
   { href: "/features", label: "Product" },
   { href: "/showcase", label: "Showcase" },
-  { href: "/pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },
   { href: "/changelog", label: "Changelog" },
 ];
@@ -24,7 +23,6 @@ export const MARKETING_FOOTER_COLUMNS: MarketingLinkColumn[] = [
   {
     items: [
       { href: "/features", label: "Features" },
-      { href: "/pricing", label: "Pricing" },
       { href: "/showcase", label: "Showcase" },
       { href: "/changelog", label: "Changelog" },
     ],

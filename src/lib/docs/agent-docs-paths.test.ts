@@ -24,7 +24,7 @@ test("the route constants are stable paths", () => {
 
 test("markdownPathFor maps the home page to /index.md", () => {
   expect(markdownPathFor("/")).toBe("/index.md");
-  expect(markdownPathFor("/pricing")).toBe("/pricing.md");
+  expect(markdownPathFor("/features")).toBe("/features.md");
   expect(markdownPathFor("/alternatives/wp-job-manager")).toBe(
     "/alternatives/wp-job-manager.md"
   );
@@ -32,13 +32,13 @@ test("markdownPathFor maps the home page to /index.md", () => {
 
 test("htmlPathFor is the inverse of markdownPathFor", () => {
   expect(htmlPathFor("/index.md")).toBe("/");
-  expect(htmlPathFor("/pricing.md")).toBe("/pricing");
+  expect(htmlPathFor("/features.md")).toBe("/features");
   expect(htmlPathFor("/alternatives/wp-job-manager.md")).toBe(
     "/alternatives/wp-job-manager"
   );
   // Not a page markdown URL.
-  expect(htmlPathFor("/pricing")).toBeNull();
-  expect(htmlPathFor("/pricing.html")).toBeNull();
+  expect(htmlPathFor("/features")).toBeNull();
+  expect(htmlPathFor("/features.html")).toBeNull();
   expect(htmlPathFor("/.md")).toBeNull();
   expect(htmlPathFor("/index.md/extra")).toBeNull();
   for (const path of AGENT_PAGE_PATHS) {
@@ -53,13 +53,13 @@ test("htmlPathFor is the inverse of markdownPathFor", () => {
 
 test("pagesMarkdownRoutePath never leaves a trailing slash", () => {
   expect(pagesMarkdownRoutePath("/")).toBe("/pages-md/index");
-  expect(pagesMarkdownRoutePath("/pricing")).toBe("/pages-md/pricing");
+  expect(pagesMarkdownRoutePath("/features")).toBe("/pages-md/features");
   expect(pagesMarkdownRoutePath("/jobs/types")).toBe("/pages-md/jobs/types");
 });
 
 test("the page lists cover the whole public site", () => {
   expect(AGENT_PAGE_PATHS).toContain("/");
-  expect(AGENT_PAGE_PATHS).toContain("/pricing");
+  expect(AGENT_PAGE_PATHS).toContain("/features");
   expect(AGENT_PAGE_PATHS).toContain("/alternatives/wp-job-manager");
   expect(BOARD_AGENT_PAGE_PATHS).toEqual([
     "/jobs",

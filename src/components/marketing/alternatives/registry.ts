@@ -24,20 +24,17 @@ export const ALTERNATIVES_HUB = {
 // (src/lib/docs/agent-pages.ts) render the same strings.
 export const ALTERNATIVES_HUB_CTA = {
   description:
-    "Deploy the free template, or let us set it up for $999 once, with 1 year of Bordfeed Pro included.",
+    "Deploy the free template. The code is yours under the MIT license.",
   title: "Ready to own",
   titleMuted: "your job board?",
 } as const;
 
 export const ALTERNATIVES_PAGE_CTA = {
   description:
-    "Deploy the free template, or let us set it up for $999 once, with 1 year of Bordfeed Pro included.",
+    "Deploy the free template. The code is yours under the MIT license.",
   title: "Want a job board",
   titleMuted: "you fully own?",
 } as const;
-
-export const ALTERNATIVES_CUSTOM_SETUP_NOTE =
-  "Custom Setup includes installation, your domain, a 1-hour consultation and 1 year of Bordfeed Pro.";
 
 // The fixed labels of an alternative page. Headings that name the tool
 // (`${name} and Bordful`, `Stay on ${name} when`, `Moving from ${name}`)
