@@ -7,10 +7,12 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import type { ChangeEvent, ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
 import {
   connectAction,
+  pasteKeyAction,
   resetAction,
   setAttributionAction,
   syncNowAction,
@@ -23,6 +25,96 @@ import {
 import type { ConnectCardView } from "./connect-card-client";
 import { ConnectCardClient } from "./connect-card-client";
 
+// Payload's elements import CSS, which vitest cannot load.
+vi.mock("@payloadcms/ui", () => ({
+  Banner: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Button: ({
+    children,
+    extraButtonProps,
+    onClick,
+    type = "button",
+  }: {
+    children: ReactNode;
+    extraButtonProps?: Record<string, string>;
+    onClick?: () => void;
+    type?: "button" | "submit";
+  }) => (
+    <button {...extraButtonProps} onClick={onClick} type={type}>
+      {children}
+    </button>
+  ),
+  CheckboxInput: ({
+    checked,
+    id,
+    label,
+    onToggle,
+    readOnly,
+  }: {
+    checked: boolean;
+    id: string;
+    label: string;
+    onToggle: (event: ChangeEvent<HTMLInputElement>) => void;
+    readOnly: boolean;
+  }) => (
+    <label htmlFor={id}>
+      <input
+        checked={checked}
+        disabled={readOnly}
+        id={id}
+        onChange={onToggle}
+        type="checkbox"
+      />
+      {label}
+    </label>
+  ),
+  Collapsible: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  ConfirmationModal: ({
+    body,
+    confirmLabel,
+    onConfirm,
+  }: {
+    body: ReactNode;
+    confirmLabel: string;
+    onConfirm: () => void;
+  }) => (
+    <div>
+      {body}
+      <button
+        data-testid="confirm-disconnect"
+        onClick={onConfirm}
+        type="button"
+      >
+        {confirmLabel}
+      </button>
+    </div>
+  ),
+  SelectInput: () => null,
+  TextInput: ({
+    htmlAttributes,
+    id,
+    onChange,
+    path,
+    value,
+  }: {
+    htmlAttributes: Record<string, string>;
+    id: string;
+    onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    path: string;
+    value: string;
+  }) => (
+    <input
+      id={id}
+      name={path}
+      onChange={onChange}
+      value={value}
+      {...htmlAttributes}
+    />
+  ),
+  useModal: () => ({ openModal }),
+}));
+
+const openModal = vi.hoisted(() => vi.fn());
+const CREDIT_LABEL = "Show the Jobs by Bordfeed credit";
 const refresh = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
@@ -76,7 +168,9 @@ test("a disconnect message is not replayed after the card moves on", async () =>
   const { rerender } = render(<ConnectCardClient view={view({})} />);
 
   fireEvent.click(screen.getByTestId("bordfeed-reset"));
-  fireEvent.click(screen.getByTestId("bordfeed-reset"));
+  expect(openModal).toHaveBeenCalledOnce();
+  expect(resetAction).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId("confirm-disconnect"));
   expect(await screen.findByText(RESET_MESSAGE)).toBeTruthy();
 
   rerender(<ConnectCardClient view={view({ state: "sample" })} />);
@@ -95,7 +189,7 @@ test("a refused credit save puts the checkbox back to the saved value", async ()
   });
 
   render(<ConnectCardClient view={view({ showAttribution: true })} />);
-  const box = screen.getByTestId("bordfeed-show-attribution");
+  const box = screen.getByLabelText(CREDIT_LABEL);
   expect((box as HTMLInputElement).checked).toBe(true);
 
   fireEvent.click(box);
@@ -114,12 +208,13 @@ test("a saved credit change keeps the checkbox at the click", async () => {
   });
 
   render(<ConnectCardClient view={view({ showAttribution: false })} />);
-  const box = screen.getByTestId(
-    "bordfeed-show-attribution"
-  ) as HTMLInputElement;
+  const box = screen.getByLabelText(CREDIT_LABEL) as HTMLInputElement;
 
   fireEvent.click(box);
   expect(await screen.findByText(CREDIT_SHOWN_MESSAGE)).toBeTruthy();
+  expect(vi.mocked(setAttributionAction).mock.calls[0]?.[1].get("show")).toBe(
+    "true"
+  );
   expect(box.checked).toBe(true);
 });
 
@@ -152,7 +247,6 @@ test("the disconnect warning names the imported jobs it deletes", () => {
   render(
     <ConnectCardClient view={view({ importedJobs: 312, jobsPerSync: 50 })} />
   );
-  fireEvent.click(screen.getByTestId("bordfeed-reset"));
   expect(screen.getByTestId("bordfeed-reset-warning").textContent).toBe(
     "Disconnecting deletes the 312 imported jobs and the saved key, and shows sample jobs again. Reconnecting imports the newest 50."
   );
@@ -160,8 +254,26 @@ test("the disconnect warning names the imported jobs it deletes", () => {
 
 test("the disconnect warning stays short with no imported jobs", () => {
   render(<ConnectCardClient view={view({ importedJobs: 0 })} />);
-  fireEvent.click(screen.getByTestId("bordfeed-reset"));
   expect(screen.getByTestId("bordfeed-reset-warning").textContent).toBe(
     "Disconnecting removes the saved key and shows sample jobs again."
   );
+});
+
+test("a pasted API key is sent, then cleared from the form", async () => {
+  vi.mocked(pasteKeyAction).mockResolvedValueOnce({
+    message: "Connected.",
+    state: "connected",
+  });
+
+  render(<ConnectCardClient view={view({ state: "sample" })} />);
+  const key = screen.getByTestId("bordfeed-paste-key") as HTMLInputElement;
+  expect(key.type).toBe("password");
+  fireEvent.change(key, { target: { value: "bf_test_example_key" } });
+  fireEvent.click(screen.getByTestId("bordfeed-paste-key-submit"));
+
+  expect(await screen.findByText("Connected.")).toBeTruthy();
+  expect(vi.mocked(pasteKeyAction).mock.calls[0]?.[1].get("apiKey")).toBe(
+    "bf_test_example_key"
+  );
+  expect(key.value).toBe("");
 });

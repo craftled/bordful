@@ -121,7 +121,7 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
     expect(text).toContain("/llms-full.txt");
     expect(text).toContain("/docs.md");
     expect(text).toContain("/docs/deploy.md");
-    expect(text).toContain("/pricing.md");
+    expect(text).toContain("/features.md");
     expect(text).toContain("/companies.md");
     expect(text).toContain("/index.md");
     expect(text).toContain("/jobs/types.md");
@@ -153,7 +153,7 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
     const responses = await fetchAll(request, [
       "/docs.md",
       "/docs/deploy.md",
-      "/pricing.md",
+      "/features.md",
       "/index.md",
       "/companies.md",
       "/jobs.md",
@@ -177,7 +177,7 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
   });
 
   test("docs and marketing pages negotiate on Accept", async ({ request }) => {
-    const paths = ["/docs/deploy", "/pricing"];
+    const paths = ["/docs/deploy", "/features"];
     const markdown = await fetchAll(request, paths, {
       headers: { Accept: "text/markdown" },
     });

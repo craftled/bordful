@@ -32,11 +32,12 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 - On Vercel, alert signup is checked by Vercel BotID. See [docs/alerts.md](docs/alerts.md).
 - `bun run bordful reset-password` gets you back into the admin after a lost password, with no email setup. It first shows the database it would change as `host:port/database` and runs only after you confirm it with `--database-host`. The admin's "Forgot password?" page now shows this command instead of a form that never sent an email. See [docs/deploy.md](docs/deploy.md#admin-sign-in).
 - bordful.com docs for AI agents. `/llms.txt` lists every docs page, each docs page has a markdown version at its URL plus `.md` (`/docs.md` for the overview), and docs URLs return markdown when a request sends `Accept: text/markdown`. Every page links to `/llms.txt`. A board with marketing off is unchanged.
-- bordful.com marketing pages, pricing and the board index pages have markdown versions at their URL plus `.md` (`/index.md` for the home page) and on `Accept: text/markdown`, and are listed in `/llms.txt`. `/llms-full.txt` has every docs page in one file. Docs pages have Copy as Markdown and Open in ChatGPT or Claude. A board with marketing off is unchanged.
+- bordful.com marketing pages and the board index pages have markdown versions at their URL plus `.md` (`/index.md` for the home page) and on `Accept: text/markdown`, and are listed in `/llms.txt`. `/llms-full.txt` has every docs page in one file. Docs pages have Copy as Markdown and Open in ChatGPT or Claude. A board with marketing off is unchanged.
 
 ### Changed
 
 - graphql 17.1.0. Payload still declares graphql ^16.8.1, but Bordful disables GraphQL, and the board, admin, CLI and integration tests run clean on 17.
+- The admin's Bordfeed card, update notice, theme color fields and password help page now use Payload's own components, so they match the rest of the admin in light and dark mode. Disconnecting Bordfeed asks for confirmation in a dialog.
 - Disconnecting Bordfeed deletes every imported job instead of turning them into drafts, and the confirm step says how many. A reconnect imports only the newest `jobsPerSync` jobs, so drafts used to pile up in the admin and never came back. Companies are kept. Disconnect waits while a sync is running.
 - Taxonomy archives (type, level, location, language) with fewer than 3 indexable jobs are marked `noindex` and left out of the sitemap. They still render for visitors. Sample jobs do not count.
 - Publishing a job with a past Valid through now shows an error in the admin. It used to save, stay hidden, and go back to draft at the next expire run. Setting a past date on a live job still ends the listing.

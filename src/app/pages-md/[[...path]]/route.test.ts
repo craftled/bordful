@@ -145,7 +145,7 @@ test("serves the board index pages dynamically", async () => {
 
 test("unknown and traversal paths 404 in plain text", async () => {
   const responses = await Promise.all(
-    ["/nope", "/pricing/extra", "/jobs/some-role"].map(async (path) => {
+    ["/nope", "/features/extra", "/jobs/some-role"].map(async (path) => {
       const response = await get(path);
       return {
         body: await response.text(),
@@ -164,7 +164,7 @@ test("unknown and traversal paths 404 in plain text", async () => {
 });
 
 test("404s in plain text when marketing is off", async () => {
-  const response = await get("/pricing", "false");
+  const response = await get("/features", "false");
   expect(response.status).toBe(404);
   expect(response.headers.get("content-type")).toBe(
     "text/plain; charset=utf-8"

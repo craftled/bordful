@@ -10,7 +10,6 @@
 
 import {
   ALTERNATIVES,
-  ALTERNATIVES_CUSTOM_SETUP_NOTE,
   ALTERNATIVES_HUB,
   ALTERNATIVES_HUB_CTA,
   ALTERNATIVES_PAGE_CTA,
@@ -31,7 +30,6 @@ import {
 import {
   FAQ_CATEGORIES,
   FAQ_PAGE_CTA,
-  FAQ_PAGE_HEADER,
   FAQ_PAGE_TABS_HEADER,
   FAQ_SECTION_HEADER,
   faqPlainAnswers,
@@ -64,14 +62,7 @@ import {
   PRIVACY_CONTENT,
   TERMS_CONTENT,
 } from "@/components/marketing/legal-content";
-import { CUSTOM_SETUP_URL, DEPLOY_URL } from "@/components/marketing/links";
-import {
-  PRICING_PAGE_CTA,
-  PRICING_PAGE_HEADER,
-  PRICING_PAYMENT_NOTE,
-  PRICING_SECTION_HEADER,
-  plans,
-} from "@/components/marketing/pricing";
+import { DEPLOY_URL } from "@/components/marketing/links";
 import {
   SHOWCASE_GROUPS,
   SHOWCASE_PAGE_CTA,
@@ -179,30 +170,6 @@ function homeMarkdown(siteUrl: string): string {
     ...HOME_JOB_POSTING_CODE.split("\n"),
     "```",
     "",
-    `## ${PRICING_SECTION_HEADER.title} ${PRICING_SECTION_HEADER.titleMuted}`,
-    "",
-  ];
-
-  for (const plan of plans) {
-    lines.push(
-      `### ${plan.name}, ${plan.price} ${plan.home.unit}`,
-      "",
-      plan.home.description,
-      "",
-      ...plan.home.features.map((feature) =>
-        typeof feature === "string"
-          ? `- ${feature}`
-          : `- ${feature.label} (${feature.value})`
-      ),
-      "",
-      `- ${plan.home.href === DEPLOY_URL ? link(plan.home.cta, DEPLOY_URL) : link(plan.home.cta, CUSTOM_SETUP_URL)}`,
-      ""
-    );
-  }
-
-  lines.push(
-    PRICING_PAYMENT_NOTE,
-    "",
     `## ${FAQ_SECTION_HEADER.title} ${FAQ_SECTION_HEADER.titleMuted}`,
     "",
     ...questions.map((item) => {
@@ -218,64 +185,10 @@ function homeMarkdown(siteUrl: string): string {
     `- ${link(HOME_FINAL_CTA.links.deploy, DEPLOY_URL)}`,
     `- ${link(HOME_FINAL_CTA.links.github, GITHUB_URL)}`,
     `- ${link(HOME_FINAL_CTA.links.clone, DEPLOY_URL)}`,
-    `- ${internalLink(`${HOME_FINAL_CTA.links.demo} ↗`, "/jobs", siteUrl)}`
-  );
-
-  return shell(HOME_HERO.heading.join(" "), siteUrl, lines);
-}
-
-// -- Pricing ------------------------------------------------------------------
-
-function pricingMarkdown(siteUrl: string): string {
-  const lines: string[] = [
-    PRICING_PAGE_HEADER.description,
-    "",
-    `- ${link("Clone now", GITHUB_URL)}`,
-    `- ${internalLink("Live demo", "/jobs", siteUrl)}`,
-    "",
+    `- ${internalLink(`${HOME_FINAL_CTA.links.demo} ↗`, "/jobs", siteUrl)}`,
   ];
 
-  for (const plan of plans) {
-    lines.push(
-      `## ${plan.name}, ${plan.price}`,
-      "",
-      plan.description,
-      "",
-      ...plan.features.map((feature) =>
-        typeof feature === "string"
-          ? `- ${feature}`
-          : `- ${feature.label} (${feature.value})`
-      ),
-      "",
-      `- ${plan.href === GITHUB_URL ? link(plan.cta, GITHUB_URL) : link(plan.cta, CUSTOM_SETUP_URL)}`,
-      ""
-    );
-  }
-
-  lines.push(
-    PRICING_PAYMENT_NOTE,
-    "",
-    `## ${FAQ_PAGE_HEADER.title} ${FAQ_PAGE_HEADER.titleMuted}`,
-    "",
-    FAQ_PAGE_HEADER.description,
-    "",
-    ...faqPlainAnswers().map(
-      (item) => `- **${item.question}**: ${item.answer}`
-    ),
-    "",
-    `## ${PRICING_PAGE_CTA.heading.join(" ")}`,
-    "",
-    PRICING_PAGE_CTA.description,
-    "",
-    `- ${link("Clone now", GITHUB_URL)}`,
-    `- ${internalLink("Live demo", "/jobs", siteUrl)}`
-  );
-
-  return shell(
-    `${PRICING_PAGE_HEADER.title} ${PRICING_PAGE_HEADER.titleMuted}`,
-    siteUrl,
-    lines
-  );
+  return shell(HOME_HERO.heading.join(" "), siteUrl, lines);
 }
 
 // -- Features -----------------------------------------------------------------
@@ -525,9 +438,7 @@ function alternativeMarkdown(page: Alternative): (siteUrl: string) => string {
       page.lede.text,
       "",
       `- ${link("Deploy to Vercel", DEPLOY_URL)}`,
-      `- ${link("Custom Setup, $999 once", CUSTOM_SETUP_URL)}`,
-      "",
-      ALTERNATIVES_CUSTOM_SETUP_NOTE,
+      `- ${link("View on GitHub", GITHUB_URL)}`,
       "",
       `## ${labels.stayPrefix} ${page.name} ${labels.staySuffix}`,
       "",
@@ -592,7 +503,7 @@ function alternativeMarkdown(page: Alternative): (siteUrl: string) => string {
       ALTERNATIVES_PAGE_CTA.description,
       "",
       `- ${link("Deploy to Vercel", DEPLOY_URL)}`,
-      `- ${link("Custom Setup, $999 once", CUSTOM_SETUP_URL)}`,
+      `- ${link("View on GitHub", GITHUB_URL)}`,
       "",
       ...sourcesSection(page, checkedOn),
     ];
@@ -632,7 +543,7 @@ function alternativesHubMarkdown(siteUrl: string): string {
     ALTERNATIVES_HUB_CTA.description,
     "",
     `- ${link("Deploy to Vercel", DEPLOY_URL)}`,
-    `- ${link("Custom Setup, $999 once", CUSTOM_SETUP_URL)}`
+    `- ${link("View on GitHub", GITHUB_URL)}`
   );
 
   return shell(
@@ -666,13 +577,6 @@ export const AGENT_PAGES: Readonly<Record<string, AgentPage>> = {
     markdown: faqMarkdown,
     section: "Product",
     title: "FAQ",
-  },
-  "/pricing": {
-    description:
-      "Simple pricing for your job board. Bordful is open source and free to use commercially. Custom setup is a one-time fee and includes 1 year of Bordfeed Pro.",
-    markdown: pricingMarkdown,
-    section: "Product",
-    title: "Pricing",
   },
   "/showcase": {
     description:

@@ -16,6 +16,8 @@ test("retired marketing URLs redirect with 301", () => {
       statusCode: 301,
     },
     { destination: "/faq", source: "/help", statusCode: 301 },
+    { destination: "/", source: "/pricing", statusCode: 301 },
+    { destination: "/index.md", source: "/pricing.md", statusCode: 301 },
     {
       destination: "/marketing/icon.svg",
       source: "/icon.png",

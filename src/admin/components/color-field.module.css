@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacer-2);
+  align-items: flex-end;
+}
+
+.hex {
+  flex: 0 1 20rem;
+}
+
+/* Payload has no color picker. This matches the height of its text input. */
+.swatch {
+  inline-size: var(--spacer-6);
+  block-size: var(--spacer-5);
+  padding: var(--spacer-1);
+  cursor: pointer;
+  background: var(--color-bg);
+  border: var(--stroke-width-small) solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.swatch:focus-visible {
+  outline: var(--accessibility-outline);
+}
+
+.swatch:disabled {
+  cursor: not-allowed;
+}

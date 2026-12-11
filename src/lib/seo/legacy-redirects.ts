@@ -9,6 +9,8 @@ export const legacyRedirects = [
   { destination: "/", source: "/use-cases/:path*", statusCode: 301 },
   { destination: "/docs/deploy", source: "/docs/quick-start", statusCode: 301 },
   { destination: "/faq", source: "/help", statusCode: 301 },
+  { destination: "/", source: "/pricing", statusCode: 301 },
+  { destination: "/index.md", source: "/pricing.md", statusCode: 301 },
   {
     destination: "/marketing/icon.svg",
     source: "/icon.png",
