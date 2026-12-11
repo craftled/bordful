@@ -36,6 +36,7 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Changed
 
+- Next.js 16.5.1, Sentry 11.27, sharp 0.35.6, resend 6.43, botid 1.5.15, lucide-react 1.90, radix-ui 1.8.4, tailwind-merge 3.7.3, and newer Vite, Vitest tooling, Playwright 1.66, Biome 2.6.10 and jsdom 31.2. `next dev` now also adds a Next.js upgrade-reminders block to `AGENTS.md`; it is committed so `bun run bordful:upgrade` does not see it as a local change.
 - graphql 17.1.0. Payload still declares graphql ^16.8.1, but Bordful disables GraphQL, and the board, admin, CLI and integration tests run clean on 17.
 - The admin's Bordfeed card, update notice, theme color fields and password help page now use Payload's own components, so they match the rest of the admin in light and dark mode. Disconnecting Bordfeed asks for confirmation in a dialog.
 - Disconnecting Bordfeed deletes every imported job instead of turning them into drafts, and the confirm step says how many. A reconnect imports only the newest `jobsPerSync` jobs, so drafts used to pile up in the admin and never came back. Companies are kept. Disconnect waits while a sync is running.
