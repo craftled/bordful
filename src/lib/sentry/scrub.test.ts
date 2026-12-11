@@ -5,6 +5,7 @@ import {
   isTokenPage,
   scrubPayload,
   scrubText,
+  stripQuery,
 } from "./scrub";
 
 test("database values are removed from failed query messages", () => {
@@ -43,6 +44,37 @@ test("events and spans are scrubbed at every level, cycles included", () => {
   event.self = undefined;
   expect(JSON.stringify(event)).not.toContain("secret");
   expect(event.count).toBe(1);
+});
+
+test("query strings are dropped from URLs, keeping path and hash", () => {
+  expect(stripQuery("/jobs?q=nurse&email=a@b.co#top")).toBe("/jobs#top");
+  expect(stripQuery("GET https://example.com/jobs?q=nurse")).toBe(
+    "GET https://example.com/jobs"
+  );
+  expect(stripQuery("/jobs/engineer")).toBe("/jobs/engineer");
+  expect(stripQuery("Search failed for what? maybe")).toBe(
+    "Search failed for what? maybe"
+  );
+});
+
+test("search terms are removed from span attributes and request fields", () => {
+  const event = {
+    request: { query_string: "q=nurse", url: "https://x.test/jobs?q=nurse" },
+    spans: [
+      {
+        description: "GET /api/search?q=nurse",
+        attributes: {
+          "http.target": { type: "string", value: "/jobs?q=nurse&a=1" },
+          "http.query": { type: "string", value: "?q=nurse" },
+          "http.route": { type: "string", value: "/jobs" },
+        },
+      },
+    ],
+    breadcrumbs: [{ data: { url: "/jobs?q=nurse" } }],
+  };
+  const out = JSON.stringify(scrubPayload(event));
+  expect(out).not.toContain("nurse");
+  expect(out).toContain('"/jobs"');
 });
 
 test("only console breadcrumbs are dropped", () => {
