@@ -55,6 +55,7 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Fixed
 
+- With Sentry on, a visitor's board search no longer reaches Sentry. The server trace for `/jobs?q=nurse` carried the whole query string in `http.target`. Query strings are now removed from URLs in events, spans and breadcrumbs, on the server and in the browser.
 - One malformed Bordfeed job no longer stops every later sync. Overlong titles, invalid emails, negative salaries and very deep HTML are cleaned up, and a job that is still refused is skipped and logged.
 - Two Bordfeed companies on the same domain: the second can no longer rename or rebrand the first.
 - Requests to Bordfeed no longer follow redirects, and a page with more jobs than requested is refused.

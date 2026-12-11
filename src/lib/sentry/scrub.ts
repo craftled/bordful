@@ -14,6 +14,17 @@ const TOKEN_PARAM = /(?<head>[?&][\w-]*token=)[^&#\s"'\\]*/giu;
 const TOKEN_PATH =
   /(?<head>\/(?:admin\/reset|admin\/verify|api\/users\/verify)\/)[^/?#\s"'\\]+/gu;
 
+// Keys that hold a URL or its query string, in events, spans and breadcrumbs.
+// urlQueryParams: false does not cover the server span attribute http.target,
+// so "/jobs?q=nurse" arrived in Sentry with the visitor's search.
+const URL_KEYS = new Set(["http.target", "http.url", "url", "url.full"]);
+// Keys that hold only the query string, with no path to match on.
+const QUERY_KEYS = new Set(["http.query", "query_string", "url.query"]);
+// Span names and descriptions carry "GET /jobs?q=nurse" for fetch spans.
+const URL_TEXT_KEYS = new Set(["description", "name", "transaction"]);
+const URL_WITH_QUERY =
+  /(?<url>(?:https?:\/\/[^\s?#"'\\]+|\/[^\s?#"'\\]*))\?[^\s#"'\\]*/gu;
+
 // Cyclic SDK objects that Sentry strips itself before sending.
 const SKIPPED_KEYS = new Set(["sdkProcessingMetadata"]);
 const MAX_DEPTH = 20;
@@ -26,7 +37,31 @@ export function scrubText(text: string): string {
     .replace(TOKEN_PATH, `$<head>${FILTERED}`);
 }
 
-function scrubInto(value: object, seen: WeakSet<object>, depth: number): void {
+// Drops the query string, which is where search terms and emails travel. The
+// path and the hash stay.
+export function stripQuery(text: string): string {
+  return text.replace(URL_WITH_QUERY, "$<url>");
+}
+
+// Empties a query-only field. A span attribute is wrapped as { value, type },
+// so the wrapper stays and only its value goes.
+function blankQuery(record: Record<string, unknown>, key: string): void {
+  const item = record[key];
+  if (typeof item === "string") {
+    record[key] = "";
+  } else if (item !== null && typeof item === "object") {
+    const wrapped = item as Record<string, unknown>;
+    record[key] =
+      typeof wrapped.value === "string" ? { ...wrapped, value: "" } : "";
+  }
+}
+
+function scrubInto(
+  value: object,
+  seen: WeakSet<object>,
+  depth: number,
+  inUrl = false
+): void {
   if (seen.has(value) || depth > MAX_DEPTH) {
     return;
   }
@@ -38,13 +73,21 @@ function scrubInto(value: object, seen: WeakSet<object>, depth: number): void {
     if (SKIPPED_KEYS.has(key)) {
       continue;
     }
+    if (QUERY_KEYS.has(key)) {
+      blankQuery(record, key);
+      continue;
+    }
+    const urlKey = inUrl || URL_KEYS.has(key);
     if (typeof item === "string") {
-      const clean = scrubText(item);
+      let clean = scrubText(item);
+      if (urlKey || URL_TEXT_KEYS.has(key)) {
+        clean = stripQuery(clean);
+      }
       if (clean !== item) {
         record[key] = clean;
       }
     } else if (item !== null && typeof item === "object") {
-      scrubInto(item, seen, depth + 1);
+      scrubInto(item, seen, depth + 1, urlKey);
     }
   }
 }
