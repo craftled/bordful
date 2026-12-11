@@ -5,6 +5,8 @@ import * as migration_20261104_091214_job_search_fields from './20261104_091214_
 import * as migration_20261104_170559_import_blocklist from './20261104_170559_import_blocklist';
 import * as migration_20261106_090008_remove_bounced_status from './20261106_090008_remove_bounced_status';
 import * as migration_20261114_202224_payload_beta_9 from './20261114_202224_payload_beta_9';
+import * as migration_20261211_162640_payload_beta_14_row_ids from './20261211_162640_payload_beta_14_row_ids';
+import * as migration_20261211_162642_payload_beta_14 from './20261211_162642_payload_beta_14';
 
 export const migrations = [
   {
@@ -40,6 +42,16 @@ export const migrations = [
   {
     up: migration_20261114_202224_payload_beta_9.up,
     down: migration_20261114_202224_payload_beta_9.down,
-    name: '20261114_202224_payload_beta_9'
+    name: '20261114_202224_payload_beta_9',
+  },
+  {
+    up: migration_20261211_162640_payload_beta_14_row_ids.up,
+    down: migration_20261211_162640_payload_beta_14_row_ids.down,
+    name: '20261211_162640_payload_beta_14_row_ids',
+  },
+  {
+    up: migration_20261211_162642_payload_beta_14.up,
+    down: migration_20261211_162642_payload_beta_14.down,
+    name: '20261211_162642_payload_beta_14'
   },
 ];
