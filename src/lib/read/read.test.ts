@@ -30,6 +30,7 @@ test("toJobListItem maps a populated card logo and language values", () => {
       },
       companyName: "Example Co",
       companySlug: "example-co",
+      createdAt: "2026-10-20T09:00:00.000Z",
       countryCode: "US",
       employmentType: "full-time",
       featured: true,
@@ -52,6 +53,7 @@ test("toJobListItem maps a populated card logo and language values", () => {
       workplaceType: "remote",
     })
   ).toEqual({
+    addedAt: "2026-10-20T09:00:00.000Z",
     applyHref: "https://example.com/apply",
     careerLevel: ["Senior"],
     categories: ["Engineering"],

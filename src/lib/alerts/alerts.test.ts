@@ -225,6 +225,37 @@ test("selectDigestJobs keeps indexable matches inside the watermark window", () 
   ).toEqual(["a"]);
 });
 
+test("selectDigestJobs goes by when a late import reached the board", () => {
+  const subscriber = { query: {}, watermark: "2026-10-22T08:00:00.000Z" };
+  const posted = "2026-10-20T09:00:00.000Z";
+  const jobs = [
+    card({
+      addedAt: "2026-10-22T09:00:00.000Z",
+      publishedAt: posted,
+      slug: "late",
+    }),
+    card({
+      addedAt: "2026-10-20T10:00:00.000Z",
+      publishedAt: posted,
+      slug: "already-sent",
+    }),
+    card({
+      addedAt: "2026-10-23T09:00:00.000Z",
+      publishedAt: posted,
+      slug: "next-digest",
+    }),
+    card({
+      addedAt: "2026-10-18T09:00:00.000Z",
+      publishedAt: "2026-10-22T09:00:00.000Z",
+      slug: "draft-published-later",
+    }),
+  ];
+
+  expect(
+    selectDigestJobs(jobs, subscriber, now).map((job) => job.slug)
+  ).toEqual(["draft-published-later", "late"]);
+});
+
 test("matchesAlertQuery uses the board salary edges and visa words", () => {
   const bands = [
     card({ salaryMaxUsd: 49_999, salaryMinUsd: 49_999, slug: "under" }),
