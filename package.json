@@ -72,11 +72,9 @@
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.2.0",
     "tailwindcss": "4.3.5",
-    "tsx": "4.23.15",
     "typescript": "7.0.2",
     "ultracite": "8.3.2",
     "vite": "8.4.2",
-    "vite-tsconfig-paths": "6.1.1",
     "vitest": "5.1.2"
   },
   "packageManager": "bun@1.4.5",
