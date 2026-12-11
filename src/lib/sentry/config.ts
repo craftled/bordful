@@ -1,5 +1,8 @@
 // Relative, not "@/": next.config.ts loads this module without path aliases.
+import type { BrowserOptions } from "@sentry/nextjs";
+
 import { assertCspOrigin } from "../csp/build-csp";
+import { dropConsoleBreadcrumb, scrubPayload } from "./scrub";
 
 // Pure Sentry configuration helpers. Nothing here imports @sentry/nextjs, so
 // unit tests run without the SDK and callers that only read options stay SDK
@@ -48,12 +51,35 @@ function clientEnvironment(env: EnvRecord): string {
   return env.NEXT_PUBLIC_VERCEL_ENV ?? env.NODE_ENV ?? "development";
 }
 
+// Sentry 11 ignores sendDefaultPii and collects everything by default,
+// request bodies included, so a sign-in would send its password. Every field
+// must be set here: a missing one falls back to on.
+export const DATA_COLLECTION = {
+  cookies: false,
+  databaseQueryData: false,
+  genAI: { inputs: false, outputs: false },
+  graphQL: { document: false, variables: false },
+  httpBodies: [],
+  httpHeaders: {
+    request: { allow: ["user-agent", "content-type"] },
+    response: false,
+  },
+  mcp: { inputs: false, outputs: false },
+  queues: false,
+  stackFrameVariables: false,
+  urlQueryParams: false,
+  userInfo: false,
+} satisfies BrowserOptions["dataCollection"];
+
 // Options for Sentry.init in the node and edge runtimes. Null means Sentry is
 // off and the SDK must not be imported.
 export interface SentryServerInitOptions {
+  beforeBreadcrumb: typeof dropConsoleBreadcrumb;
+  beforeSend: typeof scrubPayload;
+  beforeSendSpan: typeof scrubPayload;
+  dataCollection: typeof DATA_COLLECTION;
   dsn: string;
   environment: string;
-  sendDefaultPii: false;
   tracesSampleRate: number;
 }
 
@@ -65,12 +91,15 @@ export function serverInitOptions(
     return null;
   }
   return {
+    beforeBreadcrumb: dropConsoleBreadcrumb,
+    beforeSend: scrubPayload,
+    beforeSendSpan: scrubPayload,
+    dataCollection: DATA_COLLECTION,
     dsn,
     environment: serverEnvironment(env),
     tracesSampleRate: parseSampleRate(
       env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE
     ),
-    sendDefaultPii: false,
   };
 }
 
@@ -86,10 +115,12 @@ export interface SentryReplayOptions {
 
 // Options for Sentry.init in the browser. Null means the browser SDK is off.
 export interface SentryClientInitOptions {
+  beforeSend: typeof scrubPayload;
+  beforeSendSpan: typeof scrubPayload;
+  dataCollection: typeof DATA_COLLECTION;
   dsn: string;
   environment: string;
   replay: SentryReplayOptions | null;
-  sendDefaultPii: false;
   tracesSampleRate: number;
 }
 
@@ -116,13 +147,15 @@ export function clientInitOptions(
       }
     : null;
   return {
+    beforeSend: scrubPayload,
+    beforeSendSpan: scrubPayload,
+    dataCollection: DATA_COLLECTION,
     dsn,
     environment: clientEnvironment(env),
     tracesSampleRate: parseSampleRate(
       env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE
     ),
     replay,
-    sendDefaultPii: false,
   };
 }
 

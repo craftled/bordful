@@ -55,6 +55,11 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Fixed
 
+- One malformed Bordfeed job no longer stops every later sync. Overlong titles, invalid emails, negative salaries and very deep HTML are cleaned up, and a job that is still refused is skipped and logged.
+- Two Bordfeed companies on the same domain: the second can no longer rename or rebrand the first.
+- Requests to Bordfeed no longer follow redirects, and a page with more jobs than requested is refused.
+- Sentry no longer receives private data. Sentry 11 ignores `sendDefaultPii: false`, so a board with `SENTRY_DSN` set could send sign-in passwords, email addresses, IP addresses and alert link tokens. All of that is now off or removed before sending. If your board uses Sentry, upgrade, change your admin passwords, and delete the data Sentry already has.
+- Uploaded images must be named like images. A PNG named `logo.html` used to be stored under that name.
 - Only an admin can unlock a locked account. Payload lets any signed-in user do it by default, so an editor could keep unlocking an admin and go on guessing the password.
 - First sign-ups sent at the same moment on an empty board no longer all become admin. One creates the admin and the rest are refused.
 - No more `SECURITY WARNING` about SSL modes in the logs. A `DATABASE_URL` with `sslmode=require` (what Neon gives you), `prefer` or `verify-ca` is now passed to Postgres as `sslmode=verify-full`. That is how pg already treated it, and it stays that way when pg 9 makes `require` mean something weaker.
