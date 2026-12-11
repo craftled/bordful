@@ -63,6 +63,8 @@ const SKIP_TAGS = new Set(["script", "style"]);
 const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 const BLANK_LINES = /\n{2,}/u;
 const WHITESPACE = /\s+/gu;
+// Deeper markup than any real listing, shallow enough to walk recursively.
+const MAX_DEPTH = 100;
 const DROP_TAGS = new Set(["iframe", "img"]);
 const BLOCK_TAGS = new Set([
   "blockquote",
@@ -166,7 +168,8 @@ function safeHref(raw: string): string | null {
       parsed.protocol === "https:" ||
       parsed.protocol === "mailto:"
     ) {
-      return parsed.href;
+      // Payload's link field refuses a URL with a space in it.
+      return parsed.href.replaceAll(WHITESPACE, "%20");
     }
   } catch {
     return null;
@@ -431,8 +434,32 @@ function convertBlocks(nodes: ChildNode[]): LexicalNode[] {
   return out;
 }
 
+// The text of markup nested past MAX_DEPTH, or null when it is shallower.
+// Walks with a list, not recursion, so the depth cannot overflow the stack.
+function textIfTooDeep(nodes: ChildNode[]): string | null {
+  const stack = nodes.map((node) => ({ depth: 1, node })).reverse();
+  const text: string[] = [];
+  let tooDeep = false;
+  for (let item = stack.pop(); item; item = stack.pop()) {
+    const { depth, node } = item;
+    tooDeep ||= depth > MAX_DEPTH;
+    if (isText(node)) {
+      text.push(node.value);
+    } else if (isElement(node) && !SKIP_TAGS.has(node.tagName)) {
+      for (const child of [...node.childNodes].reverse()) {
+        stack.push({ depth: depth + 1, node: child });
+      }
+    }
+  }
+  return tooDeep ? text.join(" ").replaceAll(WHITESPACE, " ").trim() : null;
+}
+
 export function htmlToLexical(html: string): LexicalRoot {
   const fragment = parseFragment(html);
+  const flat = textIfTooDeep(fragment.childNodes);
+  if (flat !== null) {
+    return textToLexical(flat);
+  }
   return root(convertBlocks(fragment.childNodes));
 }
 

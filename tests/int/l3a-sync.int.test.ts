@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 
+import { ValidationError } from "payload";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { BordfeedClient, FeedPageQuery } from "@/lib/bordfeed/client";
 import {
@@ -968,6 +969,74 @@ describe("bordfeed sync", () => {
     expect(connection.lastSyncAt).not.toBeNull();
     const summary = connection.lastSyncSummary as { created?: number } | null;
     expect(summary?.created).toBe(3);
+  });
+
+  test("messy and refused jobs never stop a sync", async () => {
+    await connectFeed();
+    const jobs = feedJobs(8);
+    const deep = `${"<ul><li>".repeat(2500)}deep`;
+    Object.assign(jobs[0] ?? {}, { title: "x".repeat(300) });
+    Object.assign(jobs[1] ?? {}, { apply_email: "a@x.com, b@x.com" });
+    Object.assign(jobs[2] ?? {}, { salary_min: -1 });
+    Object.assign(jobs[3] ?? {}, { description_html: deep });
+    Object.assign(jobs[4] ?? {}, {
+      description_html: '<p><a href="mailto:jobs team@x.com">mail</a></p>',
+    });
+    Object.assign(jobs[5] ?? {}, { title: "Nul\0title" });
+    Object.assign(jobs[6] ?? {}, { posted_date: "+200000-01-01T00:00:00Z" });
+    const { create } = payload;
+    payload.create = ((args: { data: { bordfeedJobId?: string } }) =>
+      args.data.bordfeedJobId === "feedjob07"
+        ? Promise.reject(new ValidationError({ errors: [] }))
+        : create.call(payload, args as never)) as typeof payload.create;
+
+    let summary: Awaited<ReturnType<typeof runFeedSync>>;
+    try {
+      summary = await runFeedSync(payload, { client: feedClient(jobs) });
+    } finally {
+      payload.create = create;
+    }
+    const connection = await readConnection(payload);
+    expect(summary.created).toBe(7);
+    expect(summary.skipped).toBe(1);
+    expect(connection.state).toBe("connected");
+  });
+
+  test("an outage still ends the sync", async () => {
+    await connectFeed();
+    const { create } = payload;
+    payload.create = (() =>
+      Promise.reject(new Error("connection lost"))) as typeof payload.create;
+    try {
+      await expect(
+        runFeedSync(payload, { client: feedClient(feedJobs(2)) })
+      ).rejects.toThrow("connection lost");
+    } finally {
+      payload.create = create;
+    }
+  });
+
+  test("a second Bordfeed company on one domain cannot rename the first", async () => {
+    await connectFeed();
+    const [first, second] = feedJobs(2);
+    if (!(first && second)) {
+      throw new Error("missing fixtures");
+    }
+    first.company = {
+      domain: "victim.example",
+      id: "c1",
+      logo_url: null,
+      name: "Victim",
+      slug: "victim",
+    };
+    second.company = { ...first.company, id: "evil", name: "Evil Inc" };
+    await runFeedSync(payload, { client: feedClient([first, second]) });
+    const companies = await payload.find({
+      collection: "companies",
+      overrideAccess: true,
+      where: { domain: { equals: "victim.example" } },
+    });
+    expect(companies.docs.map((doc) => doc.name)).toEqual(["Victim"]);
   });
 
   test("a feed sync that loses the connection does not publish jobs", async () => {
