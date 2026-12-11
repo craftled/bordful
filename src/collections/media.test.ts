@@ -8,7 +8,9 @@ vi.mock("next/cache", () => ({
   },
 }));
 
-const { Media, requireImageExtension } = await import("./media");
+const { Media, requireImageExtension, shortenImageCache } = await import(
+  "./media"
+);
 
 const doc = { alt: "Logo", filename: "logo.png", id: 1 };
 
@@ -41,4 +43,16 @@ test("an upload must be named like an image", () => {
   for (const name of ["logo.png", "LOGO.JPG", "a.b.webp", undefined]) {
     expect(() => upload(name)).not.toThrow();
   }
+});
+
+test("a deleted image leaves the cache within the hour", () => {
+  const { upload } = Media;
+  expect(typeof upload === "object" && upload.modifyResponseHeaders).toBe(
+    shortenImageCache
+  );
+  const headers = new Headers({ "Cache-Control": "public, max-age=31536000" });
+  expect(shortenImageCache({ headers }).get("Cache-Control")).toBe(
+    "public, max-age=3600"
+  );
+  expect([...shortenImageCache({ headers: new Headers() })]).toEqual([]);
 });

@@ -48,6 +48,17 @@ export const requireImageExtension: CollectionBeforeOperationHook = ({
   return args;
 };
 
+// The Blob adapter lets browsers and the CDN keep a file for a year, so a
+// deleted or replaced image would stay public at its old URL.
+const IMAGE_CACHE = "public, max-age=3600";
+
+export function shortenImageCache({ headers }: { headers: Headers }): Headers {
+  if (headers.has("Cache-Control")) {
+    headers.set("Cache-Control", IMAGE_CACHE);
+  }
+  return headers;
+}
+
 export const Media: CollectionConfig = {
   access: {
     create: isStaff,
@@ -64,6 +75,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   upload: {
     mimeTypes: ["image/png", "image/jpeg", "image/webp", "image/avif"],
+    modifyResponseHeaders: shortenImageCache,
     staticDir: path.resolve(process.cwd(), "media"),
   },
   versions: false,
