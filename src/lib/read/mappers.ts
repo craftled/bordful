@@ -168,6 +168,7 @@ export function toJobListItem(doc: unknown): JobListItem {
   const origin = jobOrigin(row.origin);
 
   return {
+    addedAt: dateOrNull(row.createdAt),
     applyHref: jobApplyHref({
       applyEmail: stringOrNull(row.applyEmail),
       applyUrl: stringOrNull(row.applyUrl),

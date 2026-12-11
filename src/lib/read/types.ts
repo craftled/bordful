@@ -21,6 +21,9 @@ export const PUBLIC_DETAIL_FIELDS = [
 export type PublicDetailField = (typeof PUBLIC_DETAIL_FIELDS)[number];
 
 export interface JobListItem {
+  // When the job was saved on this board. An imported job can have been posted
+  // days before. Optional so hand-built cards can leave it out.
+  addedAt?: string | null;
   // Where the Apply button goes: a checked http(s) URL or a mailto link.
   // Optional so hand-built cards (fixtures, previews) can leave it out.
   applyHref?: string | null;

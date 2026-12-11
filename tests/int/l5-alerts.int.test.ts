@@ -163,6 +163,8 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
     data: {
       _status: "published",
       companyName: "Example Co",
+      // The real clock is past this test's, so a digest would skip the job.
+      createdAt: confirmedAt.toISOString(),
       description: exampleDescription as NonNullable<Job["description"]>,
       employmentType: "full-time",
       origin: "manual",
@@ -220,6 +222,7 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
     data: {
       _status: "published",
       companyName: "Example Co",
+      createdAt: digestNow.toISOString(),
       description: exampleDescription as NonNullable<Job["description"]>,
       employmentType: "full-time",
       origin: "manual",
@@ -296,7 +299,7 @@ test("one thousand due subscribers finish within 60 seconds", async () => {
   const captured: CapturedEmail[] = [];
   const started = Date.now();
   const result = await runAlertDigests(payload, {
-    now: new Date("2026-10-23T08:00:00.000Z"),
+    now: new Date(),
     sender: recordingSender(captured, 5),
   });
   const elapsedMs = Date.now() - started;
