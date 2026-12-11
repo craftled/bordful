@@ -53,7 +53,7 @@ bun run payload migrate
 bun run dev
 ```
 
-Open `http://localhost:3000/admin` and create the first admin. That user gets the admin role.
+Open `http://localhost:3000/admin` and create the first admin. That user gets the admin role. On a deployed board, do this right away: until then, anyone who opens `/admin` can create it.
 
 ## Documentation
 
