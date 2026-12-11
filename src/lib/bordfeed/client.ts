@@ -298,6 +298,8 @@ export function createBordfeedClient(
         body: init.body,
         headers: headers(init.body !== undefined),
         method: init.method ?? "GET",
+        // Bordfeed does not redirect. Following one could reach any host.
+        redirect: "error",
         signal: options.signal
           ? AbortSignal.any([
               options.signal,
@@ -377,10 +379,13 @@ export function createBordfeedClient(
     return parsed.toString();
   }
 
+  function feedPageLimit(query: FeedPageQuery): number {
+    return Math.min(FEED_PAGE_MAX, Math.max(1, Math.floor(query.limit)));
+  }
+
   function feedPageSearch(query: FeedPageQuery): string {
     const params = new URLSearchParams();
-    const limit = Math.min(FEED_PAGE_MAX, Math.max(1, Math.floor(query.limit)));
-    params.set("limit", String(limit));
+    params.set("limit", String(feedPageLimit(query)));
     params.set("include", "description_html");
     if (query.since) {
       params.set("since", query.since);
@@ -448,6 +453,10 @@ export function createBordfeedClient(
         response.body,
         response.status
       );
+      // The limit is the sync's credit budget, so a longer page is an error.
+      if (parsed.data.length > feedPageLimit(query)) {
+        throw invalidResponse(response.status);
+      }
       const more = parsed.pagination.has_more;
       const nextCursor = more ? parsed.pagination.next_cursor : null;
       const nextOffset = more ? (parsed.pagination.next_offset ?? null) : null;

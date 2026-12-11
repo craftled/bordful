@@ -542,3 +542,33 @@ test("a POST that gets a 429 waits and retries", async () => {
   expect(fetches).toBe(2);
   expect(time.sleeps.at(-1)).toBe(2000);
 });
+
+test("fetchFeedPage rejects more jobs than it asked for", async () => {
+  const time = clock();
+  await expect(
+    client({
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse(page(["a", "b"], { has_more: false, next_cursor: null }))
+        ),
+      now: time.now,
+      sleep: time.sleep,
+    }).fetchFeedPage(FEED, { limit: 1 })
+  ).rejects.toMatchObject({ code: "invalid_response" });
+});
+
+test("requests never follow a redirect", async () => {
+  const time = clock();
+  const modes: (RequestRedirect | undefined)[] = [];
+  await client({
+    fetch: (_input, init) => {
+      modes.push(init?.redirect);
+      return Promise.resolve(
+        jsonResponse(page([], { has_more: false, next_cursor: null }))
+      );
+    },
+    now: time.now,
+    sleep: time.sleep,
+  }).fetchFeedPage(FEED, { limit: 1 });
+  expect(modes).toEqual(["error"]);
+});
