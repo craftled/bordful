@@ -45,7 +45,6 @@ export function getNav({
     const header: NavItem[] = [
       { href: "/jobs", id: "jobs", label: "Jobs" },
       { href: "/companies", id: "companies", label: "Companies" },
-      { href: "/pricing", id: "pricing", label: "Pricing" },
       { href: "/showcase", id: "showcase", label: "Showcase" },
       { href: "/changelog", id: "changelog", label: "Changelog" },
     ];
@@ -81,7 +80,6 @@ export function getNav({
           id: "company",
           items: [
             { href: "/about", id: "about", label: "About" },
-            { href: "/pricing", id: "pricing", label: "Pricing" },
             { href: "/changelog", id: "changelog", label: "Changelog" },
           ],
           title: "Company",

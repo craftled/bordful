@@ -61,23 +61,23 @@ test("the marketing home takes the same card with its own title", () => {
 
 test("a marketing page sets its own canonical and og:url", () => {
   const page = marketingPageMetadata({
-    description: "Simple pricing.",
-    path: "/pricing",
-    title: "Pricing",
+    description: "Community boards.",
+    path: "/showcase",
+    title: "Showcase",
   });
 
-  expect(page.alternates).toEqual({ canonical: "/pricing" });
-  expect(page.description).toBe("Simple pricing.");
-  expect(page.title).toBe("Pricing");
+  expect(page.alternates).toEqual({ canonical: "/showcase" });
+  expect(page.description).toBe("Community boards.");
+  expect(page.title).toBe("Showcase");
   expect(page.icons).toEqual(marketingLayoutMetadata(true).icons);
   expect(page.openGraph).toMatchObject({
-    description: "Simple pricing.",
-    title: "Pricing",
-    url: "/pricing",
+    description: "Community boards.",
+    title: "Showcase",
+    url: "/showcase",
   });
   expect(page.twitter).toMatchObject({
-    description: "Simple pricing.",
-    title: "Pricing",
+    description: "Community boards.",
+    title: "Showcase",
   });
 });
 

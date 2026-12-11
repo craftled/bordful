@@ -3,7 +3,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { CUSTOM_SETUP_URL, DEPLOY_URL } from "@/components/marketing/links";
+import { DEPLOY_URL } from "@/components/marketing/links";
+import { GITHUB_URL } from "@/components/marketing/site";
 
 import { AlternativeView } from "./alternative-page";
 import { wpJobManager } from "./wp-job-manager";
@@ -65,9 +66,9 @@ test("renders the sourced WP Job Manager comparison page", () => {
   ).toEqual([DEPLOY_URL, DEPLOY_URL]);
   expect(
     screen
-      .getAllByRole("link", { name: "Custom Setup, $999 once" })
+      .getAllByRole("link", { name: "View on GitHub" })
       .map((link) => link.getAttribute("href"))
-  ).toEqual([CUSTOM_SETUP_URL, CUSTOM_SETUP_URL]);
+  ).toEqual([GITHUB_URL, GITHUB_URL]);
 
   const related = screen.getByRole("link", { name: "All alternatives" });
   expect(related.getAttribute("href")).toBe("/alternatives");

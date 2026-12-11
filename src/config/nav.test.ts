@@ -69,7 +69,7 @@ test("board-only footer omits marketing pages", () => {
     "Jobs",
     "Job feeds",
   ]);
-  for (const page of ["/about", "/privacy", "/terms", "/pricing"]) {
+  for (const page of ["/about", "/privacy", "/terms", "/showcase"]) {
     expect(hrefs).not.toContain(page);
   }
 });
@@ -99,7 +99,6 @@ test("marketing nav points at the marketing routes", () => {
         id: "company",
         items: [
           { href: "/about", id: "about", label: "About" },
-          { href: "/pricing", id: "pricing", label: "Pricing" },
           { href: "/changelog", id: "changelog", label: "Changelog" },
         ],
         title: "Company",
@@ -116,7 +115,6 @@ test("marketing nav points at the marketing routes", () => {
     header: [
       { href: "/jobs", id: "jobs", label: "Jobs" },
       { href: "/companies", id: "companies", label: "Companies" },
-      { href: "/pricing", id: "pricing", label: "Pricing" },
       { href: "/showcase", id: "showcase", label: "Showcase" },
       { href: "/changelog", id: "changelog", label: "Changelog" },
     ],
@@ -133,7 +131,6 @@ test("marketing header ends with job alerts when alerts are enabled", () => {
   expect(header.map((item) => item.id)).toEqual([
     "jobs",
     "companies",
-    "pricing",
     "showcase",
     "changelog",
     "alerts",
