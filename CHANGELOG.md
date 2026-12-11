@@ -55,11 +55,8 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Fixed
 
-<<<<<<< HEAD
 - With Sentry on, a visitor's board search no longer reaches Sentry. The server trace for `/jobs?q=nurse` carried the whole query string in `http.target`. Query strings are now removed from URLs in events, spans and breadcrumbs, on the server and in the browser.
-=======
 - A deleted or replaced image stops showing at its old link within about an hour. With Vercel Blob it could stay cached for up to a year.
->>>>>>> ff5acb2760706a1f87772ecfa8a4236d3cef579c
 - One malformed Bordfeed job no longer stops every later sync. Overlong titles, invalid emails, negative salaries and very deep HTML are cleaned up, and a job that is still refused is skipped and logged.
 - Two Bordfeed companies on the same domain: the second can no longer rename or rebrand the first.
 - Requests to Bordfeed no longer follow redirects, and a page with more jobs than requested is refused.
