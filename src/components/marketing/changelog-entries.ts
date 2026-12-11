@@ -29,7 +29,7 @@ export const changelogEntries: readonly ChangelogEntry[] = [
       "Sample jobs from Bordfeed on a fresh deploy, and Connect Bordfeed for your own feed.",
       "Post a Job through a Stripe payment link.",
       "Email job alerts through Resend, weekly or daily.",
-      "RSS and JSON feeds, and JobPosting JSON-LD.",
+      "RSS, Atom and JSON feeds, and JobPosting JSON-LD.",
       "Deploy to Vercel.",
       "Runs on Node.js 26 LTS.",
     ],

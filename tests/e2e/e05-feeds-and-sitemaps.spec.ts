@@ -98,6 +98,18 @@ test.describe("E5 feeds-and-sitemaps", { tag: ["@E5"] }, () => {
     expect(rss.self).toContain("/feed.xml");
     expect(rss.links.some((link) => link.endsWith(`/jobs/${slug}`))).toBe(true);
 
+    const atom = await request.get("/atom.xml", { maxRedirects: 0 });
+    expect(atom.status()).toBe(200);
+    expect(atom.headers()["content-type"] ?? "").toContain(
+      "application/atom+xml"
+    );
+    const atomText = await atom.text();
+    expect(atomText).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+    expect(atomText).toContain(`/jobs/${slug}</id>`);
+    for (const sampleSlug of sampleSlugs) {
+      expect(atomText).not.toContain(`/jobs/${sampleSlug}`);
+    }
+
     const jsonFeed = await request.get("/feed.json");
     expect(jsonFeed.ok()).toBe(true);
     const feedBody = (await jsonFeed.json()) as {
@@ -139,10 +151,8 @@ test.describe("E5 feeds-and-sitemaps", { tag: ["@E5"] }, () => {
     const expiredSitemap = await (await request.get("/sitemap.xml")).text();
     expect(expiredSitemap).not.toContain(`/jobs/${slug}`);
 
-    const atom = await request.get("/atom.xml", { maxRedirects: 0 });
-    expect(atom.status()).toBe(301);
-    const location = atom.headers().location ?? "";
-    expect(new URL(location, "http://127.0.0.1").pathname).toBe("/feed.xml");
+    const expiredAtom = await (await request.get("/atom.xml")).text();
+    expect(expiredAtom).not.toContain(`/jobs/${slug}`);
     await admin.dispose();
   });
 });

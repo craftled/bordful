@@ -13,7 +13,7 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 - Job board with search, filters, and taxonomy archives.
 - Job and company pages with JobPosting JSON-LD.
-- RSS 2.0, JSON Feed, sitemap, and robots.
+- RSS 2.0, Atom 1.0, JSON Feed, sitemap, and robots.
 - Sample jobs from a Bordfeed template on first deploy.
 - Connect Bordfeed in the admin, or with `bun run bordful connect`.
 - Post a Job through a Stripe payment link, with admin publish and automatic expiry.
@@ -36,6 +36,7 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Changed
 
+- `/atom.xml` is a real Atom 1.0 feed of the newest jobs, with the same jobs and rules as the RSS feed (sample, expired and unpublished jobs are left out). It used to redirect to `/feed.xml`. The `/jobs` page now advertises it next to the RSS and JSON feeds.
 - Payload 4.0.0-beta.14. **It includes a one-way database migration** for array-field rows (sessions, job languages, categories and skills, and the job queue log), and an index on API keys. Back up your database before you deploy it. See [UPGRADING.md](UPGRADING.md#payload-beta14-migration).
 - Next.js 16.5.1, Sentry 11.27, sharp 0.35.6, resend 6.43, botid 1.5.15, lucide-react 1.90, radix-ui 1.8.4, tailwind-merge 3.7.3, and newer Vite, Vitest tooling, Playwright 1.66, Biome 2.6.10 and jsdom 31.2. `next dev` now also adds a Next.js upgrade-reminders block to `AGENTS.md`; it is committed so `bun run bordful:upgrade` does not see it as a local change.
 - graphql 17.1.0. Payload still declares graphql ^16.8.1, but Bordful disables GraphQL, and the board, admin, CLI and integration tests run clean on 17.
