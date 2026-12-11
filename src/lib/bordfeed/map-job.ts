@@ -16,6 +16,10 @@ import { httpUrl, mapBordfeedCompany, slugify } from "./map-company";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const CURRENCY = /^[A-Z]{3}$/u;
+// The same shape Payload's email field accepts, kept simple.
+const EMAIL = /^[^\s@,;:<>"()]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/iu;
+const TITLE_MAX = 200;
+const MAX_YEAR = 9999;
 const COUNTRY = /^[A-Z]{2}$/u;
 
 const EMPLOYMENT: Record<string, JobEmploymentType> = {
@@ -103,6 +107,44 @@ function numberOrNull(value: number | null | undefined): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function salaryOrNull(value: number | null | undefined): number | null {
+  const amount = numberOrNull(value);
+  return amount !== null && amount >= 0 ? amount : null;
+}
+
+function emailOrNull(value: string | null | undefined): string | null {
+  const email = trimToNull(value);
+  return email && EMAIL.test(email) ? email : null;
+}
+
+// Postgres cannot store a NUL character in text.
+function withoutNul<T>(value: T): T {
+  if (typeof value === "string") {
+    return value.replaceAll("\0", "") as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map(withoutNul) as T;
+  }
+  return value;
+}
+
+function cleanJob(job: BordfeedJob): BordfeedJob {
+  const entries = Object.entries(job).map(([key, value]) => [
+    key,
+    withoutNul(value),
+  ]);
+  const clean = Object.fromEntries(entries) as BordfeedJob;
+  if (job.company) {
+    clean.company = Object.fromEntries(
+      Object.entries(job.company).map(([key, value]) => [
+        key,
+        withoutNul(value),
+      ])
+    );
+  }
+  return clean;
+}
+
 function isoOrNull(value: string | null | undefined): string | null {
   const raw = trimToNull(value);
   if (!raw) {
@@ -114,7 +156,9 @@ function isoOrNull(value: string | null | undefined): string | null {
     return null;
   }
 
-  return parsed.toISOString();
+  // Postgres cannot read the signed years toISOString writes outside this.
+  const year = parsed.getUTCFullYear();
+  return year >= 1 && year <= MAX_YEAR ? parsed.toISOString() : null;
 }
 
 function rows(values: string[] | null | undefined): StringRow[] {
@@ -177,10 +221,12 @@ function jobSlug(title: string, raw: string | null, id: string): string {
 }
 
 export function mapBordfeedJob(
-  job: BordfeedJob,
+  raw: BordfeedJob,
   origin: "bordfeed" | "bordfeed_sample"
 ): MappedJob {
-  const title = trimToNull(job.title) ?? "Untitled role";
+  const job = cleanJob(raw);
+  const title =
+    trimToNull(job.title)?.slice(0, TITLE_MAX).trimEnd() ?? "Untitled role";
   const html = job.description_html;
   const missingHtml = html === null || html === undefined;
   const source = missingHtml ? (job.description ?? "") : html;
@@ -191,7 +237,7 @@ export function mapBordfeedJob(
   const [firstLevel] = levels;
 
   return {
-    applyEmail: trimToNull(job.apply_email),
+    applyEmail: emailOrNull(job.apply_email),
     applyMethod: trimToNull(job.apply_method),
     applyUrl: httpUrl(job.apply_url),
     bordfeedDescriptionHash: createHash("sha256").update(source).digest("hex"),
@@ -215,10 +261,10 @@ export function mapBordfeedJob(
     region: trimToNull(job.workplace_region),
     remoteRegion: trimToNull(job.remote_region),
     salaryCurrency: currency(job.salary_currency),
-    salaryMax: numberOrNull(job.salary_max),
-    salaryMaxUsd: numberOrNull(job.salary_max_usd),
-    salaryMin: numberOrNull(job.salary_min),
-    salaryMinUsd: numberOrNull(job.salary_min_usd),
+    salaryMax: salaryOrNull(job.salary_max),
+    salaryMaxUsd: salaryOrNull(job.salary_max_usd),
+    salaryMin: salaryOrNull(job.salary_min),
+    salaryMinUsd: salaryOrNull(job.salary_min_usd),
     seniority: firstLevel ? SENIORITY[firstLevel] : null,
     skills: rows(job.skills),
     slug: jobSlug(title, trimToNull(job.slug), job.id),

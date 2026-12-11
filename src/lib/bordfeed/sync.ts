@@ -1,6 +1,7 @@
 import type { Payload, Where } from "payload";
 import { bordfulConfig } from "@/config";
 import type { Company, Job } from "@/payload-types";
+import { isBadJobError } from "./bad-job-error";
 import { resolveBordfeedBaseUrl } from "./base-url";
 import { isBlocked } from "./blocklist";
 import { blockableFromMapped, readBlocklist } from "./blocklist-store";
@@ -429,6 +430,16 @@ type CompanyPatch = Partial<
   Pick<Company, "bordfeedCompanyId" | "domain" | "logoUrl" | "name" | "origin">
 >;
 
+// Two Bordfeed companies can claim one domain. The second may share the page,
+// but it must not rename or rebrand the first.
+function otherFeedCompany(found: Company, company: MappedCompany): boolean {
+  return Boolean(
+    company.bordfeedCompanyId &&
+      found.bordfeedCompanyId &&
+      company.bordfeedCompanyId !== found.bordfeedCompanyId
+  );
+}
+
 function companyPatch(
   found: Company,
   company: MappedCompany,
@@ -439,6 +450,7 @@ function companyPatch(
     found.origin === "bordfeed" || found.origin === "bordfeed_sample";
   if (
     !syncOwned ||
+    otherFeedCompany(found, company) ||
     (origin === "bordfeed_sample" && found.origin === "bordfeed")
   ) {
     return null;
@@ -556,6 +568,54 @@ async function reuseCompany(
   return updated;
 }
 
+// Runs one job's write. A job Payload or Postgres refuses is skipped and its
+// id remembered, so one bad listing cannot stop every later sync.
+async function skipBadJob(
+  payload: Payload,
+  bordfeedJobId: string,
+  badIds: Set<string>,
+  write: () => Promise<void>
+): Promise<void> {
+  try {
+    await write();
+  } catch (error) {
+    if (!isBadJobError(error)) {
+      throw error;
+    }
+    noteBadJob(payload, bordfeedJobId, badIds, error);
+  }
+}
+
+function noteBadJob(
+  payload: Payload,
+  bordfeedJobId: string,
+  badIds: Set<string>,
+  error: unknown
+): void {
+  badIds.add(bordfeedJobId);
+  // The message can hold text from the listing, so only its type is logged.
+  payload.logger.warn(
+    { bordfeedJobId, error: error instanceof Error ? error.name : "unknown" },
+    "Bordfeed job skipped"
+  );
+}
+
+function mapJobs(
+  payload: Payload,
+  jobs: BordfeedJob[],
+  origin: SyncOrigin,
+  badIds: Set<string>
+): MappedJob[] {
+  return jobs.flatMap((job) => {
+    try {
+      return [mapBordfeedJob(job, origin)];
+    } catch (error) {
+      noteBadJob(payload, job.id, badIds, error);
+      return [];
+    }
+  });
+}
+
 async function ensureCompany(
   payload: Payload,
   job: MappedJob,
@@ -603,12 +663,15 @@ async function upsertCompanies(
   payload: Payload,
   jobs: MappedJob[],
   companies: Company[],
-  origin: SyncOrigin
+  origin: SyncOrigin,
+  badIds: Set<string>
 ): Promise<Map<string, number>> {
   const index = indexCompanies(companies);
   const ids = new Map<string, number>();
   await eachSerial(jobs, (job) =>
-    ensureCompany(payload, job, index, ids, origin)
+    skipBadJob(payload, job.bordfeedJobId, badIds, () =>
+      ensureCompany(payload, job, index, ids, origin)
+    )
   );
   return ids;
 }
@@ -673,8 +736,10 @@ async function updateJob(
 async function applyPlan(
   payload: Payload,
   plan: SyncPlan,
-  companyIds: Map<string, number>
-): Promise<void> {
+  companyIds: Map<string, number>,
+  badIds: Set<string>
+): Promise<{ created: number; updated: number }> {
+  const done = { created: 0, updated: 0 };
   await eachSerial(plan.deleteIds, async (id) => {
     await payload.delete({
       collection: "jobs",
@@ -693,17 +758,29 @@ async function applyPlan(
     });
   });
   await eachSerial(plan.update, (change) =>
-    updateJob(payload, change, companyIds)
+    skipBadJob(
+      payload,
+      (change.data as Partial<MappedJob>).bordfeedJobId ?? `row ${change.id}`,
+      badIds,
+      async () => {
+        await updateJob(payload, change, companyIds);
+        done.updated += 1;
+      }
+    )
   );
-  await eachSerial(plan.create, async (job) => {
-    await payload.create({
-      collection: "jobs",
-      data: asJobWrite(createData(job, companyIdFor(job, companyIds))),
-      depth: 0,
-      draft: false,
-      overrideAccess: true,
-    });
-  });
+  await eachSerial(plan.create, (job) =>
+    skipBadJob(payload, job.bordfeedJobId, badIds, async () => {
+      await payload.create({
+        collection: "jobs",
+        data: asJobWrite(createData(job, companyIdFor(job, companyIds))),
+        depth: 0,
+        draft: false,
+        overrideAccess: true,
+      });
+      done.created += 1;
+    })
+  );
+  return done;
 }
 
 async function deleteOrphanCompanies(
@@ -838,7 +915,8 @@ async function runSync(
   const started = clockOf(deps)();
   const incomingJobs = input.incoming;
   const delta = input.fetch === "delta";
-  const mapped = incomingJobs.map((job) => mapBordfeedJob(job, origin));
+  const badIds = new Set<string>();
+  const mapped = mapJobs(payload, incomingJobs, origin, badIds);
   const [existingJobs, companies, blocklist] = await Promise.all([
     loadJobs(payload),
     loadCompanies(payload),
@@ -864,14 +942,19 @@ async function runSync(
   if (
     (mode === "feed" &&
       !delta &&
-      emptyFeedWouldUnpublish(existingJobs, incomingJobs.length)) ||
-    (mode === "sample" &&
-      emptySampleWouldDelete(existingJobs, incomingJobs.length))
+      emptyFeedWouldUnpublish(existingJobs, mapped.length)) ||
+    (mode === "sample" && emptySampleWouldDelete(existingJobs, mapped.length))
   ) {
     throw new SyncGuardError();
   }
 
-  const companyIds = await upsertCompanies(payload, jobs, companies, origin);
+  const companyIds = await upsertCompanies(
+    payload,
+    jobs,
+    companies,
+    origin,
+    badIds
+  );
   if (!(await connectionStillMatches(payload, stamp))) {
     return idleSummary(mode, input, started, deps);
   }
@@ -887,7 +970,7 @@ async function runSync(
     removedIds: input.removedIds,
     takenSlugs: guardedSlugs(existingJobs, mode, incomingIds),
   });
-  await applyPlan(payload, plan, companyIds);
+  const done = await applyPlan(payload, plan, companyIds, badIds);
   await deleteOrphanCompanies(payload, "bordfeed_sample");
 
   const deletedSamples = plan.deleteIds.filter((id) =>
@@ -895,16 +978,16 @@ async function runSync(
   ).length;
   const summary: SyncSummary = {
     checkedJobs: input.checkedJobs ?? 0,
-    created: plan.create.length,
+    created: done.created,
     deletedSamples,
     durationMs: clockOf(deps)().getTime() - started.getTime(),
     fetch: input.fetch,
     fetchedJobs: input.fetchedJobs,
     mode,
     pages: input.pages,
-    skipped: plan.skipped,
+    skipped: plan.skipped + badIds.size,
     unpublished: plan.unpublish.length,
-    updated: plan.update.length,
+    updated: done.updated,
   };
   await dispatchConnectionEvent(
     payload,
