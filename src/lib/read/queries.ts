@@ -50,6 +50,7 @@ const JOB_LIST_SELECT = {
   companyName: true,
   companySlug: true,
   countryCode: true,
+  createdAt: true,
   employmentType: true,
   featured: true,
   languages: true,

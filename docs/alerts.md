@@ -31,7 +31,7 @@ A signup nobody confirms is deleted after 7 days by the daily `/api/cron/expire`
 `/api/cron/alerts` runs daily at 08:00 UTC. A subscriber receives a digest only when both are true:
 
 - Their period has passed since the last digest, or since they confirmed (7 days for weekly, 1 day for daily).
-- At least one new published job matches their filters. A digest lists the 20 newest matching jobs.
+- At least one new published job matches their filters. A job counts as new from when it reaches your board, even if it was posted earlier. A digest lists the 20 newest matching jobs.
 
 A subscriber counts as due one hour before the period ends, so a daily subscriber is not skipped when the cron runs a few minutes earlier than the day before.
 
