@@ -33,8 +33,8 @@ test.describe("E16 alternatives", { tag: ["@E16"] }, () => {
       page.getByRole("link", { name: "Deploy to Vercel" })
     ).toHaveAttribute("href", DEPLOY_HREF);
     await expect(
-      page.getByRole("link", { name: "Custom Setup, $999 once" })
-    ).toHaveAttribute("href", "https://buy.stripe.com/14A5kE3sN6D34HL6X2dnW0r");
+      page.getByRole("link", { name: "View on GitHub" })
+    ).toHaveAttribute("href", "https://github.com/craftled/bordful");
     await page.getByRole("link", { name: "Bordful vs WP Job Manager" }).click();
 
     await expect(page).toHaveURL(CHILD_PATH);
@@ -57,7 +57,7 @@ test.describe("E16 alternatives", { tag: ["@E16"] }, () => {
       page.getByRole("link", { name: "Deploy to Vercel" })
     ).toHaveCount(2);
     await expect(
-      page.getByRole("link", { name: "Custom Setup, $999 once" })
+      page.getByRole("link", { name: "View on GitHub" })
     ).toHaveCount(2);
 
     const canonical = page.locator('link[rel="canonical"]');

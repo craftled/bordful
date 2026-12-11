@@ -303,11 +303,10 @@ test("marketing sitemap starts with the marketing pages", () => {
     marketing: true,
     siteUrl,
   });
-  expect(entries.slice(0, 9).map((entry) => entry.url)).toEqual([
+  expect(entries.slice(0, 8).map((entry) => entry.url)).toEqual([
     "https://board.example/",
     "https://board.example/jobs",
     "https://board.example/companies",
-    "https://board.example/pricing",
     "https://board.example/showcase",
     "https://board.example/changelog",
     "https://board.example/about",
@@ -325,7 +324,7 @@ test("marketing sitemap lists the docs, FAQ and features pages", () => {
     marketing: true,
     siteUrl,
   }).map((entry) => entry.url);
-  expect(urls.slice(9)).toEqual([
+  expect(urls.slice(8)).toEqual([
     "https://board.example/features",
     "https://board.example/faq",
     "https://board.example/docs",

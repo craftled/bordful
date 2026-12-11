@@ -17,7 +17,6 @@ const ROUTE_FILES: Record<string, string> = {
   "/features": "src/app/(marketing)/features/page.tsx",
   "/feed.xml": "src/app/feed.xml/route.ts",
   "/jobs": "src/app/(site)/jobs/page.tsx",
-  "/pricing": "src/app/(marketing)/pricing/page.tsx",
   "/privacy": "src/app/(marketing)/privacy/page.tsx",
   "/showcase": "src/app/(marketing)/showcase/page.tsx",
   "/terms": "src/app/(marketing)/terms/page.tsx",

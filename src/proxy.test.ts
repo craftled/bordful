@@ -30,7 +30,7 @@ const MALFORMED = [
   // Malformed .md URLs must not be rewritten into a markdown route either.
   "/jobs/%ZZ.md",
   "/companies/%E0%A4%A.md",
-  "/pricing/%ZZ.md",
+  "/features/%ZZ.md",
   "/alternatives/%ZZ.md",
 ];
 
@@ -268,7 +268,7 @@ test("a malformed .md URL is never rewritten to a markdown route", () => {
   for (const path of [
     "/jobs/%ZZ.md",
     "/companies/%E0%A4%A.md",
-    "/pricing/%ZZ.md",
+    "/features/%ZZ.md",
     "/alternatives/%ZZ.md",
     "/docs/%ZZ.md",
   ]) {
@@ -277,7 +277,7 @@ test("a malformed .md URL is never rewritten to a markdown route", () => {
   }
 
   // Well-formed .md URLs keep rewriting as before.
-  expect(markdownRewrite("/pricing.md", null)).toBe("/pages-md/pricing");
+  expect(markdownRewrite("/features.md", null)).toBe("/pages-md/features");
   expect(markdownRewrite("/jobs/types.md", null)).toBe("/pages-md/jobs/types");
 
   // Through the whole proxy (marketing on): the malformed .md URL reaches
@@ -369,7 +369,7 @@ test("the matcher always covers /docs-md, other routes keep the prefetch skip", 
     "/docs-md",
     "/docs-md/deploy",
     "/pages-md",
-    "/pages-md/pricing",
+    "/pages-md/features",
   ]) {
     const entries = config.matcher.filter((entry) => matches(entry, path));
     expect(entries.length, path).toBeGreaterThan(0);
@@ -405,19 +405,19 @@ test("a fork never rewrites markdown URLs", () => {
 });
 
 test("markdownRewrite maps agent page URLs to the internal route", () => {
-  expect(markdownRewrite("/pricing.md", null)).toBe("/pages-md/pricing");
+  expect(markdownRewrite("/features.md", null)).toBe("/pages-md/features");
   expect(markdownRewrite("/index.md", null)).toBe("/pages-md/index");
   expect(markdownRewrite("/alternatives/wp-job-manager.md", null)).toBe(
     "/pages-md/alternatives/wp-job-manager"
   );
   expect(markdownRewrite("/companies.md", null)).toBe("/pages-md/companies");
   expect(markdownRewrite("/jobs/types.md", null)).toBe("/pages-md/jobs/types");
-  expect(markdownRewrite("/pricing", "text/markdown")).toBe(
-    "/pages-md/pricing"
+  expect(markdownRewrite("/features", "text/markdown")).toBe(
+    "/pages-md/features"
   );
   expect(markdownRewrite("/", "text/markdown")).toBe("/pages-md/index");
   expect(markdownRewrite("/jobs", "text/markdown")).toBe("/pages-md/jobs");
-  expect(markdownRewrite("/pricing", BROWSER_ACCEPT)).toBeNull();
+  expect(markdownRewrite("/features", BROWSER_ACCEPT)).toBeNull();
   expect(markdownRewrite("/jobs/types", BROWSER_ACCEPT)).toBeNull();
   // Unknown .md URLs still route to the pages handler, which 404s them in
   // plain text; only URLs that are not markdown requests at all pass through.
@@ -434,9 +434,9 @@ test("markdownRewrite maps agent page URLs to the internal route", () => {
     "/pages-md/jobs/type/full-time"
   );
   expect(markdownRewrite("/nonexistent", null)).toBeNull();
-  expect(markdownRewrite("/pricing", BROWSER_ACCEPT)).toBeNull();
+  expect(markdownRewrite("/features", BROWSER_ACCEPT)).toBeNull();
   expect(markdownRewrite("/.md", null)).toBeNull();
-  expect(markdownRewrite("/pricing.html", null)).toBeNull();
+  expect(markdownRewrite("/features.html", null)).toBeNull();
   // Docs still go through docsMarkdownRewrite.
   expect(markdownRewrite("/docs.md", null)).toBe("/docs-md");
   expect(markdownRewrite("/docs/deploy", "text/markdown")).toBe(
@@ -447,14 +447,14 @@ test("markdownRewrite maps agent page URLs to the internal route", () => {
 test("rewrites agent page markdown URLs when marketing is on", () => {
   withMarketing("true", () => {
     for (const [path, expected] of [
-      ["/pricing.md", "/pages-md/pricing"],
+      ["/features.md", "/pages-md/features"],
       ["/index.md", "/pages-md/index"],
       ["/companies.md", "/pages-md/companies"],
       ["/jobs/languages.md", "/pages-md/jobs/languages"],
     ] as const) {
       expect(rewritePath(run(path))).toBe(expected);
     }
-    for (const path of ["/pricing", "/", "/jobs"]) {
+    for (const path of ["/features", "/", "/jobs"]) {
       expect(
         rewritePath(run(path, "localhost:3100", { accept: "text/markdown" }))
       ).toBe(path === "/" ? "/pages-md/index" : `/pages-md${path}`);
@@ -464,9 +464,9 @@ test("rewrites agent page markdown URLs when marketing is on", () => {
 
 test("isInternalPagesMarkdownPath matches only the internal route", () => {
   expect(isInternalPagesMarkdownPath("/pages-md")).toBe(true);
-  expect(isInternalPagesMarkdownPath("/pages-md/pricing")).toBe(true);
+  expect(isInternalPagesMarkdownPath("/pages-md/features")).toBe(true);
   expect(isInternalPagesMarkdownPath("/pages-md/")).toBe(true);
-  expect(isInternalPagesMarkdownPath("/pricing.md")).toBe(false);
+  expect(isInternalPagesMarkdownPath("/features.md")).toBe(false);
   expect(isInternalPagesMarkdownPath("/index.md")).toBe(false);
   expect(isInternalPagesMarkdownPath("/pagesmd")).toBe(false);
 });
@@ -474,7 +474,7 @@ test("isInternalPagesMarkdownPath matches only the internal route", () => {
 test("blocks direct hits on the pages route, prefetch or not", () => {
   for (const value of ["true", "false"] as const) {
     withMarketing(value, () => {
-      for (const path of ["/pages-md", "/pages-md/pricing"]) {
+      for (const path of ["/pages-md", "/pages-md/features"]) {
         for (const headers of [{}, { "next-router-prefetch": "1" }]) {
           const response = run(path, "localhost:3100", headers);
           expect(rewritePath(response)).toBe(MALFORMED_PATH_REWRITE);
@@ -493,8 +493,8 @@ test("isNegotiatedPath covers docs and agent pages in both forms", () => {
     "/docs/deploy",
     "/docs.md",
     "/docs/deploy.md",
-    "/pricing",
-    "/pricing.md",
+    "/features",
+    "/features.md",
     "/index.md",
     "/",
     "/jobs",
@@ -526,7 +526,7 @@ test("mergeVary appends the token without dropping existing ones", () => {
 
 test("negotiated HTML responses carry Vary: Accept from the proxy", () => {
   withMarketing("true", () => {
-    for (const path of ["/pricing", "/docs/deploy", "/jobs", "/"]) {
+    for (const path of ["/features", "/docs/deploy", "/jobs", "/"]) {
       const response = run(path, "localhost:3100", {
         accept: BROWSER_ACCEPT,
       });

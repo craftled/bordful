@@ -1,11 +1,12 @@
 import { AppLink as Link } from "@/components/app-link";
 
 import { Container } from "@/components/marketing/container";
-import { CUSTOM_SETUP_URL, DEPLOY_URL } from "@/components/marketing/links";
+import { DEPLOY_URL } from "@/components/marketing/links";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
 import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
+import { GITHUB_URL } from "@/components/marketing/site";
 import { Button } from "@/components/ui/button";
 
 import { Breadcrumb } from "./breadcrumb";
@@ -83,8 +84,8 @@ export function AlternativesHub() {
           { external: true, href: DEPLOY_URL, label: "Deploy to Vercel" },
           {
             external: true,
-            href: CUSTOM_SETUP_URL,
-            label: "Custom Setup, $999 once",
+            href: GITHUB_URL,
+            label: "View on GitHub",
           },
         ]}
         description={ALTERNATIVES_HUB_CTA.description}

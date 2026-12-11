@@ -34,7 +34,6 @@ export const AGENT_TAXONOMY_INDEX_PATHS = [
 // registry is plain data with no node:fs import.
 export const STATIC_AGENT_PAGE_PATHS: readonly string[] = [
   "/",
-  "/pricing",
   "/features",
   "/faq",
   "/showcase",
