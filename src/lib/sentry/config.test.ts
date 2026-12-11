@@ -1,7 +1,9 @@
+import { NodeClient as SentryClient } from "@sentry/nextjs";
 import { expect, test } from "vitest";
 
 import {
   clientInitOptions,
+  DATA_COLLECTION,
   DEFAULT_TRACES_SAMPLE_RATE,
   isReplayEnabled,
   isSentryConfigured,
@@ -47,19 +49,17 @@ test("serverInitOptions is null without a DSN", () => {
 });
 
 test("serverInitOptions returns the server DSN and environment", () => {
-  expect(serverInitOptions({ SENTRY_DSN: FAKE_DSN })).toEqual({
+  expect(serverInitOptions({ SENTRY_DSN: FAKE_DSN })).toMatchObject({
     dsn: FAKE_DSN,
     environment: "development",
     tracesSampleRate: DEFAULT_TRACES_SAMPLE_RATE,
-    sendDefaultPii: false,
   });
   expect(
     serverInitOptions({ SENTRY_DSN: FAKE_DSN, VERCEL_ENV: "production" })
-  ).toEqual({
+  ).toMatchObject({
     dsn: FAKE_DSN,
     environment: "production",
     tracesSampleRate: DEFAULT_TRACES_SAMPLE_RATE,
-    sendDefaultPii: false,
   });
   expect(
     serverInitOptions({
@@ -86,13 +86,14 @@ test("clientInitOptions is null without a browser DSN", () => {
 });
 
 test("clientInitOptions returns the browser DSN and environment", () => {
-  expect(clientInitOptions({ NEXT_PUBLIC_SENTRY_DSN: FAKE_DSN })).toEqual({
-    dsn: FAKE_DSN,
-    environment: "development",
-    tracesSampleRate: DEFAULT_TRACES_SAMPLE_RATE,
-    replay: null,
-    sendDefaultPii: false,
-  });
+  expect(clientInitOptions({ NEXT_PUBLIC_SENTRY_DSN: FAKE_DSN })).toMatchObject(
+    {
+      dsn: FAKE_DSN,
+      environment: "development",
+      tracesSampleRate: DEFAULT_TRACES_SAMPLE_RATE,
+      replay: null,
+    }
+  );
   expect(
     clientInitOptions({
       NEXT_PUBLIC_SENTRY_DSN: FAKE_DSN,
@@ -252,4 +253,33 @@ test("sentryWorkerSources only allow blob workers with replay and a DSN", () => 
       NEXT_PUBLIC_SENTRY_REPLAY: "true",
     })
   ).toEqual(["'self'", "blob:"]);
+});
+
+test("both SDKs turn off data collection and scrub what they send", () => {
+  for (const options of [
+    serverInitOptions({ SENTRY_DSN: FAKE_DSN }),
+    clientInitOptions({ NEXT_PUBLIC_SENTRY_DSN: FAKE_DSN }),
+  ]) {
+    expect(options?.dataCollection).toBe(DATA_COLLECTION);
+    const event = options?.beforeSend({ message: "/alerts?token=secret" });
+    const span = options?.beforeSendSpan({ name: "/alerts?token=secret" });
+    expect(JSON.stringify([event, span])).not.toContain("secret");
+  }
+});
+
+// The SDK falls back to collecting for any field left out, so a field added
+// by a Sentry upgrade must be decided on here.
+test("every data collection field the SDK knows is set", () => {
+  const client = new SentryClient({
+    dataCollection: DATA_COLLECTION,
+    integrations: [],
+    stackParser: () => [],
+    transport: () => ({
+      flush: () => Promise.resolve(true),
+      send: () => Promise.resolve({}),
+    }),
+  });
+  const { frameContextLines, ...resolved } = client.getDataCollectionOptions();
+  expect(frameContextLines).toBeTypeOf("number");
+  expect(resolved).toEqual(DATA_COLLECTION);
 });
