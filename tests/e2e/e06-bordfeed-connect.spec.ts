@@ -143,4 +143,36 @@ test.describe("E6 bordfeed-connect", { tag: ["@E6"] }, () => {
     await page.goto("/");
     await expect(page.getByTestId("bordfeed-credit")).toHaveCount(1);
   });
+
+  // Windows high contrast replaces Payload's transparent and white colors.
+  test("stays readable in forced colors", async ({ page }) => {
+    await loginInBrowser(page);
+    await page.emulateMedia({ forcedColors: "active" });
+
+    const toggle = page.getByRole("button", {
+      name: "Already have a Bordfeed API key?",
+    });
+    // Hiding it by color or opacity leaves a patch over the visible label.
+    await expect
+      .poll(async () => (await toggle.locator("span").boundingBox())?.width)
+      .toBeLessThanOrEqual(1);
+
+    await expect(page.getByLabel(CREDIT_LABEL)).toBeChecked();
+    const box = page.locator(
+      "#bordfeed-show-attribution + .checkbox-input__visuals"
+    );
+    const textColor = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "CanvasText";
+      document.body.append(probe);
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+    await expect(
+      box.locator(".checkbox-input__check .checkbox-input__mark")
+    ).toHaveCSS("stroke", textColor);
+    // Only a focused box may have the focus ring.
+    await expect(box).toHaveCSS("outline-style", "none");
+  });
 });
