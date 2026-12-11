@@ -8,7 +8,7 @@ vi.mock("next/cache", () => ({
   },
 }));
 
-const { Media } = await import("./media");
+const { Media, requireImageExtension } = await import("./media");
 
 const doc = { alt: "Logo", filename: "logo.png", id: 1 };
 
@@ -26,4 +26,19 @@ test("deleting a media file refreshes the cached site settings logo", async () =
   const [hook] = Media.hooks?.afterDelete ?? [];
   await hook?.({ doc, id: doc.id } as never);
   expect(revalidated.tags).toEqual(["site-settings"]);
+});
+
+test("an upload must be named like an image", () => {
+  const upload = (name?: string) =>
+    requireImageExtension({
+      args: {},
+      req: name === undefined ? {} : { file: { name } },
+    } as never);
+
+  for (const name of ["logo.html", "logo.svg", "logo", "logo.png.html"]) {
+    expect(() => upload(name)).toThrow("must end in");
+  }
+  for (const name of ["logo.png", "LOGO.JPG", "a.b.webp", undefined]) {
+    expect(() => upload(name)).not.toThrow();
+  }
 });
