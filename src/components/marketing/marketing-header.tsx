@@ -13,18 +13,15 @@ import { GITHUB_URL } from "./site";
 
 export function MarketingLogo() {
   return (
-    <Link
-      className="flex h-5 w-20 items-center justify-center gap-1.5 rounded-sm"
-      href="/"
-    >
+    <Link className="flex w-fit items-center gap-[5px] rounded-sm" href="/">
       <MarketingImage
         alt=""
-        className="marketing-mono size-[19px]"
-        height={19}
+        className="marketing-mono size-[18px]"
+        height={18}
         src="/marketing/logos/bordful.svg"
-        width={19}
+        width={18}
       />
-      <span className="text-foreground text-[12.5px] leading-5 font-medium tracking-[-0.01em]">
+      <span className="text-foreground text-[18px] leading-5 font-semibold tracking-[-0.01em]">
         Bordful
       </span>
     </Link>

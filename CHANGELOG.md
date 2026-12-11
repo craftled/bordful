@@ -56,6 +56,7 @@ The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are 
 
 ### Fixed
 
+- Job alerts no longer miss jobs imported days after they were posted. A job now counts as new from when it reaches your board.
 - A deleted or replaced image stops showing at its old link within about an hour. With Vercel Blob it could stay cached for up to a year.
 - One malformed Bordfeed job no longer stops every later sync. Overlong titles, invalid emails, negative salaries and very deep HTML are cleaned up, and a job that is still refused is skipped and logged.
 - Two Bordfeed companies on the same domain: the second can no longer rename or rebrand the first.

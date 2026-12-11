@@ -115,7 +115,13 @@ function inDigestWindow(
   if (published === null || start === null) {
     return false;
   }
-  return published > start && published <= now.getTime();
+  // An imported job can reach the board days after it was posted. Going by the
+  // posted date alone would drop it from every digest sent in between.
+  const listed = Math.max(
+    published,
+    publishedMillis(job.addedAt ?? null) ?? published
+  );
+  return listed > start && listed <= now.getTime();
 }
 
 function byNewest(left: JobListItem, right: JobListItem): number {
