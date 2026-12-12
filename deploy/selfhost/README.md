@@ -1,0 +1,19 @@
+# Self-hosted deploy (Dokploy on a VPS)
+
+Bordful also runs from the `Dockerfile` at the repo root. Vercel does not use it.
+
+- Build args: `NEXT_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_LOGO_DEV_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`, `BORDFUL_MARKETING`.
+- Runtime env: `DATABASE_URL`, `PAYLOAD_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `BORDFUL_MARKETING`, Sentry and Resend keys as needed.
+- Mount a volume at `/app/media`. With no Vercel Blob variables, uploads are stored there.
+- Behind Cloudflare, with the origin open only to Cloudflare, set `TRUST_CLOUDFLARE_IP=1` so the alerts rate limit reads `cf-connecting-ip`.
+- Vercel Cron does not run here. Install the units in this folder on the host:
+
+```sh
+install -m 0755 bordful-cron.sh /usr/local/bin/bordful-cron.sh
+install -m 0644 bordful-cron-*.service bordful-cron-*.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now bordful-cron-expire.timer bordful-cron-bordfeed.timer bordful-cron-alerts.timer
+```
+
+The script reads `CRON_SECRET` from the running container, so no secret is written to disk.
+Run each cron in one place only: turn off the Vercel crons before enabling these timers.
