@@ -57,6 +57,11 @@ test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
         .getByRole("banner")
         .getByRole("link", { name: "Self-host", exact: true })
     ).toHaveAttribute("href", "/docs/deploy");
+    await expect(
+      page
+        .getByTestId("marketing-footer")
+        .getByRole("link", { name: "Self-host", exact: true })
+    ).toHaveAttribute("href", "/docs/deploy");
     await page.goto(new URL("/jobs", marketing).href);
     await expect(page.getByTestId("job-list")).toBeVisible();
 
