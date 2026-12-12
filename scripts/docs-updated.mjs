@@ -11,7 +11,12 @@ const REF = process.env.BORDFUL_DOCS_REF ?? "";
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}/u;
 
 async function lastCommitDate(file) {
-  const url = `https://api.github.com/repos/${REPO}/commits?sha=${REF}&path=docs/${file}&per_page=1`;
+  const query = new URLSearchParams({
+    path: `docs/${file}`,
+    per_page: "1",
+    sha: REF,
+  });
+  const url = `https://api.github.com/repos/${REPO}/commits?${query}`;
   const response = await fetch(url, {
     headers: {
       accept: "application/vnd.github+json",
