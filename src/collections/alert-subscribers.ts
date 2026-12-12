@@ -54,7 +54,6 @@ export const AlertSubscribers: CollectionConfig = {
     { name: "watermark", type: "date" },
     // Unused: watermark holds the same time. Kept until a later release drops
     // the column, so a rollback to the previous deployment still works.
-    { admin: { hidden: true }, name: "lastSentAt", type: "date" },
     { name: "confirmedAt", type: "date" },
     // Consent snapshot recorded when a signup is submitted. Rows created
     // before these fields existed keep a null value rather than a guess.

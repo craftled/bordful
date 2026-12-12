@@ -530,7 +530,6 @@ export interface AlertSubscriber {
   confirmTokenHash?: string | null;
   unsubscribeTokenHash?: string | null;
   watermark?: string | null;
-  lastSentAt?: string | null;
   confirmedAt?: string | null;
   consentSource?: string | null;
   consentText?: string | null;
@@ -975,7 +974,6 @@ export interface AlertSubscribersSelect<T extends boolean = true> {
   confirmTokenHash?: T;
   unsubscribeTokenHash?: T;
   watermark?: T;
-  lastSentAt?: T;
   confirmedAt?: T;
   consentSource?: T;
   consentText?: T;
