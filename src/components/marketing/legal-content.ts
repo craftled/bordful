@@ -47,7 +47,7 @@ export const ABOUT_CONTENT: AboutContent = {
   ],
   paragraphs: [
     [
-      "Bordful is MIT-licensed open-source job board software built with Next.js by Craftled. Self-host it with Docker, Postgres, and persistent storage for uploaded media. Optional sample jobs are available from Bordfeed. You can connect your own Bordfeed feed, post jobs through a Stripe payment link, and send email alerts with Resend.",
+      "Bordful is MIT-licensed open-source job board software built with Next.js by Craftled. Bordful is free to download. You pay for hosting and any paid services you choose. You can run it on Linux with Docker, Payload CMS, PostgreSQL and persistent storage for uploads. Optional sample jobs are available from Bordfeed. You can connect your own Bordfeed feed, post jobs through a Stripe payment link, and send email alerts with Resend.",
     ],
     [
       "The board also publishes RSS, Atom and JSON feeds, and each public job can carry JobPosting JSON-LD.",
