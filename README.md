@@ -24,7 +24,7 @@ You need Git, OpenSSL and Docker with the Compose plugin. Check that Docker is r
 )
 ```
 
-Open [the admin](http://localhost:3000/admin) **before making the site public**. Create your first user, then open **Jobs → Create New** and publish a listing. The [board](http://localhost:3000/jobs) starts empty. [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is optional. You can [try sample jobs](docs/bordfeed.md#sample-mode) without an account.
+Open [the admin](http://localhost:3000/admin) **before making the site public**. Create your first user, then open **Jobs → Create New** and publish a listing. The [board](http://localhost:3000/) starts empty. [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is optional. You can [try sample jobs](docs/bordfeed.md#sample-mode) without an account.
 
 Keep `bordful/.env` private. See [Deploy](docs/deploy.md) for restarts, remote access, HTTPS and the expiry schedule.
 

@@ -26,7 +26,7 @@ Run the remaining commands inside `bordful`. Back up `.env` privately. To restar
 
 1. Keep the board private until you create the first administrator. On a remote host, run `ssh -N -L 3000:127.0.0.1:3000 user@your-server` from your computer and leave it running.
 2. Open [the admin](http://localhost:3000/admin) and create your account. Leave **Roles** at its default. The first user becomes an administrator even though the form shows **editor**. If the page isn't ready, check `docker compose ps` and `docker compose logs web`.
-3. Open **Jobs → Create New**, enter a title and company name, then select **Publish changes**. Check [the board](http://localhost:3000/jobs) for your listing. An empty board before your first post is expected. [Sample jobs](bordfeed.md#sample-mode) are optional.
+3. Open **Jobs → Create New**, enter a title and company name, then select **Publish changes**. Check [the board](http://localhost:3000/) for your listing. An empty board before your first post is expected. [Sample jobs](bordfeed.md#sample-mode) are optional.
 4. Before going live, [schedule expiry](#crons) on the host. Compose runs the app and database only.
 
 If submitting immediately shows “Please correct invalid fields” under **Confirm Password**, check that both passwords match and select **Create user** again.
