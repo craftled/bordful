@@ -13,9 +13,10 @@ ARG NEXT_PUBLIC_LOGO_DEV_TOKEN
 ARG NEXT_PUBLIC_SENTRY_DSN
 ARG NEXT_PUBLIC_SENTRY_REPLAY
 ARG NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE
-# Where scripts/docs-updated.mjs reads the docs dates. Forks set both.
+# Docs dates are read from the GitHub API at this repo and ref. With no ref
+# the docs pages show no date, so an old tag never shows newer dates.
 ARG BORDFUL_REPO=craftled/bordful
-ARG BORDFUL_DOCS_REF=main
+ARG BORDFUL_DOCS_REF
 ARG BORDFUL_MARKETING
 ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL \
     NEXT_PUBLIC_LOGO_DEV_TOKEN=$NEXT_PUBLIC_LOGO_DEV_TOKEN \

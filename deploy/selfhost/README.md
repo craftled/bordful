@@ -2,7 +2,7 @@
 
 Bordful also runs from the `Dockerfile` at the repo root. Vercel does not use it.
 
-- Build args: `NEXT_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_LOGO_DEV_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_REPLAY`, `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `BORDFUL_MARKETING`. Forks also set `BORDFUL_REPO` and `BORDFUL_DOCS_REF`, which the docs dates are read from.
+- Build args: `NEXT_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_LOGO_DEV_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_REPLAY`, `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `BORDFUL_MARKETING`. Set `BORDFUL_DOCS_REF` (the branch, tag or commit being built, for example `main`) to show docs dates; forks also set `BORDFUL_REPO`. Without a ref the docs pages show no date.
 - Runtime env: `DATABASE_URL`, `PAYLOAD_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `BORDFUL_MARKETING`, Sentry and Resend keys as needed.
 - Mount a volume at `/app/media`. With no Vercel Blob variables, uploads are stored there.
 - Behind Cloudflare, with the origin open only to Cloudflare, set `TRUST_CLOUDFLARE_IP=1` so the alerts rate limit reads `cf-connecting-ip`.

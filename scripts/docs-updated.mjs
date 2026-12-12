@@ -1,11 +1,13 @@
 // Prints the last-commit date of each docs/*.md file as JSON, for the Docker
 // build (BORDFUL_DOCS_UPDATED). The build context has no git history, so it
 // asks the GitHub API for the public repo. Any failure prints {} and the docs
-// pages simply show no date, the same as a shallow clone.
+// pages simply show no date, the same as a shallow clone. Set BORDFUL_DOCS_REF
+// to the branch, tag or commit the image is built from.
 import { readdirSync } from "node:fs";
 
 const REPO = process.env.BORDFUL_REPO ?? "craftled/bordful";
-const REF = process.env.BORDFUL_DOCS_REF ?? "main";
+// No ref, no dates: only a ref that matches the files in the image is trusted.
+const REF = process.env.BORDFUL_DOCS_REF ?? "";
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}/u;
 
 async function lastCommitDate(file) {
@@ -29,6 +31,9 @@ async function lastCommitDate(file) {
 
 const dates = {};
 try {
+  if (!REF) {
+    throw new Error("BORDFUL_DOCS_REF is not set");
+  }
   const files = readdirSync("docs").filter((file) => file.endsWith(".md"));
   const found = await Promise.all(files.map((file) => lastCommitDate(file)));
   for (const [index, file] of files.entries()) {
