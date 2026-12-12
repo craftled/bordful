@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-// Paper stacks marketing sections inside the page frame, each closed by a
-// hairline. "flush" drops the padding for sections that draw their own cells.
 export function Section({
   children,
   className,

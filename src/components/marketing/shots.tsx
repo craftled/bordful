@@ -72,7 +72,7 @@ const DARK_OF = {
 
 export type ThemedShotName = keyof typeof DARK_OF;
 
-// A desktop screenshot with Paper's hairline and soft drop shadow.
+// A desktop screenshot with a subtle outline and panel shadow.
 export function Shot({
   alt,
   className,
@@ -88,7 +88,7 @@ export function Shot({
     <MarketingImage
       alt={alt}
       className={cn(
-        "bg-card max-w-none rounded-xl object-cover object-top shadow-[0_0_0_1px_var(--shot-ring),0_30px_60px_-24px_var(--shot-shadow)]",
+        "bg-card ring-line-strong max-w-none rounded-xl object-cover object-top shadow-(--shadow-panel) ring-1",
         className
       )}
       decoding="async"
@@ -228,28 +228,22 @@ export function ThemedImage({
 export function PhoneShot({
   alt,
   className,
-  imageClassName,
   name,
 }: {
   alt: string;
   className?: string;
-  /** Overrides the screenshot's sizing, e.g. to crop it to a fixed frame. */
-  imageClassName?: string;
   name: "mobileHome" | "mobileJob";
 }) {
   return (
     <div
       className={cn(
-        "bg-card ring-line-strong shrink-0 rounded-[30px] p-[5px] shadow-[0_24px_30px_rgb(0_0_0/25%)] ring-1",
+        "bg-card ring-line-strong shrink-0 rounded-2xl p-1 shadow-(--shadow-panel) ring-1",
         className
       )}
     >
       <ThemedImage
         alt={alt}
-        className={cn(
-          "bg-surface-sub block h-auto w-full rounded-[25px]",
-          imageClassName
-        )}
+        className="bg-surface-sub block h-auto w-full rounded-xl"
         name={name}
       />
     </div>

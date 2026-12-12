@@ -7,19 +7,16 @@ export const FEATURES_PAGE_HERO = {
   heading: ["Everything you need", "to run a job board."],
   lede: "An open-source job board with the pieces already wired together.",
   links: {
-    clone: "Clone now",
+    deploy: "Self-hosting guide",
     demo: "Live demo",
   },
 } as const;
 
-// Paper's stats strip, with facts the site already states: the license, the
-// 1.0 release on Payload and Postgres, and "live in two minutes" from the
-// home hero. Paper's "100% TypeScript" and "5 min" cells are not claims the
-// site makes, so they are swapped for these.
+// The stats strip uses durable project facts, without promising setup time.
 export const FEATURES_PAGE_STATS = [
   { label: "Open source license", value: "MIT" },
   { label: "Now on Payload and Postgres", value: "1.0" },
-  { label: "From Deploy to a live board", value: "2 min" },
+  { label: "Self-hosting", value: "Docker" },
 ] as const;
 
 // The grid section heading, rendered above FEATURES_PAGE_ITEMS.
@@ -30,6 +27,7 @@ export const FEATURES_GRID_HEADER = {
 
 // The closing CTA band on /features.
 export const FEATURES_PAGE_CTA = {
-  description: "Clone the repository and launch your board today.",
+  description:
+    "Build the Docker image, connect Postgres, and follow the deployment guide.",
   heading: ["Ready to launch your", "job board?"],
 } as const;

@@ -1,5 +1,9 @@
 # Deploy
 
+## Self-host with Docker
+
+Use the [self-hosting guide](https://github.com/craftled/bordful/blob/main/deploy/selfhost/README.md) to run Bordful on your server. Connect a Postgres database, mount a persistent volume at `/app/media` and configure the scheduled jobs on the host.
+
 ## Deploy button
 
 The button in the [README](../README.md) opens the Vercel project flow and clones `craftled/bordful` at branch `main`. The `repository-url` parameter is a GitHub tree URL for `main`.

@@ -50,7 +50,7 @@ export function MarketingNotFound({ enabled }: { enabled: boolean }) {
     <div className="flex flex-1 flex-col">
       <div className="flex flex-1 flex-col items-center px-4 pt-16 pb-12 text-center md:justify-center md:gap-7 md:py-16">
         <div className="flex flex-col items-center gap-3 md:gap-2">
-          <p className="text-subtle font-mono text-[11px] leading-[14px] font-medium tracking-[0.04em] uppercase">
+          <p className="text-subtle text-[0.6875rem] leading-[1.4] font-semibold tracking-[0.06em] uppercase">
             Error 404
           </p>
           <div className="flex flex-col items-center gap-3 md:gap-0">
@@ -89,7 +89,7 @@ export function MarketingNotFound({ enabled }: { enabled: boolean }) {
           >
             Go to the homepage
           </Link>
-          <ul className="bg-card ring-line flex flex-col overflow-hidden rounded-[14px] ring-1">
+          <ul className="bg-card ring-line flex flex-col overflow-hidden rounded-xl ring-1">
             {PHONE_LINKS.map((link) => (
               <li
                 className="border-line border-b last:border-b-0"

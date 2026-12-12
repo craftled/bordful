@@ -23,8 +23,6 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-// D opens the Vercel deploy flow and G the GitHub repo, as the hints on the
-// header and CTA buttons say. Keys typed into a field are left alone.
 export function MarketingHotkeys() {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -43,7 +41,11 @@ export function MarketingHotkeys() {
       const url = HOTKEYS[event.key.toLowerCase()];
       if (url) {
         event.preventDefault();
-        window.open(url, "_blank", "noopener,noreferrer");
+        if (url.startsWith("/")) {
+          window.location.assign(url);
+        } else {
+          window.open(url, "_blank", "noopener,noreferrer");
+        }
       }
     }
 

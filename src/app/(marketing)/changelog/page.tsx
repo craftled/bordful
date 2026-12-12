@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import {
-  CHANGELOG_PAGE_HEADER,
   changelogDateLabel,
   changelogEntries,
 } from "@/components/marketing/changelog-entries";
 import { Container } from "@/components/marketing/container";
+import { MarketingImage } from "@/components/marketing/marketing-image";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
-import { Section } from "@/components/marketing/section";
-import { SectionHeader } from "@/components/marketing/section-header";
+import { ThemedImage } from "@/components/marketing/shots";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
 import { markdownPathFor } from "@/lib/docs/agent-docs-paths";
 import { agentPageDescription } from "@/lib/docs/agent-pages";
+import { CopyReleaseLink } from "./copy-release-link";
 
 export const metadata: Metadata = marketingPageMetadata({
   description: agentPageDescription("/changelog"),
@@ -23,72 +23,79 @@ export default function ChangelogPage() {
   assertMarketingEnabled();
 
   return (
-    <>
-      <Section className="md:py-14">
-        <Container>
-          <SectionHeader
-            description={CHANGELOG_PAGE_HEADER.description}
-            eyebrow={CHANGELOG_PAGE_HEADER.eyebrow}
-            headingLevel="h1"
-            title={CHANGELOG_PAGE_HEADER.heading[0]}
-            titleMuted={CHANGELOG_PAGE_HEADER.heading[1]}
-          />
-        </Container>
-      </Section>
-      <Section className="md:py-14">
-        <Container className="mx-auto max-w-[880px] md:px-10">
-          <ol className="flex flex-col gap-4">
-            {changelogEntries.map((entry) => (
-              <li
-                className="bg-card ring-line flex flex-col gap-3 rounded-[14px] p-[22px] ring-1"
-                key={entry.version}
-              >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-foreground font-mono text-[11px] font-medium tracking-[0.04em]">
-                      v{entry.version}
-                    </span>
-                    <h2 className="text-foreground text-[16px] leading-5 font-medium">
-                      {entry.href ? (
-                        <a
-                          className="underline-offset-4 hover:underline"
-                          href={entry.href}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                        >
-                          {entry.title}
-                        </a>
-                      ) : (
-                        entry.title
-                      )}
-                    </h2>
+    <Container className="px-6 pb-14 md:pb-24">
+      <h1 className="py-8 text-[28px] leading-9 font-medium tracking-[-0.01em] md:py-16 md:text-4xl md:leading-[44px]">
+        Changelog
+      </h1>
+      {changelogEntries.map((entry) => {
+        const id = `v${entry.version}`;
+        const date = changelogDateLabel(entry);
+        return (
+          <article
+            className="border-line scroll-mt-16 border-t pb-16 last:pb-0 md:pb-24"
+            id={id}
+            key={id}
+          >
+            <div className="text-muted-foreground flex h-[52px] items-center justify-between text-[13px] leading-5">
+              {entry.date ? (
+                <time dateTime={entry.date}>{date}</time>
+              ) : (
+                <span>{date}</span>
+              )}
+              <CopyReleaseLink id={id} />
+            </div>
+            <div className="mt-6 grid gap-10 md:mt-12 md:grid-cols-2 md:gap-16 lg:gap-20">
+              <div className="self-start md:sticky md:top-24">
+                <h2 className="text-2xl leading-8 font-medium tracking-[-0.01em] md:text-[28px] md:leading-9">
+                  <a
+                    className="underline-offset-4 hover:underline"
+                    href={`#${id}`}
+                  >
+                    {entry.title}
+                  </a>
+                </h2>
+                <div className="mt-10 hidden items-center gap-2.5 text-[13px] leading-5 md:flex">
+                  <MarketingImage
+                    alt=""
+                    className="marketing-mono"
+                    height={32}
+                    src="/marketing/logos/craftled.svg"
+                    width={32}
+                  />
+                  <div>
+                    <p className="font-medium">Craftled</p>
+                    <p className="text-muted-foreground">{id}</p>
                   </div>
-                  <p className="text-subtle text-[13px] leading-4">
-                    {changelogDateLabel(entry)}
-                  </p>
                 </div>
-                <ul className="flex flex-col gap-3">
-                  {entry.bullets.map((bullet) => (
-                    <li
-                      className="text-muted-foreground flex gap-2.5 text-[14px] leading-[18px]"
-                      key={bullet}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="text-subtle"
-                        data-markdown-ignore
-                      >
-                        •
-                      </span>
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </Section>
-    </>
+              </div>
+              <div className="min-w-0 text-[15px] leading-6">
+                {entry.preview ? (
+                  <div className="bg-muted ring-line-strong mb-10 aspect-[1.9] overflow-hidden rounded-lg px-[7%] pt-[6%] ring-1 ring-inset">
+                    <ThemedImage
+                      alt="Bordful job board with search, filters and sample listings"
+                      className="ring-line h-auto w-full rounded-md shadow-(--shadow-panel) ring-1"
+                      name="boardLight"
+                    />
+                  </div>
+                ) : null}
+                {entry.paragraphs.map((text) => (
+                  <p className="mt-6 first:mt-0" key={text}>
+                    {text}
+                  </p>
+                ))}
+                {entry.link ? (
+                  <a
+                    className="mt-4 inline-block text-[13px] font-medium underline-offset-4 hover:underline"
+                    href={entry.link.href}
+                  >
+                    {entry.link.label}
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </Container>
   );
 }

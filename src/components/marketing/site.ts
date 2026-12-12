@@ -1,27 +1,19 @@
-export const MARKETING_DESCRIPTION =
-  "Open-source job board template built with Next.js, Payload, and Postgres. Deploy to Vercel and launch with real jobs from Bordfeed.";
+export const HERO_DESCRIPTION = [
+  "Bordful",
+  "is free and open source",
+  "MIT licensed",
+  "job board software. Launch a fully customizable job board with your own branding, data and infrastructure.",
+] as const;
+
+export const MARKETING_DESCRIPTION = HERO_DESCRIPTION.join(" ");
 
 export const GITHUB_URL = "https://github.com/craftled/bordful";
-
-export const TOP_BOILERPLATES_BADGE = {
-  alt: "Listed on Top Boilerplates",
-  darkSrc: "https://topboilerplates.com/badge/bordful.svg?theme=dark",
-  height: 56,
-  href: "https://topboilerplates.com/bordful?ref=badge",
-  lightSrc: "https://topboilerplates.com/badge/bordful.svg",
-  width: 224,
-} as const;
-
-export const BORDFEED_PRICING_URL =
-  "https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=marketing&utm_campaign=pricing";
 
 export const BORDFEED_ABOUT_URL =
   "https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=marketing&utm_campaign=about";
 
 export const SHOWCASE_ISSUE_URL =
   "https://github.com/craftled/bordful/issues/new?title=Showcase%3A%20";
-
-export const DOCS_URL = "https://github.com/craftled/bordful/tree/main/docs";
 
 export const SOCIAL_LINKS = [
   {

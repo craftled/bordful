@@ -15,7 +15,7 @@ test("marketing layout metadata is the Bordful card when the flag is on", () => 
   const metadata = marketingLayoutMetadata(true);
 
   expect(metadata.title).toEqual({
-    default: "Bordful: open-source job board template",
+    default: "Bordful | Free and Open Source Job Board Software",
     template: "%s | Bordful",
   });
   expect(metadata.description).toBe(MARKETING_DESCRIPTION);
@@ -45,7 +45,7 @@ test("the marketing home takes the same card with its own title", () => {
   const home = marketingHomeMetadata();
 
   expect(home.title).toEqual({
-    absolute: "Bordful: open-source job board template",
+    absolute: "Bordful | Free and Open Source Job Board Software",
   });
   expect(home.description).toBe(MARKETING_DESCRIPTION);
   expect(home.icons).toEqual(layout.icons);

@@ -11,9 +11,6 @@ const MARKETING_PAGES = [
   "/alternatives/wp-job-manager",
 ];
 
-const DEPLOY_PREFIX =
-  "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcraftled%2Fbordful%2Ftree%2Fmain";
-
 function marketingBase(): string {
   if (process.env.E2E_MARKETING_BASE_URL) {
     return process.env.E2E_MARKETING_BASE_URL;
@@ -38,7 +35,6 @@ test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
     await expect(page.getByTestId("job-list")).toBeVisible();
     await expect(page.getByTestId("marketing-home")).toHaveCount(0);
     await expect(page.getByTestId("site-footer")).toBeVisible();
-    await expect(page.getByTestId("top-boilerplates-badge")).toHaveCount(0);
 
     const blocked = await Promise.all(
       MARKETING_PAGES.map((path) => request.get(path))
@@ -50,21 +46,19 @@ test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
     const marketing = marketingBase();
     await page.goto(marketing);
     await expect(page.getByTestId("marketing-home")).toBeVisible();
-    await expect(page.getByTestId("top-boilerplates-badge")).toBeVisible();
-    await expect(page.getByTestId("top-boilerplates-badge")).toHaveAttribute(
-      "href",
-      "https://topboilerplates.com/bordful?ref=badge"
-    );
-    await expect(page.getByTestId("marketing-deploy-button")).toHaveAttribute(
-      "href",
-      new RegExp(
-        `^${DEPLOY_PREFIX.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`,
-        "u"
-      )
-    );
+    await expect(
+      page.getByRole("link", { name: "MIT licensed", exact: true })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Copy agent instructions" })
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("banner")
+        .getByRole("link", { name: "Self-host", exact: true })
+    ).toHaveAttribute("href", "/docs/deploy");
     await page.goto(new URL("/jobs", marketing).href);
     await expect(page.getByTestId("job-list")).toBeVisible();
-    await expect(page.getByTestId("top-boilerplates-badge")).toHaveCount(0);
 
     await expectOneHeading(page, new URL("/showcase", marketing).href);
     await expectOneHeading(page, new URL("/changelog", marketing).href);

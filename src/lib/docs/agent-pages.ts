@@ -23,7 +23,6 @@ import type {
   Source,
 } from "@/components/marketing/alternatives/types";
 import {
-  CHANGELOG_PAGE_HEADER,
   changelogDateLabel,
   changelogEntries,
 } from "@/components/marketing/changelog-entries";
@@ -52,6 +51,7 @@ import {
   HOME_TECH_STACK,
   HOME_TIMELINE,
   HOME_WALKTHROUGH,
+  HOME_AGENT_READINESS as readiness,
 } from "@/components/marketing/home-content";
 import type {
   LegalPageContent,
@@ -80,7 +80,7 @@ import {
   SHOWCASE_ISSUE_URL,
 } from "@/components/marketing/site";
 
-import { llmsTxtDirective } from "./agent-docs-paths";
+import { LLMS_TXT_PATH, llmsTxtDirective } from "./agent-docs-paths";
 
 export interface AgentPage {
   description: string;
@@ -131,11 +131,13 @@ function shell(
 
 function homeMarkdown(siteUrl: string): string {
   const example = HOME_BENTO_EXAMPLE;
+  const [brand, intro, license, description] = HOME_HERO.lede;
   const lines: string[] = [
-    HOME_HERO.lede,
+    `${brand} ${intro} ${link(license, HOME_HERO.licenseUrl)} ${description}`,
     "",
-    `- ${link(HOME_HERO.links.deploy, DEPLOY_URL)}`,
-    `- ${internalLink(`${HOME_HERO.links.demo} ↗`, "/jobs", siteUrl)}`,
+    `- ${internalLink(HOME_HERO.links.deploy, DEPLOY_URL, siteUrl)}`,
+    `- ${internalLink(HOME_HERO.links.demo, "/jobs", siteUrl)}`,
+    `- ${internalLink(HOME_HERO.links.docs, "/docs", siteUrl)}`,
     "",
     `## ${HOME_TECH_STACK.heading}`,
     "",
@@ -170,6 +172,24 @@ function homeMarkdown(siteUrl: string): string {
     ...HOME_JOB_POSTING_CODE.split("\n"),
     "```",
     "",
+    `## ${readiness.title}`,
+    "",
+    readiness.description,
+    internalLink(readiness.indexLabel, LLMS_TXT_PATH, siteUrl),
+    "",
+    ...readiness.reports.flatMap(({ name, href, score, group, checks }) => [
+      `### ${name}`,
+      "",
+      `${score}/100 · ${link("View report", href)}`,
+      "",
+      group,
+      ...checks.map(
+        ([label, passed, total]) => `- ${label}: ${passed}/${total}`
+      ),
+      "",
+    ]),
+    readiness.note,
+    "",
     `## ${FAQ_SECTION_HEADER.title} ${FAQ_SECTION_HEADER.titleMuted}`,
     "",
     ...questions.map((item) => {
@@ -182,10 +202,9 @@ function homeMarkdown(siteUrl: string): string {
     "",
     HOME_FINAL_CTA.phoneLede,
     "",
-    `- ${link(HOME_FINAL_CTA.links.deploy, DEPLOY_URL)}`,
+    `- ${internalLink(HOME_FINAL_CTA.links.deploy, DEPLOY_URL, siteUrl)}`,
     `- ${link(HOME_FINAL_CTA.links.github, GITHUB_URL)}`,
-    `- ${link(HOME_FINAL_CTA.links.clone, DEPLOY_URL)}`,
-    `- ${internalLink(`${HOME_FINAL_CTA.links.demo} ↗`, "/jobs", siteUrl)}`,
+    `- ${internalLink(HOME_FINAL_CTA.links.demo, "/jobs", siteUrl)}`,
   ];
 
   return shell(HOME_HERO.heading.join(" "), siteUrl, lines);
@@ -197,7 +216,7 @@ function featuresMarkdown(siteUrl: string): string {
   const lines: string[] = [
     FEATURES_PAGE_HERO.lede,
     "",
-    `- ${link(FEATURES_PAGE_HERO.links.clone, GITHUB_URL)}`,
+    `- ${internalLink(FEATURES_PAGE_HERO.links.deploy, DEPLOY_URL, siteUrl)}`,
     `- ${internalLink(FEATURES_PAGE_HERO.links.demo, "/jobs", siteUrl)}`,
     "",
     "Bordful at a glance:",
@@ -219,7 +238,7 @@ function featuresMarkdown(siteUrl: string): string {
     "",
     FEATURES_PAGE_CTA.description,
     "",
-    `- ${link(FEATURES_PAGE_HERO.links.clone, GITHUB_URL)}`,
+    `- ${internalLink(FEATURES_PAGE_HERO.links.deploy, DEPLOY_URL, siteUrl)}`,
     `- ${internalLink(FEATURES_PAGE_HERO.links.demo, "/jobs", siteUrl)}`
   );
 
@@ -301,21 +320,19 @@ function showcaseMarkdown(siteUrl: string): string {
 
 // -- Changelog ----------------------------------------------------------------
 
-function changelogMarkdown(_siteUrl: string): string {
-  const lines: string[] = [
-    CHANGELOG_PAGE_HEADER.description,
-    "",
-    ...changelogEntries.flatMap((entry) => [
-      `## v${entry.version}${entry.href ? ` ([${entry.title}](${entry.href}))` : ` ${entry.title}`}`,
+function changelogMarkdown(siteUrl: string): string {
+  return shell(
+    "Changelog",
+    siteUrl,
+    changelogEntries.flatMap((entry) => [
+      `## ${entry.title}`,
       "",
-      changelogDateLabel(entry),
+      `${changelogDateLabel(entry)} · Craftled · v${entry.version}`,
       "",
-      ...entry.bullets.map((bullet) => `- ${bullet}`),
-      "",
-    ]),
-  ];
-
-  return shell(CHANGELOG_PAGE_HEADER.heading.join(" "), _siteUrl, lines);
+      ...entry.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+      ...(entry.link ? [`[${entry.link.label}](${entry.link.href})`, ""] : []),
+    ])
+  );
 }
 
 // -- About / Privacy / Terms ---------------------------------------------------
@@ -437,7 +454,7 @@ function alternativeMarkdown(page: Alternative): (siteUrl: string) => string {
     const lines: string[] = [
       page.lede.text,
       "",
-      `- ${link("Deploy to Vercel", DEPLOY_URL)}`,
+      `- ${internalLink("Self-hosting guide", DEPLOY_URL, siteUrl)}`,
       `- ${link("View on GitHub", GITHUB_URL)}`,
       "",
       `## ${labels.stayPrefix} ${page.name} ${labels.staySuffix}`,
@@ -502,7 +519,7 @@ function alternativeMarkdown(page: Alternative): (siteUrl: string) => string {
       "",
       ALTERNATIVES_PAGE_CTA.description,
       "",
-      `- ${link("Deploy to Vercel", DEPLOY_URL)}`,
+      `- ${internalLink("Self-hosting guide", DEPLOY_URL, siteUrl)}`,
       `- ${link("View on GitHub", GITHUB_URL)}`,
       "",
       ...sourcesSection(page, checkedOn),
@@ -542,7 +559,7 @@ function alternativesHubMarkdown(siteUrl: string): string {
     "",
     ALTERNATIVES_HUB_CTA.description,
     "",
-    `- ${link("Deploy to Vercel", DEPLOY_URL)}`,
+    `- ${internalLink("Self-hosting guide", DEPLOY_URL, siteUrl)}`,
     `- ${link("View on GitHub", GITHUB_URL)}`
   );
 

@@ -5,6 +5,7 @@ import { afterEach, expect, test } from "vitest";
 
 import { Bento } from "./bento";
 import { FinalCta } from "./final-cta";
+import { HOME_JOB_POSTING_CODE } from "./home-content";
 import { TechStack } from "./tech-stack";
 
 afterEach(() => {
@@ -32,20 +33,22 @@ test("the JobPosting sample wraps instead of clipping", () => {
   const { container } = render(<Bento />);
   const pre = container.querySelector("pre");
 
+  expect(pre?.textContent).toBe(HOME_JOB_POSTING_CODE);
   expect(pre?.className).toContain("whitespace-pre-wrap");
   expect(pre?.className).not.toContain("overflow-x-auto");
 });
 
-test("tech stack lists the same eight names as chips and as a grid", () => {
+test("the responsive stack presents all eight technologies once", () => {
   render(<TechStack />);
-
-  expect(screen.getAllByRole("list")).toHaveLength(2);
-  expect(screen.getAllByText("Tailwind CSS")).toHaveLength(2);
+  expect(screen.getAllByRole("listitem")).toHaveLength(8);
+  expect(screen.getByText("Tailwind CSS")).toBeTruthy();
 });
 
 test("final CTA has a phone close and the desktop band", () => {
   render(<FinalCta />);
 
-  expect(screen.getByRole("link", { name: "Clone now" })).toBeTruthy();
+  expect(
+    screen.getAllByRole("link", { name: "Self-host Bordful" })
+  ).toHaveLength(2);
   expect(screen.getByRole("link", { name: STAR_LINK })).toBeTruthy();
 });

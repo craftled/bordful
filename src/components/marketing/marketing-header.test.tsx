@@ -3,7 +3,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 
-import { DEPLOY_URL } from "./links";
 import { MarketingHeader } from "./marketing-header";
 import { MARKETING_HEADER_LINKS } from "./nav-links";
 import { GITHUB_URL } from "./site";
@@ -36,13 +35,12 @@ test("mobile nav links use the same hrefs", () => {
   expect(hrefs).toEqual(MARKETING_HEADER_HREFS);
 });
 
-test("header deploy button opens the Vercel clone flow", () => {
+test("header links to the self-hosting guide", () => {
   render(<MarketingHeader />);
 
-  const deploy = screen.getByRole("link", { name: "Deploy" });
-  expect(deploy.getAttribute("href")).toBe(DEPLOY_URL);
-  expect(deploy.getAttribute("target")).toBe("_blank");
-  expect(deploy.getAttribute("rel")).toBe("noopener noreferrer");
+  const deploy = screen.getByRole("link", { name: "Self-host" });
+  expect(deploy.getAttribute("href")).toBe("/docs/deploy");
+  expect(deploy.getAttribute("target")).toBeNull();
 });
 
 test("header shows one GitHub button per menu and no GitHub icon link", () => {

@@ -209,10 +209,8 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
       expect(check.htmlContentType, path).toContain("text/html");
       // The CSP block travels with the HTML page.
       expect(check.csp, path).toContain("default-src 'self'");
-      // Next's app-page handler replaces Vary on HTML with its router
-      // tokens, locally and on Vercel (vercel/next.js#85999), so the HTML
-      // cannot declare Accept. It must then never be shared-cacheable, or a
-      // CDN could hand the markdown variant's URL HTML or the reverse.
+      // Next replaces Vary with its router tokens, dropping Accept.
+      // Shared caches could then serve HTML to Markdown clients or vice versa.
       expect(check.htmlVary, path).toContain("rsc");
       expect(check.htmlCacheControl, path).toContain("no-store");
     }
@@ -413,17 +411,20 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
       name: "Open in Claude (opens in a new tab)",
     });
 
-    // All three controls are visible and keyboard reachable (no tabindex
-    // overrides: they sit in the page's natural tab order).
-    const controls = [copy, chatgpt, claude];
-    const tabindices = await Promise.all(
-      controls.map((control) => control.getAttribute("tabindex"))
+    await Promise.all(
+      [copy, chatgpt, claude].map(async (control) => {
+        await expect(control).toBeVisible();
+        await expect(control).toHaveJSProperty("tabIndex", 0);
+      })
     );
-    expect(tabindices).toEqual([null, null, null]);
-    const visible = await Promise.all(
-      controls.map(async (control) => control.isVisible())
-    );
-    expect(visible).toEqual([true, true, true]);
+    await copy.focus();
+    await page.keyboard.press("Tab");
+    await expect(chatgpt).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(claude).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(copy).toBeFocused();
 
     // They sit inside the aside, in order.
     const aside = page.getByRole("complementary", {

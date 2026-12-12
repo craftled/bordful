@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Fragment } from "react";
 import { AppLink as Link } from "@/components/app-link";
 
-import { Button } from "@/components/ui/button";
+import { marketingButton } from "@/components/marketing/button-styles";
 
 import { Container } from "./container";
 import { Section } from "./section";
@@ -43,17 +43,17 @@ export function MarketingCta({
           {description}
         </p>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-          {actions.map((action, index) => (
-            <Fragment key={action.href}>
-              {/* A space between the buttons in the text layer; the flex
+          {actions.map((action, index) => {
+            const className = marketingButton(
+              index === 0 ? "default" : "outline"
+            );
+            return (
+              <Fragment key={action.href}>
+                {/* A space between the buttons in the text layer; the flex
                   row collapses it visually. */}{" "}
-              <Button
-                asChild
-                className="h-11 px-4 text-[15px] leading-[18px] sm:h-9 sm:text-[13px] sm:leading-[1.5]"
-                variant={index === 0 ? "default" : "outline"}
-              >
                 {action.external ? (
                   <a
+                    className={className}
                     href={action.href}
                     rel="noopener noreferrer"
                     target="_blank"
@@ -61,11 +61,13 @@ export function MarketingCta({
                     {action.label}
                   </a>
                 ) : (
-                  <Link href={action.href}>{action.label}</Link>
+                  <Link className={className} href={action.href}>
+                    {action.label}
+                  </Link>
                 )}
-              </Button>
-            </Fragment>
-          ))}
+              </Fragment>
+            );
+          })}
         </div>
       </Container>
     </Section>

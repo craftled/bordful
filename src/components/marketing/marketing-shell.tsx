@@ -9,8 +9,6 @@ import { MarketingHeader } from "./marketing-header";
 
 import "./marketing.css";
 
-// Paper's page frame: a full-width header, then a 1200px column with
-// hairline sides that holds every section and the footer.
 export function MarketingShell({
   children,
   className,
@@ -24,14 +22,14 @@ export function MarketingShell({
     <div
       className={cn(
         marketingFontVariables,
-        "bordful-marketing bg-background text-foreground flex min-h-screen flex-col font-sans antialiased",
+        "group/shell bordful-marketing bg-background text-foreground flex min-h-screen flex-col antialiased",
         className
       )}
       data-testid={testId}
     >
       <SkipLink />
       <MarketingHeader />
-      <div className="group/shell border-line mx-auto flex w-full max-w-[1200px] flex-1 flex-col min-[1200px]:border-x">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col">
         {/* A page that brings Paper's slim desktop footer (docs, the 404)
             marks it with data-slim-footer: the full footer then shows on
             phones only, and main stretches so the slim one sits at the
@@ -42,8 +40,8 @@ export function MarketingShell({
         >
           {children}
         </main>
-        <MarketingFooter className="md:group-has-[[data-slim-footer]]/shell:hidden" />
       </div>
+      <MarketingFooter className="md:group-has-[[data-slim-footer]]/shell:hidden" />
     </div>
   );
 }

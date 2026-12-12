@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { Container } from "@/components/marketing/container";
-import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
@@ -36,7 +35,6 @@ export default function ShowcasePage() {
         </Container>
       </Section>
       <Showcase variant="page" />
-      <MarketingSlimFooter />
     </>
   );
 }

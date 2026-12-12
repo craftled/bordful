@@ -15,7 +15,7 @@ export type LegalPageId = (typeof PAGES)[number]["id"];
 const summaryClass =
   "bg-card ring-line-strong flex h-9 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 text-[13px] leading-4 ring-1 [&::-webkit-details-marker]:hidden";
 const panelClass =
-  "bg-card ring-line-strong absolute top-10 z-20 flex max-h-[60vh] min-w-full flex-col gap-0.5 overflow-y-auto rounded-lg p-1.5 shadow-lg ring-1";
+  "bg-card ring-line-strong absolute top-10 z-20 flex max-h-[60vh] min-w-full flex-col gap-0.5 overflow-y-auto rounded-lg p-1.5 shadow-(--shadow-panel) ring-1";
 
 function itemClass(active: boolean): string {
   return cn(

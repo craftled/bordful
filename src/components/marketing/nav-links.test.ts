@@ -17,6 +17,7 @@ const ROUTE_FILES: Record<string, string> = {
   "/features": "src/app/(marketing)/features/page.tsx",
   "/feed.xml": "src/app/feed.xml/route.ts",
   "/jobs": "src/app/(site)/jobs/page.tsx",
+  "/llms.txt": "src/app/llms.txt/route.ts",
   "/privacy": "src/app/(marketing)/privacy/page.tsx",
   "/showcase": "src/app/(marketing)/showcase/page.tsx",
   "/terms": "src/app/(marketing)/terms/page.tsx",
@@ -39,6 +40,10 @@ test("every in-app marketing link points at an existing route", () => {
     if (path === "/") {
       continue;
     }
+    if (path.startsWith("/docs/")) {
+      expect(existsSync(join(ROOT, `${path}.md`)), href).toBe(true);
+      continue;
+    }
     const file = ROUTE_FILES[path];
     expect(file, `no route mapped for ${href}`).toBeDefined();
     expect(existsSync(join(ROOT, file ?? "")), href).toBe(true);
@@ -59,8 +64,7 @@ test("Alternatives is in the Company footer column and not in the header", () =>
   expect(company?.items.map((item) => item.label)).toEqual([
     "About",
     "Alternatives",
-    "Privacy",
-    "Terms",
+    "Bordfeed",
   ]);
   expect(
     MARKETING_HEADER_LINKS.some((item) => item.href === "/alternatives")

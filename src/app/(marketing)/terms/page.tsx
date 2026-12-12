@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Container } from "@/components/marketing/container";
 import { DocsSectionNav } from "@/components/marketing/docs-section-nav";
 import { TERMS_CONTENT } from "@/components/marketing/legal-content";
-import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
 import { markdownPathFor } from "@/lib/docs/agent-docs-paths";
@@ -117,7 +116,6 @@ export default function TermsPage() {
           </div>
         </div>
       </Container>
-      <MarketingSlimFooter />
     </>
   );
 }

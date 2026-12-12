@@ -4,7 +4,6 @@ import { FAQ_PAGE_CTA, faqPlainAnswers } from "@/components/marketing/faq";
 import { FaqPageTabs } from "@/components/marketing/faq-page-tabs";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
-import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
 import { resolveServerUrl } from "@/config/server-url";
@@ -41,7 +40,6 @@ export default async function FaqPage() {
         title={FAQ_PAGE_CTA.heading[0]}
         titleMuted={FAQ_PAGE_CTA.heading[1]}
       />
-      <MarketingSlimFooter />
     </>
   );
 }

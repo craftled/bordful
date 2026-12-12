@@ -52,7 +52,7 @@ export const FEATURES_PAGE_ITEMS = [
   },
   {
     description:
-      "A fresh board loads sample jobs from Bordfeed. Connect in the admin or the CLI, and a daily sync keeps the board current within your per-sync and per-day credit caps.",
+      "Try sample jobs from Bordfeed or connect your own feed. Schedule imports on your server and set a daily credit limit.",
     icon: Plug,
     title: "Bordfeed sync",
   },
@@ -84,10 +84,10 @@ export function FeaturesPageGrid() {
         <ul className="grid w-full gap-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {FEATURES_PAGE_ITEMS.map((feature) => (
             <li
-              className="bg-card ring-line-strong flex flex-col gap-1.5 rounded-[14px] p-[18px] ring-1 ring-inset sm:gap-2.5 sm:rounded-xl sm:p-5"
+              className="bg-card ring-line-strong flex flex-col gap-1.5 rounded-xl p-[18px] ring-1 ring-inset sm:gap-2.5 sm:p-5"
               key={feature.title}
             >
-              <span className="bg-tag text-muted-foreground hidden size-7 shrink-0 items-center justify-center rounded-lg sm:flex">
+              <span className="bg-tag text-muted-foreground hidden size-7 shrink-0 items-center justify-center rounded-md sm:flex">
                 <feature.icon
                   aria-hidden="true"
                   className="size-3.5"

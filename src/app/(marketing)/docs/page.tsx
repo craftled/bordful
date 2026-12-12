@@ -69,7 +69,7 @@ export default function DocsHomePage() {
           />
         </div>
       </div>
-      <ul className="bg-card ring-line flex flex-col overflow-hidden rounded-[14px] ring-1 md:hidden">
+      <ul className="bg-card ring-line flex flex-col overflow-hidden rounded-xl ring-1 md:hidden">
         {entries.map((entry) => (
           <li className="border-line border-b last:border-b-0" key={entry.slug}>
             <Link

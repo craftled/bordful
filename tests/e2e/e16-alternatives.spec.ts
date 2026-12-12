@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const HUB_HEADING = /Job board software/u;
-const DEPLOY_HREF = /^https:\/\/vercel\.com\/new\/clone/u;
+const DEPLOY_HREF = "/docs/deploy";
 const CHILD_PATH = /\/alternatives\/wp-job-manager$/u;
 const CHILD_HEADING = /WP Job Manager alternative/u;
 const FAQ_HEADING = /Frequently asked/u;
@@ -30,7 +30,7 @@ test.describe("E16 alternatives", { tag: ["@E16"] }, () => {
       page.getByRole("link", { name: "Bordful vs WP Job Manager" })
     ).toHaveAttribute("href", "/alternatives/wp-job-manager");
     await expect(
-      page.getByRole("link", { name: "Deploy to Vercel" })
+      page.getByRole("link", { name: "Self-hosting guide" })
     ).toHaveAttribute("href", DEPLOY_HREF);
     await expect(
       page.getByRole("link", { name: "View on GitHub" })
@@ -54,7 +54,7 @@ test.describe("E16 alternatives", { tag: ["@E16"] }, () => {
       page.getByText("Facts last checked: 16 November 2026, Europe/Madrid.")
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Deploy to Vercel" })
+      page.getByRole("link", { name: "Self-hosting guide" })
     ).toHaveCount(2);
     await expect(
       page.getByRole("link", { name: "View on GitHub" })

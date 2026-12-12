@@ -1,8 +1,9 @@
-import { Button } from "@/components/ui/button";
+import { marketingButton } from "@/components/marketing/button-styles";
 
+import { CursorIcon } from "./cursor-icon";
 import { HOME_FINAL_CTA } from "./home-content";
-import { Kbd } from "./kbd";
 import { DEPLOY_URL } from "./links";
+import { MarketingImage } from "./marketing-image";
 import { Shot } from "./shots";
 import { GITHUB_URL } from "./site";
 
@@ -17,42 +18,38 @@ export function FinalCta() {
   );
 }
 
-// Paper's phone close: centered, in the page's own theme, with full-width
-// buttons. "Clone now" is the same Vercel clone as Deploy to Vercel.
+// Paper's phone close: centered, in the page's own theme, with full-width buttons.
 function PhoneCta() {
   return (
     <section
       aria-labelledby="marketing-cta-phone-heading"
-      className="border-line flex flex-col gap-5 border-b px-4 py-10 md:hidden"
+      className="ring-line-strong mx-4 flex flex-col gap-5 rounded-3xl bg-(--panel) px-5 py-9 ring-1 ring-inset md:hidden"
     >
       <h2
-        className="text-foreground flex flex-col text-center text-[28px] leading-[34px] font-medium tracking-[-0.035em]"
+        className="text-foreground flex flex-col text-center text-4xl leading-none font-medium tracking-[-0.01em]"
         id="marketing-cta-phone-heading"
       >
         <span>{HOME_FINAL_CTA.heading[0]}</span>
         <span className="text-subtle"> {HOME_FINAL_CTA.heading[1]}</span>
       </h2>
-      <p className="text-muted-foreground text-center text-[15px] leading-[18px]">
+      <p className="text-muted-foreground text-center text-[15px] leading-6">
         {HOME_FINAL_CTA.phoneLede}
       </p>
       <div className="flex flex-col gap-2">
-        <Button asChild className="h-11 px-3.5 text-[15px] leading-[18px]">
-          <a href={DEPLOY_URL} rel="noopener noreferrer" target="_blank">
-            {HOME_FINAL_CTA.links.clone}
-          </a>
-        </Button>{" "}
-        <Button
-          asChild
-          className="h-11 px-3.5 text-[15px] leading-[18px] shadow-xs"
-          variant="outline"
-        >
-          <a href="/jobs">
-            <span>
-              {HOME_FINAL_CTA.links.demo}{" "}
-              <span aria-hidden="true">&#8599;</span>
-            </span>
-          </a>
-        </Button>
+        <a className={marketingButton()} href={DEPLOY_URL}>
+          <MarketingImage
+            alt=""
+            className="invert dark:invert-0"
+            height={15}
+            src="/marketing/logos/bordful.svg"
+            width={15}
+          />
+          {HOME_FINAL_CTA.links.deploy}
+        </a>{" "}
+        <a className={marketingButton("outline")} href="/jobs">
+          <CursorIcon />
+          {HOME_FINAL_CTA.links.demo}
+        </a>
       </div>
     </section>
   );
@@ -60,13 +57,13 @@ function PhoneCta() {
 
 function DesktopCta() {
   return (
-    <section className="marketing-dark border-line text-foreground relative hidden h-[320px] overflow-hidden border-b bg-(--band) md:block">
+    <section className="marketing-dark text-foreground ring-line-strong relative mx-10 mb-6 hidden h-[320px] overflow-hidden rounded-3xl bg-(--band) ring-1 ring-inset md:block">
       <div
         aria-hidden="true"
         className="marketing-cta-glow pointer-events-none absolute inset-0"
       />
       <div className="relative flex flex-col gap-[18px] px-10 py-[72px]">
-        <h2 className="flex max-w-[480px] flex-col text-[40px] leading-[44px] font-medium tracking-[-0.035em]">
+        <h2 className="flex flex-col text-4xl leading-none font-medium tracking-[-0.01em] xl:text-[3.5rem]">
           <span>{HOME_FINAL_CTA.heading[0]}</span>
           <span className="text-foreground/42">
             {" "}
@@ -74,29 +71,38 @@ function DesktopCta() {
           </span>
         </h2>
         <div className="flex flex-row gap-1.5">
-          <Button asChild className="h-9 gap-[7px] px-3.5 text-[13px]">
-            <a href={DEPLOY_URL} rel="noopener noreferrer" target="_blank">
-              {HOME_FINAL_CTA.links.deploy}
-              <Kbd className="bg-primary-foreground/8 text-primary-foreground/60">
-                D
-              </Kbd>
-            </a>
-          </Button>{" "}
-          <Button
-            asChild
-            className="text-foreground ring-foreground/15 hover:bg-tag h-9 gap-[7px] border-0 bg-transparent px-3.5 text-[13px] shadow-none ring-1 ring-inset"
-            variant="outline"
+          <a className={marketingButton()} href={DEPLOY_URL}>
+            <MarketingImage
+              alt=""
+              height={15}
+              src="/marketing/logos/bordful.svg"
+              width={15}
+            />
+            {HOME_FINAL_CTA.links.deploy}
+          </a>{" "}
+          <a
+            className={marketingButton(
+              "outline",
+              "text-foreground bg-white/5 hover:bg-white/10"
+            )}
+            href={GITHUB_URL}
+            rel="noopener noreferrer"
+            target="_blank"
           >
-            <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">
-              {HOME_FINAL_CTA.links.github}
-              <Kbd className="bg-foreground/15 text-foreground">G</Kbd>
-            </a>
-          </Button>
+            <MarketingImage
+              alt=""
+              className="invert"
+              height={15}
+              src="/marketing/logos/github.svg"
+              width={15}
+            />
+            {HOME_FINAL_CTA.links.github}
+          </a>
         </div>
       </div>
       <Shot
         alt=""
-        className="absolute top-14 left-[53.33%] hidden h-[319px] w-[560px] rounded-[10px] shadow-[0_0_0_1px_rgb(255_255_255/10%)] lg:block"
+        className="absolute top-14 left-[56%] hidden h-[319px] w-[560px] rounded-xl shadow-none lg:block xl:left-[60%]"
         name="boardDark"
       />
     </section>

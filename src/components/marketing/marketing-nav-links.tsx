@@ -32,7 +32,7 @@ export function MarketingNavLinks({
         const className = cn(
           native
             ? "block py-2 text-[14px] leading-[18px]"
-            : "text-[13px] leading-[18px] font-medium",
+            : "text-[13px] leading-4 font-[450]",
           current
             ? "text-foreground"
             : "text-muted-foreground hover:text-foreground"

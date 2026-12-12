@@ -1,5 +1,17 @@
-import { geistMono, geistSans } from "@/theme/fonts";
+import localFont from "next/font/local";
 
-// Same self-hosted Geist faces as the board, so font-sans and font-mono
-// resolve inside the marketing frame too.
-export const marketingFontVariables = `${geistSans.variable} ${geistMono.variable}`;
+// Inter 4.1 Latin subsets retain the optical size axis and ss03 alternates.
+const inter = localFont({
+  src: [
+    { path: "./fonts/InterVariable.woff2", weight: "100 900", style: "normal" },
+    {
+      path: "./fonts/InterVariable-Italic.woff2",
+      weight: "100 900",
+      style: "italic",
+    },
+  ],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+export const marketingFontVariables = inter.variable;
