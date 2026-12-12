@@ -1,4 +1,4 @@
-// biome-ignore-all lint/performance/noBarrelFile: S0b requires this module to re-export the config contract
+// biome-ignore-all lint/performance/noBarrelFile: Keep the board config and its schema helpers available from one import.
 export { default as bordfulConfig } from "../../bordful.config";
 export {
   type BordfulConfig,

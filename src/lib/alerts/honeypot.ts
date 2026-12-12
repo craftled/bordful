@@ -1,5 +1,5 @@
-// A field people never see and bots tend to fill in. Off Vercel there is no
-// BotID, so this and the per-address rate limit guard the alerts form.
+// A field people never see and bots tend to fill in. This and the per-address
+// rate limit guard the alerts form on every deployment.
 export const HONEYPOT_FIELD = "website";
 
 export function isHoneypotFilled(formData: FormData): boolean {

@@ -1,7 +1,5 @@
 import type { PreviewQuery } from "./preview-query";
 
-export type { JobOrigin } from "@/lib/domain/job-vocab";
-
 export type TemplateId = string;
 
 export type SafeErrorCode =
@@ -21,30 +19,11 @@ export interface SafeError {
   message: string;
 }
 
-export type BordfeedConnection =
-  | { state: "sample"; templateId: TemplateId }
-  | {
-      state: "awaiting_code";
-      templateId: TemplateId;
-      registrationId: string;
-      registrationExpiresAt: string;
-    }
-  | {
-      state: "connected";
-      templateId: TemplateId;
-      feedId: string;
-      apiKeyEncrypted: string;
-      keyHint: string;
-      lastSyncAt: string | null;
-      showAttribution: boolean;
-    }
-  | {
-      state: "error";
-      previous: "sample" | "connected";
-      lastError: SafeError;
-    };
-
-export type BordfeedConnectionState = BordfeedConnection["state"];
+export type BordfeedConnectionState =
+  | "awaiting_code"
+  | "connected"
+  | "error"
+  | "sample";
 
 export interface BordfeedTemplate {
   category: string;
@@ -109,36 +88,11 @@ export interface SuggestedFeed {
   [key: string]: unknown;
 }
 
-export interface BordfeedErrorBody<TCode extends string = string> {
-  error: {
-    code: TCode;
-    message: string;
-    errors?: unknown[];
-    retry_after?: number;
-  };
-  request_id?: string;
-}
-
 export interface BordfeedWorkspace {
   id?: string;
   name: string;
   slug: string;
 }
-
-// 409 from register or verify (auth.md). error.workspaces lists id, name, slug.
-export type WorkspaceRequiredError = BordfeedErrorBody<"workspace_required"> & {
-  error: { workspaces: BordfeedWorkspace[] };
-};
-
-// 409 from verify when the key was already returned once (auth.md).
-export type AlreadyIssuedError = BordfeedErrorBody<"already_issued"> & {
-  status: 409;
-};
-
-export type AgentError =
-  | WorkspaceRequiredError
-  | AlreadyIssuedError
-  | BordfeedErrorBody;
 
 // POST /api/v1/feeds requires `name` and `filters`. Empty `filters` keeps
 // the template filters.

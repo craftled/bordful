@@ -1,5 +1,5 @@
 [Unit]
-Description=Timer for Bordful expire (05:30 UTC daily, same as the old vercel.json)
+Description=Timer for Bordful expire (05:30 UTC daily)
 
 [Timer]
 OnCalendar=*-*-* 05:30:00 UTC

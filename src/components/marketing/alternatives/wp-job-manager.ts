@@ -142,7 +142,7 @@ export const wpJobManager = defineAlternative({
         sources: ["wpjm-spl", "wpjm-wcpl"],
       },
       bordful: {
-        text: "Post a Job sends employers to your Stripe payment link. You publish the job in the admin. No checkout or webhook.",
+        text: "Post a Job supports a free form, a Stripe payment link or both. You publish listings manually. There is no built-in checkout or webhook.",
         sources: ["bordful-post-a-job"],
       },
     },
@@ -290,7 +290,7 @@ export const wpJobManager = defineAlternative({
     {
       question: "Do both add JobPosting structured data for Google?",
       answer:
-        "Yes. WP Job Manager adds JobPosting structured data to job listing pages, and Bordful adds JobPosting JSON-LD to its job pages and lists them in a sitemap. Neither submits jobs to Google for you.",
+        "Yes. WP Job Manager adds JobPosting structured data to job listing pages, and Bordful adds JobPosting JSON-LD to eligible job pages and lists them in a sitemap. Neither submits jobs to Google for you.",
       sources: ["wpjm-schema", "bordful-readme"],
     },
     {
@@ -396,7 +396,7 @@ export const wpJobManager = defineAlternative({
       id: "bordful-post-a-job",
       title: "Bordful Post a Job docs",
       url: "https://bordful.com/docs/post-a-job",
-      fact: "Post a Job is a Stripe payment link plus a job you publish in the admin. No Stripe Checkout or webhook.",
+      fact: "Post a Job accepts free submissions and optional Stripe upgrades. Publishing is manual.",
       checkedOn: "2026-11-16",
     },
     {

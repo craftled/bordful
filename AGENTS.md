@@ -3,6 +3,8 @@
 This project's Baseline target is Baseline 2025.
 Use the modern-web-guidance skill for all HTML, CSS and client-side JavaScript work.
 
+Prefer native controls and existing dependencies. Add a library when it solves a concrete problem that would be harder to maintain locally. Check dependency changes with a frozen install, tests and a production build.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

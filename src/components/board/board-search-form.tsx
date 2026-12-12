@@ -38,9 +38,7 @@ export function searchPlaceholder(count?: number, long = false): string {
     : `Search ${count} jobs${suffix}`;
 }
 
-// Rendered once per page, in the site header. The search icon is the submit
-// button, so Enter and a tap both search. On phones it is a full-width row
-// under the brand bar; from lg up it sits in the bar with the ⌘K hint.
+// SiteHeader decides which pages show the search row on phones.
 export function BoardSearchForm({
   count,
   hidden = [],

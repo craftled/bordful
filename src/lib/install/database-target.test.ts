@@ -3,8 +3,8 @@ import { expect, test } from "vitest";
 import { checkDatabaseTarget } from "./database-target";
 
 const URL_A =
-  "postgresql://user:hunter2x@ep-example-123.us-east-1.aws.neon.tech/neondb?sslmode=require";
-const TARGET_A = "ep-example-123.us-east-1.aws.neon.tech:5432/neondb";
+  "postgresql://user:hunter2x@ep-example-123.db.example.org:5432/bordful?sslmode=require";
+const TARGET_A = "ep-example-123.db.example.org:5432/bordful";
 
 function failure(databaseUrl: string, confirmed: string | undefined) {
   const result = checkDatabaseTarget(databaseUrl, confirmed);
@@ -44,23 +44,20 @@ test("passes with host, port and database, ignoring host case and spaces", () =>
     target: TARGET_A,
   });
   expect(
-    checkDatabaseTarget(
-      URL_A,
-      " EP-EXAMPLE-123.us-east-1.aws.neon.tech:5432/neondb "
-    )
+    checkDatabaseTarget(URL_A, " EP-EXAMPLE-123.db.example.org:5432/bordful ")
   ).toEqual({ ok: true, target: TARGET_A });
 });
 
 test("stops when only the host is confirmed", () => {
-  const result = failure(URL_A, "ep-example-123.us-east-1.aws.neon.tech");
+  const result = failure(URL_A, "ep-example-123.db.example.org");
   expect(result.message).toContain("Nothing was changed");
   expect(result.message).not.toContain("hunter2x");
 });
 
 test("stops when the confirmed host is a different server", () => {
-  expect(
-    failure(URL_A, "ep-other-456.us-east-1.aws.neon.tech:5432/neondb").ok
-  ).toBe(false);
+  expect(failure(URL_A, "ep-other-456.db.example.org:5432/bordful").ok).toBe(
+    false
+  );
 });
 
 test("stops on a different database on the same host", () => {

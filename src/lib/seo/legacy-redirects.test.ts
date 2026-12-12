@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { expect, test } from "vitest";
 
 import {
@@ -45,21 +43,6 @@ test("legacy redirects only apply when marketing is on", () => {
   expect(legacyRedirectsFor({ BORDFUL_MARKETING: "false" })).toEqual([]);
   expect(legacyRedirectsFor({ BORDFUL_MARKETING: "true" })).toEqual([
     ...legacyRedirects,
-  ]);
-});
-
-test("the demo.bordful.com host rule stays in vercel.json", () => {
-  const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as {
-    redirects: unknown;
-  };
-
-  expect(vercel.redirects).toEqual([
-    {
-      destination: "https://bordful.com/jobs",
-      has: [{ type: "host", value: "demo.bordful.com" }],
-      source: "/:path*",
-      statusCode: 301,
-    },
   ]);
 });
 

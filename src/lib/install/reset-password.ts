@@ -4,8 +4,7 @@ import type { Payload } from "payload";
 
 // Payload's own reset, minus the email: it also clears a sign-in lockout, which
 // a plain password update does not. Password hashes do not use PAYLOAD_SECRET,
-// so this works without the production value, which `vercel env pull` cannot
-// return once the variable is Sensitive.
+// so the CLI can use a temporary secret.
 export async function resetPassword(
   payload: Payload,
   email: string

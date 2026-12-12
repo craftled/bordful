@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 
 import { ValidationError } from "payload";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { BordfeedClient, FeedPageQuery } from "@/lib/bordfeed/client";
 import {
   dispatchConnectionEvent,
@@ -248,6 +248,17 @@ describe("bordfeed sync", () => {
     const second = await runSampleSync(payload, { client: sampleClient() });
     expect(second.created).toBe(0);
     expect(second.updated).toBe(0);
+  });
+
+  test("a manual board skips the first-boot preview request", async () => {
+    vi.stubEnv("BORDFUL_SEED_SAMPLES", "false");
+    try {
+      await ensureSampleJobs(payload);
+      expect(previewCalls).toHaveLength(0);
+      expect((await readConnection(payload)).lastSyncAt).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   test("ensureSampleJobs creates the sample once", async () => {

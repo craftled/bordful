@@ -1,9 +1,8 @@
 // pg 8 treats sslmode=prefer, require and verify-ca as verify-full (full
 // certificate and hostname checks) and warns about it on every new process,
-// because pg 9 will switch them to the weaker libpq meanings. Neon's
-// connection strings and the Vercel integration use sslmode=require, so
-// spelling out verify-full keeps today's behavior, silences the warning, and
-// stops the pg 9 upgrade from quietly weakening TLS.
+// because pg 9 will switch them to the weaker libpq meanings. Spelling out
+// verify-full keeps today's behavior, silences the warning, and stops a pg 9
+// upgrade from quietly weakening TLS.
 //
 // Left alone: any other sslmode (disable, no-verify, verify-full), a URL that
 // opts into libpq semantics with uselibpqcompat, and a string that is not a

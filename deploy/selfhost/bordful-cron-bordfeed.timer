@@ -1,5 +1,5 @@
 [Unit]
-Description=Timer for Bordful bordfeed (06:00 UTC daily, same as the old vercel.json)
+Description=Timer for Bordful bordfeed (06:00 UTC daily)
 
 [Timer]
 OnCalendar=*-*-* 06:00:00 UTC

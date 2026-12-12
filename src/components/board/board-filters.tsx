@@ -5,11 +5,7 @@ import type { BoardFacets } from "@/lib/board/filter";
 import { SENIORITY_LABELS } from "@/lib/board/format";
 import { boardStateHref } from "@/lib/board/links";
 import { slugifyTaxonomyValue } from "@/lib/board/paths";
-import type {
-  BoardQuery,
-  BoardQueryOptions,
-  BoardSort,
-} from "@/lib/board/query";
+import type { BoardQuery, BoardQueryOptions } from "@/lib/board/query";
 import { boardQueryHasFilters, clearBoardFilters } from "@/lib/board/query";
 import { languageLabel } from "@/lib/board/taxonomy";
 import type { JobEmploymentType, SalaryBandId } from "@/lib/domain/job-vocab";
@@ -695,43 +691,5 @@ export function FilterChips({
         )
       )}
     </>
-  );
-}
-
-export function SortLinks({
-  marketing,
-  options,
-  query,
-}: {
-  marketing: boolean;
-  options: BoardQueryOptions;
-  query: BoardQuery;
-}) {
-  const sorts: { id: BoardSort; label: string }[] = [
-    { id: "newest", label: "Newest" },
-    { id: "oldest", label: "Oldest" },
-    { id: "salary", label: "Salary" },
-  ];
-
-  return (
-    <div className="flex flex-wrap gap-3 text-sm">
-      {sorts.map((sort) => {
-        const active = query.sort === sort.id;
-        return (
-          <Link
-            aria-current={active ? "true" : undefined}
-            data-active={active ? "true" : undefined}
-            href={boardStateHref(
-              { ...query, page: 1, sort: sort.id },
-              options,
-              marketing
-            )}
-            key={sort.id}
-          >
-            {sort.label}
-          </Link>
-        );
-      })}
-    </div>
   );
 }

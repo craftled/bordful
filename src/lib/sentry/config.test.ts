@@ -55,19 +55,12 @@ test("serverInitOptions returns the server DSN and environment", () => {
     tracesSampleRate: DEFAULT_TRACES_SAMPLE_RATE,
   });
   expect(
-    serverInitOptions({ SENTRY_DSN: FAKE_DSN, VERCEL_ENV: "production" })
+    serverInitOptions({ SENTRY_DSN: FAKE_DSN, NODE_ENV: "production" })
   ).toMatchObject({
     dsn: FAKE_DSN,
     environment: "production",
     tracesSampleRate: DEFAULT_TRACES_SAMPLE_RATE,
   });
-  expect(
-    serverInitOptions({
-      NODE_ENV: "production",
-      SENTRY_DSN: FAKE_DSN,
-      VERCEL_ENV: "preview",
-    })?.environment
-  ).toBe("preview");
   expect(
     serverInitOptions({
       NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE: "0.5",
@@ -97,7 +90,7 @@ test("clientInitOptions returns the browser DSN and environment", () => {
   expect(
     clientInitOptions({
       NEXT_PUBLIC_SENTRY_DSN: FAKE_DSN,
-      NEXT_PUBLIC_VERCEL_ENV: "production",
+      NODE_ENV: "production",
     })?.environment
   ).toBe("production");
   expect(

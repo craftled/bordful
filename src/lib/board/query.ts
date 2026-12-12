@@ -213,13 +213,6 @@ export function urlSearchParamsFromRecord(
   return params;
 }
 
-export function boardQueryFromSearchParams(
-  record: BoardSearchParams,
-  options: BoardQueryOptions
-): BoardQuery {
-  return parseBoardQuery(urlSearchParamsFromRecord(record), options);
-}
-
 export function boardQueryHasFilters(query: BoardQuery): boolean {
   return (
     query.q.length > 0 ||

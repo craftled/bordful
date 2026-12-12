@@ -4,15 +4,25 @@
 
 There is no in-place upgrade. 1.0 is a new app: Payload 4 and Postgres, not Airtable.
 
-Stay on the [airtable branch](https://github.com/craftled/bordful/tree/airtable), or deploy 1.0 fresh and re-enter jobs. The Deploy button in the [README](README.md) starts a new project. It does not attach to an Airtable base.
+Stay on the [airtable branch](https://github.com/craftled/bordful/tree/airtable), or deploy 1.0 fresh and re-enter jobs. See [Deploy](docs/deploy.md).
 
 ## Within 1.x
 
-If you use job alerts, enter a sender postal address in Site settings under Alerts after upgrading. Signups and digests pause until you set it. The new fields are additive. Keep `last_sent_at` while v1.0.0 remains a rollback target.
+Back up Postgres before the first production connection. Check the [one-way Payload row-ID migration](#payload-beta14-migration) before planning a rollback.
+
+**Rollback across the alert timestamp removal.** Back up the database before applying `20261212_183700_remove_last_sent_at`. An older build whose subscriber collection still declares `lastSentAt` can start successfully but fail when it reads subscribers. Prefer a build that omits that field. If you must return to the older mapping, stop writes and reverse the removal migration in isolation first. Its down migration restores a nullable column. Recover any required historical values from the backup. Verify a subscriber list query before resuming alerts.
+
+After upgrading, set **Site settings → Alerts → Mailing Address**. A blank postal address pauses signups and digests. Existing confirmation and unsubscribe links remain available.
 
 Read [Changelog](CHANGELOG.md) before you merge. Breaking notes are listed there.
 
-1.0 requires Node.js 26 LTS. `engines.node` is `^26.13.1` (Payload 4 betas need 26.13.1 or later), which overrides the Node.js version in your Vercel project settings, so the next deploy runs on Node 26. Built-in fetch then uses HTTP/2. Set the Vercel environment variable `VERCEL_FETCH_DISABLE_H2=1` to keep HTTP/1.1.
+Use Node.js 26.13.1 or later in the 26.x line. The Docker image includes Node.
+
+### Moving to local storage
+
+Before upgrading, back up PostgreSQL and uploads. If you used object storage, copy original media and generated sizes to the persistent `/app/media` directory with their existing filenames. Verify the app user can write there and check existing logo and image URLs before switching traffic. Keep the old files until you have tested a restore. The app does not download them for you.
+
+Set `NEXT_PUBLIC_SERVER_URL` at build and runtime. Keep the same `PAYLOAD_SECRET` and database for an existing board. Replace any previous scheduler with [host timers](docs/deploy.md#crons), one scheduler per route. If an unconnected board should stay empty, keep `BORDFUL_SEED_SAMPLES=false` and leave the Bordfeed timer off. Remove `bordfeed.syncCron` from custom configurations. It never controlled scheduling and the strict schema now rejects it. Disable old deployment hooks and schedulers only when the replacement is ready.
 
 ### Upgrade command
 
@@ -53,14 +63,14 @@ After a clean run:
 bun run check
 ```
 
-Then push and deploy. Migrations run on deploy.
+Push the reviewed merge and redeploy. Check the migration logs and test admin sign-in before reopening traffic.
 
 ### Payload beta.14 migration
 
 Payload 4.0.0-beta.14 changes how Postgres stores the rows of array fields, so the update includes a one-way data migration (`payload_beta_14_row_ids`). Before you deploy it:
 
-- Back up your database. Neon branches and snapshots both work.
-- Expect it to run during the deploy's build, while the old deployment is still serving. Once it has run, the old code can no longer sign users in, so a failed build leaves the board broken until you fix it and redeploy. There is no `down`; to go back, restore the backup.
+- Back up your database. Include the media directory in your backup.
+- The supplied Docker build has no database credentials. Migration starts on the first production database connection. Stop old writers before starting the new image. A custom build connected to production could migrate earlier. Older code can fail at sign-in after the row-ID conversion. Restore the backup to revert it.
 - If you added array or block fields, or your own migrations, generate your own row-ID migration with `bun run payload migrate:create <name> --file @payloadcms/db-postgres/row-ids` before you deploy. The migration stops if the affected tables have custom indexes, triggers, grants or outside foreign keys.
 
 ### By hand
@@ -74,7 +84,7 @@ git fetch upstream
 
 #### First upgrade of a Deploy button project
 
-The Deploy button creates a new Git repository and pushes the source files into it. That repository has its own initial commit. It does not share history with `craftled/bordful`, so a plain `git merge upstream/main` stops with "refusing to merge unrelated histories".
+The former Deploy button created a new Git repository and pushed the source files into it. That repository has its own initial commit. It does not share history with `craftled/bordful`, so a plain `git merge upstream/main` stops with "refusing to merge unrelated histories".
 
 Do not start with `--allow-unrelated-histories`. That merge has no common ancestor. Only files that are identical on both sides merge cleanly. Every other file, including files you never edited, shows up as a whole-file add/add conflict. Keeping your side drops upstream fixes. Taking the upstream side drops your edits.
 
@@ -118,11 +128,11 @@ bun install
 bun run check
 ```
 
-Releases ship on `main`. The pre-release 1.0 commits are on `main` too, so the base search above also finds a Deploy button project created before 1.0.0.
+The upgrade command follows `main`, including unreleased changes. The pre-release 1.0 commits are on `main` too, so the base search above also finds a Deploy button project created before 1.0.0.
 
-If you have not deployed yet and you plan to pull upgrades, fork `craftled/bordful` and import that fork in Vercel. A fork shares history, so the first merge does not need the base step above.
+If you have not deployed yet and you plan to pull upgrades, fork `craftled/bordful` and deploy that fork. A fork shares history, so the first merge does not need the base step above.
 
-Then deploy. Migrations run on deploy.
+Redeploy with the existing database and media volume.
 
 The admin update notice links here. It appears when GitHub has a newer release than the `version` in this board's `package.json`. Drafts and prereleases (such as `v1.1.0-beta.1`) are skipped, unless the board itself runs a prerelease. The notice follows release tags, while `bun run bordful:upgrade` always merges `main`, so the command can bring in changes that no release announces yet. Fixes merged after the v1.0.0 tag ship on `main` without a new release, so a 1.0.0 board shows no notice for them.
 
@@ -130,4 +140,10 @@ The admin update notice links here. It appears when GitHub has a newer release t
 
 Keep `PAYLOAD_SECRET` stable across upgrades. It signs admin sessions, and the Bordfeed API key is encrypted with it. A new secret forces you to reconnect Bordfeed. See [Bordfeed](docs/bordfeed.md).
 
-**Rollback across the alert timestamp removal.** Back up the database before applying `20261212_183700_remove_last_sent_at`. An older build whose subscriber collection still declares `lastSentAt` can start successfully but fail when it reads subscribers. Prefer a build that omits that field. If you must return to the older mapping, stop writes and reverse the removal migration in isolation first. Its down migration restores a nullable column. Recover any required historical values from the backup. Verify a subscriber list query before resuming alerts.
+## Maintaining dependency overrides
+
+When upgrading dependencies, test each override removal in a separate lockfile and run `bun audit`. Keep the override only while its original constraint applies.
+
+- `@esbuild-kit/core-utils` pulls in esbuild 0.18 through Drizzle Kit. Remove the scoped pin when the loader resolves a version that passes the audit.
+- Monaco in Payload's admin pins an older DOMPurify. Remove the override when Monaco's version passes the audit.
+- Payload's image transformer pins a different Sharp patch from Next.js and Bordful. Remove the override when the install resolves one compatible version. Check uploads and generated thumbnails.

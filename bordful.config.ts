@@ -6,7 +6,6 @@ export default defineBordfulConfig({
   // jobsPerDay: daily cap. Bordfeed bills at most one credit per job fetched.
   bordfeed: {
     baseUrl: "https://bordfeed.com",
-    syncCron: "0 6 * * *",
     sync: { jobsPerSync: 50, jobsPerDay: 200 },
   },
   telemetry: { clientHeader: true }, // false drops X-Bordfeed-Client and install_id

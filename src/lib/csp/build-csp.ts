@@ -10,7 +10,6 @@ export const PAYLOAD_THEME_SCRIPT_SHA256 =
 // a Payload bump changes the folder.
 export const PAYLOAD_MONACO_CDN =
   "https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/";
-export const TOP_BOILERPLATES_ORIGIN = "https://topboilerplates.com";
 const FORBIDDEN_ORIGIN_CHARS = /['";\s,]/u;
 const LEADING_WILDCARD_ORIGIN = /^https:\/\/\*\.[^*.]+\.[^*]+$/u;
 
@@ -18,7 +17,6 @@ const LEADING_WILDCARD_ORIGIN = /^https:\/\/\*\.[^*.]+\.[^*]+$/u;
 // (an employer's ATS, say) are blocked, so the read layer checks a logo URL
 // against this list with isCspAllowedImageUrl before it reaches an <img>.
 export const IMG_SRC_REMOTE_ORIGINS = [
-  "https://*.public.blob.vercel-storage.com",
   "https://bordfeed.com",
   "https://*.bordfeed.com",
   "https://img.logo.dev",
@@ -59,7 +57,6 @@ export function buildCsp({
   nonce,
   isDev,
   admin = false,
-  marketing = false,
   extraScriptOrigins = [],
   extraConnectOrigins = [],
   workerSrc = [],
@@ -68,7 +65,6 @@ export function buildCsp({
   isDev: boolean;
   // Payload admin pages, which also allow the code editor's stylesheet.
   admin?: boolean;
-  marketing?: boolean;
   extraScriptOrigins?: readonly string[];
   extraConnectOrigins?: readonly string[];
   // CSP source expressions, not URLs, so they are not run through
@@ -104,13 +100,9 @@ export function buildCsp({
     ...(admin ? [PAYLOAD_MONACO_CDN] : []),
   ].join(" ");
 
-  const imgSrc = [
-    "'self'",
-    "blob:",
-    "data:",
-    ...IMG_SRC_REMOTE_ORIGINS,
-    ...(marketing ? [TOP_BOILERPLATES_ORIGIN] : []),
-  ].join(" ");
+  const imgSrc = ["'self'", "blob:", "data:", ...IMG_SRC_REMOTE_ORIGINS].join(
+    " "
+  );
 
   const directives = [
     "default-src 'self'",

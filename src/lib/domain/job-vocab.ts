@@ -67,7 +67,6 @@ export const ALERT_SUBSCRIBER_STATUSES = [
   "active",
   "unsubscribed",
 ] as const;
-export type AlertSubscriberStatus = (typeof ALERT_SUBSCRIBER_STATUSES)[number];
 
 export const ALERT_FREQUENCIES = ["weekly", "daily"] as const;
 export type AlertFrequency = (typeof ALERT_FREQUENCIES)[number];

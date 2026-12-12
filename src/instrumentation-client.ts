@@ -1,19 +1,6 @@
-import { initBotId } from "botid/client/core";
 import type { EnvRecord } from "@/lib/sentry/config";
 import { clientInitOptions } from "@/lib/sentry/config";
 import { isTokenPage } from "@/lib/sentry/scrub";
-
-// BotID only works on Vercel: off Vercel its challenge script 404s and the
-// protected fetch rejects, which would break signup on self-hosted forks.
-// Vercel exposes NEXT_PUBLIC_VERCEL_ENV to the browser; the server check in
-// src/lib/alerts/bot-check.ts keys on the same variable so both sides agree.
-// The path must match the page that invokes subscribeAction, because server
-// actions POST to the current page path.
-if (process.env.NEXT_PUBLIC_VERCEL_ENV) {
-  initBotId({
-    protect: [{ method: "POST", path: "/alerts" }],
-  });
-}
 
 // Sentry browser SDK, as optional as the server side. With no DSN at build
 // the literal check in the if below is falsy, so the SDK never loads on a
@@ -25,7 +12,6 @@ const sentryEnv: EnvRecord = {
   NEXT_PUBLIC_SENTRY_REPLAY: process.env.NEXT_PUBLIC_SENTRY_REPLAY,
   NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE:
     process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE,
-  NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
 };
 
 const sentryOptions = clientInitOptions(sentryEnv);

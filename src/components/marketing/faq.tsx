@@ -48,7 +48,7 @@ export const questions: {
   },
   {
     answer:
-      "Yes. Editors add jobs in the Payload admin. You can also turn on Post a Job and send employers to a Stripe payment link. A listing stays up for the number of days you set, 30 by default.",
+      "Yes. Editors publish jobs in the admin. Post a Job can link to a free submission form, a Stripe payment link, or both. Paid listings default to 30 days.",
     question: "Can I post my own jobs?",
   },
   {

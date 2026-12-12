@@ -6,8 +6,7 @@ export interface ShowcaseEntry {
 }
 
 export const SHOWCASE_DEMO: ShowcaseEntry = {
-  description:
-    "The live Bordful board, using the default theme and sample jobs from Bordfeed.",
+  description: "The live job board on bordful.com.",
   image: "/marketing/bordful-demo.webp",
   name: "Bordful demo",
   url: "https://bordful.com/jobs",

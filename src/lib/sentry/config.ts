@@ -41,16 +41,6 @@ export function parseSampleRate(
   return parsed;
 }
 
-// The environment tag: VERCEL_ENV on the server, NEXT_PUBLIC_VERCEL_ENV in
-// the browser, and NODE_ENV anywhere else. No new variable.
-function serverEnvironment(env: EnvRecord): string {
-  return env.VERCEL_ENV ?? env.NODE_ENV ?? "development";
-}
-
-function clientEnvironment(env: EnvRecord): string {
-  return env.NEXT_PUBLIC_VERCEL_ENV ?? env.NODE_ENV ?? "development";
-}
-
 // Sentry 11 ignores sendDefaultPii and collects everything by default,
 // request bodies included, so a sign-in would send its password. Every field
 // must be set here: a missing one falls back to on.
@@ -96,7 +86,7 @@ export function serverInitOptions(
     beforeSendSpan: scrubPayload,
     dataCollection: DATA_COLLECTION,
     dsn,
-    environment: serverEnvironment(env),
+    environment: env.NODE_ENV ?? "development",
     tracesSampleRate: parseSampleRate(
       env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE
     ),
@@ -151,7 +141,7 @@ export function clientInitOptions(
     beforeSendSpan: scrubPayload,
     dataCollection: DATA_COLLECTION,
     dsn,
-    environment: clientEnvironment(env),
+    environment: env.NODE_ENV ?? "development",
     tracesSampleRate: parseSampleRate(
       env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE
     ),

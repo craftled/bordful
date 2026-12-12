@@ -3,7 +3,6 @@ import { defineBordfulConfig } from "./define-config";
 import { bordfulConfig } from "./index";
 
 const HTTP_BASE_URL = /Invalid bordful.config.ts: bordfeed\.baseUrl:/u;
-const STEP_CRON = /Invalid bordful.config.ts: bordfeed\.syncCron:/u;
 
 const defaults = {
   alerts: { provider: "resend" },
@@ -11,7 +10,6 @@ const defaults = {
   bordfeed: {
     baseUrl: "https://bordfeed.com",
     sync: { jobsPerDay: 200, jobsPerSync: 50 },
-    syncCron: "0 6 * * *",
   },
   csp: { extraConnectOrigins: [], extraScriptOrigins: [] },
   social: {},
@@ -46,18 +44,12 @@ test("the committed config matches the defaults", () => {
   expect(bordfulConfig).toEqual(defaults);
 });
 
-test("rejects an http bordfeed URL and a step cron", () => {
+test("rejects an http bordfeed URL", () => {
   expect(() =>
     defineBordfulConfig({
-      bordfeed: { baseUrl: "http://bordfeed.com", syncCron: "0 6 * * *" },
+      bordfeed: { baseUrl: "http://bordfeed.com" },
     })
   ).toThrow(HTTP_BASE_URL);
-
-  expect(() =>
-    defineBordfulConfig({
-      bordfeed: { baseUrl: "https://bordfeed.com", syncCron: "5/15 * * * *" },
-    })
-  ).toThrow(STEP_CRON);
 });
 
 test("rejects non-https social profile URLs", () => {

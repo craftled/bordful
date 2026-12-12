@@ -19,8 +19,7 @@ import {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
-// Each doc's last commit date, read once at build time. Serverless functions
-// ship without .git, so the docs pages cannot ask git at request time.
+// Read commit dates at build time because the runtime image has no Git history.
 function docsUpdatedDates(): Record<string, string> {
   const dates: Record<string, string> = {};
   try {
@@ -85,9 +84,8 @@ const nextConfig: NextConfig = {
     // Vary: Accept for every negotiated path, generated from
     // agent-docs-paths.ts so a new page cannot be forgotten. It reaches the
     // markdown responses, which set it themselves too. It does not reach
-    // the HTML pages, locally or on Vercel: Next's app-page handler calls
-    // res.setHeader("Vary", ...) with its router tokens after routing
-    // headers apply (vercel/next.js#85999, checked on bordful.com). The HTML
+    // the HTML pages: Next's app-page handler calls res.setHeader("Vary", ...)
+    // with its router tokens after routing headers apply. The HTML
     // is private, no-store, so no shared cache can mix the two variants.
     const negotiated = [
       ...DOCS_HTML_URL_PATTERNS,
@@ -114,10 +112,6 @@ const nextConfig: NextConfig = {
     ],
     remotePatterns: [
       {
-        hostname: "*.public.blob.vercel-storage.com",
-        protocol: "https",
-      },
-      {
         hostname: "bordfeed.com",
         protocol: "https",
       },
@@ -127,9 +121,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // The self-hosted Docker image sets BORDFUL_STANDALONE=1. Vercel and local
-  // builds keep the default output.
+  // The self-hosted Docker image sets BORDFUL_STANDALONE=1. Other builds keep
+  // the default output.
   output: process.env.BORDFUL_STANDALONE === "1" ? "standalone" : undefined,
+  // Payload reads local files via file-type. The standalone trace only
+  // includes strtok3's core entry, omitting its Node file reader.
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./node_modules/strtok3/lib/**/*.js"],
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   async redirects() {
@@ -139,7 +138,7 @@ const nextConfig: NextConfig = {
     ];
   },
   // `bun run typecheck` runs in CI and in `bun run check`. Running tsc again
-  // inside `next build` added about nine seconds to every Vercel deploy.
+  // inside `next build` added about nine seconds to every production build.
   typescript: {
     ignoreBuildErrors: true,
   },

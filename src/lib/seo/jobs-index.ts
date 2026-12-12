@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const IMAGE = {
-  alt: "Bordful: open-source job board template",
+  alt: "Bordful | Free and Open Source Job Board Software",
   height: 630,
   url: "/marketing/bordful-job-board-software.png",
   width: 1200,

@@ -62,14 +62,14 @@ export async function ensureSampleJobs(
   payload: Payload,
   options?: { signal?: AbortSignal }
 ): Promise<void> {
+  if (process.env.BORDFUL_SEED_SAMPLES === "false") {
+    return;
+  }
   if (!isFirstBoot(await readConnection(payload))) {
     return;
   }
 
-  // A fresh deploy gets several requests at once, each on its own cold
-  // start. The sync lease lets one of them seed; the others skip and serve
-  // whatever has landed. The lease is released in every case, so a failed
-  // seed is retried on the next boot rather than after the lease expires.
+  // Overlapping starts must not import the same sample jobs twice.
   const token = await acquireSyncLease(payload, new Date());
   if (!token) {
     return;

@@ -39,11 +39,7 @@ export function legacyRedirectsFor(
   return [...legacyRedirects];
 }
 
-// Host redirects for the self-hosted image. demo.bordful.com is an old host
-// that now lands on the board (vercel.json carries the same rule for Vercel).
-// www.bordful.com goes to the bare domain, which Vercel does with a domain
-// redirect and a self-hosted server has to do itself. `has.value` is a regular
-// expression, so the dots are escaped.
+// Host patterns are regular expressions. Escape dots to match only these domains.
 export function hostRedirects(env: Partial<NodeJS.ProcessEnv> = process.env): {
   destination: string;
   has: { type: "host"; value: string }[];

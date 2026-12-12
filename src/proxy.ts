@@ -20,10 +20,7 @@ export const MALFORMED_PATH_REWRITE = "/_bordful/malformed-path";
 
 const BACKSLASH = /%5c|\\/iu;
 
-// A broken percent escape (/jobs/%ZZ) makes Next throw while decoding the
-// dynamic segment, which ends in a plain-text 500. A backslash (/jobs%5C) makes
-// Vercel look for a page file of that name, which also ends in a 500. No page
-// has a backslash in its path.
+// Reject invalid escapes before Next decodes dynamic segments. No route accepts backslashes.
 export function hasMalformedEncoding(pathname: string): boolean {
   if (BACKSLASH.test(pathname)) {
     return true;
@@ -38,52 +35,6 @@ export function hasMalformedEncoding(pathname: string): boolean {
 
 function isAdminPath(pathname: string): boolean {
   return pathname === "/admin" || pathname.startsWith("/admin/");
-}
-
-const CANONICAL_ORIGIN = "https://bordful.com";
-
-// Hostname only. Host headers may include a port (`bordful.com:443`).
-export function hostnameFromHostHeader(
-  hostHeader: string | null
-): string | null {
-  if (!hostHeader) {
-    return null;
-  }
-  const value = hostHeader.trim().toLowerCase();
-  if (!value) {
-    return null;
-  }
-  if (value.startsWith("[")) {
-    const end = value.indexOf("]");
-    return end === -1 ? null : value.slice(1, end);
-  }
-  const [name] = value.split(":");
-  return name || null;
-}
-
-// Staging and preview deploys on *.vercel.app must not serve the app.
-// Canonical and local hosts stay put. demo.bordful.com is redirected in vercel.json.
-export function shouldRedirectVercelAppHost(
-  hostHeader: string | null
-): boolean {
-  const host = hostnameFromHostHeader(hostHeader);
-  if (!host) {
-    return false;
-  }
-  if (
-    host === "localhost" ||
-    host === "127.0.0.1" ||
-    host === "::1" ||
-    host === "bordful.com" ||
-    host === "www.bordful.com"
-  ) {
-    return false;
-  }
-  return host === "vercel.app" || host.endsWith(".vercel.app");
-}
-
-function isApiPath(pathname: string): boolean {
-  return pathname === "/api" || pathname.startsWith("/api/");
 }
 
 const DOCS_MARKDOWN_URL = /^\/docs(?:\/(?<slug>[a-z0-9-]+))?\.md$/u;
@@ -214,21 +165,8 @@ export function isInternalPagesMarkdownPath(pathname: string): boolean {
 }
 
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
-  // Only bordful.com (marketing on) sends *.vercel.app traffic to the
-  // canonical host. Forks keep their own vercel.app URL. Cron and other
-  // /api calls hit the deployment host and must not follow a 301.
-  if (
-    !isApiPath(pathname) &&
-    isMarketingEnabled() &&
-    shouldRedirectVercelAppHost(request.headers.get("host"))
-  ) {
-    return NextResponse.redirect(
-      `${CANONICAL_ORIGIN}${pathname}${search}`,
-      301
-    );
-  }
   // Crawlers ask for /favicon.ico. bordful.com rewrites it to the Bordful mark
   // so the response is 200 with the SVG body. A fork has no such file, so its
   // request falls through to the 404.
@@ -258,7 +196,6 @@ export function proxy(request: NextRequest) {
     ],
     extraScriptOrigins: bordfulConfig.csp.extraScriptOrigins,
     isDev,
-    marketing: isMarketingEnabled(),
     nonce,
     workerSrc: sentryWorkerSources({
       NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,

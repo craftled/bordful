@@ -1,4 +1,4 @@
-import type { BordfeedConnection, SafeError } from "./types";
+import type { BordfeedConnectionState, SafeError } from "./types";
 
 export interface ConnectionRecord {
   apiKeyEncrypted: string | null;
@@ -12,7 +12,7 @@ export interface ConnectionRecord {
   registrationExpiresAt: string | null;
   registrationId: string | null;
   showAttribution: boolean;
-  state: "awaiting_code" | "connected" | "error" | "sample";
+  state: BordfeedConnectionState;
   templateId: string;
 }
 
@@ -289,43 +289,4 @@ export function applyConnectionEvent(
       return applyAttribution(record, event);
     }
   }
-}
-
-export function toConnectionUnion(
-  record: ConnectionRecord
-): BordfeedConnection {
-  if (record.state === "sample") {
-    return { state: "sample", templateId: record.templateId };
-  }
-
-  if (record.state === "awaiting_code") {
-    return {
-      registrationExpiresAt: record.registrationExpiresAt ?? "",
-      registrationId: record.registrationId ?? "",
-      state: "awaiting_code",
-      templateId: record.templateId,
-    };
-  }
-
-  if (record.state === "connected") {
-    return {
-      apiKeyEncrypted: record.apiKeyEncrypted ?? "",
-      feedId: record.feedId ?? "",
-      keyHint: record.keyHint ?? "",
-      lastSyncAt: record.lastSyncAt,
-      showAttribution: record.showAttribution,
-      state: "connected",
-      templateId: record.templateId,
-    };
-  }
-
-  return {
-    lastError: record.lastError ?? {
-      at: "1970-01-01T00:00:00.000Z",
-      code: "unknown",
-      message: "The Bordfeed request failed.",
-    },
-    previous: record.previousState === "connected" ? "connected" : "sample",
-    state: "error",
-  };
 }

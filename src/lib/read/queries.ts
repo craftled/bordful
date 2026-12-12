@@ -101,11 +101,8 @@ export interface JobTextEntry {
   text: string;
 }
 
-// Summary and skills of published jobs, for board search. Cards leave both
-// out (the saved page ships every card to the browser), so search matches
-// q against this index on the server. It is read once per cache period
-// rather than once per search string, so search traffic does not reach
-// Postgres.
+// Cards omit summary and skills to keep the saved page small. Search checks
+// these fields on the server using an index shared across search terms.
 export async function queryJobTextIndex(
   payload: Payload,
   input: { limit: number }
