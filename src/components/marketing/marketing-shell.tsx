@@ -30,7 +30,7 @@ export function MarketingShell({
       <SkipLink />
       <MarketingHeader />
       <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col">
-        {/* A page that brings Paper's slim desktop footer (docs, the 404)
+        {/* A page that brings a slim desktop footer (the 404)
             marks it with data-slim-footer: the full footer then shows on
             phones only, and main stretches so the slim one sits at the
             bottom. */}

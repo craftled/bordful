@@ -107,3 +107,23 @@ test("every repo doc is listed and renders", () => {
     cleanup();
   }
 });
+
+test.each([
+  ["sh", "echo '<b>hi</b>'", true],
+  ["bash", "echo '<b>hi</b>'", true],
+  ["ts", "const x = '<b>hi</b>';", true],
+  ["tsx", "const x = <b>hi</b>;", true],
+  ["unknown-lang", "const x = <b>hi</b>;", false],
+])(
+  "%s fences tokenize code (plain if unknown) preserving exact text",
+  (lang, code, highlighted) => {
+    const { container } = render(
+      <DocsMarkdown repoBase={BASE} source={`\`\`\`${lang}\n${code}\n\`\`\``} />
+    );
+    const pre = container.querySelector("pre");
+    const spans = pre?.querySelectorAll("code span") ?? [];
+    expect(pre?.querySelector("code")?.textContent).toBe(code);
+    expect(spans.length > 0).toBe(highlighted);
+    expect(container.querySelector("pre b, pre script")).toBeNull();
+  }
+);

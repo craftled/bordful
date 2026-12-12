@@ -249,3 +249,54 @@
     transform: none;
   }
 }
+
+/* Keep the browser's centered popover when anchor positioning is unavailable. */
+.bordful-marketing .docs-popover {
+  margin: auto;
+}
+
+@supports (position-area: block-end) {
+  .bordful-marketing .docs-popover {
+    inset: auto;
+    justify-self: end;
+    margin: 0.375rem 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+
+    &.docs-popover-start {
+      justify-self: start;
+      position-area: block-end span-inline-end;
+    }
+  }
+}
+
+.bordful-marketing pre.docs-code {
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+
+  [data-token="command"] {
+    color: light-dark(#1556b0, #8cbcff);
+  }
+
+  [data-token="keyword"] {
+    color: light-dark(#8336a3, #d5a5ff);
+  }
+
+  [data-token="string"] {
+    color: light-dark(#087154, #85dab1);
+  }
+
+  [data-token="variable"] {
+    color: light-dark(#9e324f, #ffa1b8);
+  }
+
+  [data-token="literal"] {
+    color: light-dark(#925000, #ffc086);
+  }
+
+  [data-token="comment"] {
+    color: var(--muted-foreground);
+  }
+}
