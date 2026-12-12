@@ -22,10 +22,9 @@ export default function ShowcasePage() {
 
   return (
     <>
-      <Section className="md:py-14">
-        <Container>
+      <Section className="border-b-0" padding="hero">
+        <Container className="px-6">
           <SectionHeader
-            className="md:gap-[18px]"
             description={SHOWCASE_PAGE_HEADER.description}
             eyebrow={SHOWCASE_PAGE_HEADER.eyebrow}
             headingLevel="h1"

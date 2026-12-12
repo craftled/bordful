@@ -66,38 +66,36 @@ export const FEATURES_PAGE_ITEMS = [
 
 export function FeaturesPageGrid() {
   return (
-    <Section className="md:py-[72px]" padding="default">
-      <Container className="flex flex-col gap-5 md:items-center md:gap-8">
-        <div className="flex flex-col gap-5 md:items-center md:gap-2.5 md:text-center">
-          <h2 className="flex flex-col text-[26px] leading-8 font-medium tracking-[-0.03em] md:text-[28px] md:leading-[34px]">
-            <span className="text-foreground">
-              {FEATURES_GRID_HEADER.heading[0]}
-            </span>{" "}
-            <span className="text-subtle">
+    <Section>
+      <Container className="grid items-start gap-8 px-6 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div className="flex flex-col gap-3 lg:sticky lg:top-24">
+          <h2 className="flex flex-col text-[28px] leading-9 font-medium tracking-[-0.01em]">
+            <span>{FEATURES_GRID_HEADER.heading[0]}</span>{" "}
+            <span className="text-foreground/60">
               {FEATURES_GRID_HEADER.heading[1]}
             </span>
           </h2>
-          <p className="text-muted-foreground max-w-[520px] text-[15px] leading-[18px] md:leading-[23px] md:text-balance">
+          <p className="text-muted-foreground text-[15px] leading-6">
             {FEATURES_GRID_HEADER.lede}
           </p>
         </div>
-        <ul className="grid w-full gap-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <ul className="grid gap-x-10 sm:grid-cols-2">
           {FEATURES_PAGE_ITEMS.map((feature) => (
             <li
-              className="bg-card ring-line-strong flex flex-col gap-1.5 rounded-xl p-[18px] ring-1 ring-inset sm:gap-2.5 sm:p-5"
+              className="border-line flex flex-col gap-2 border-t py-7 first:border-0 first:pt-0 sm:nth-2:border-0 sm:nth-2:pt-0"
               key={feature.title}
             >
-              <span className="bg-tag text-muted-foreground hidden size-7 shrink-0 items-center justify-center rounded-md sm:flex">
+              <span className="mb-3">
                 <feature.icon
                   aria-hidden="true"
-                  className="size-3.5"
+                  className="size-5"
                   strokeWidth={1.4}
                 />
               </span>
-              <h3 className="text-foreground text-[15px] leading-[22px] font-medium">
+              <h3 className="text-foreground text-base leading-6 font-medium">
                 {feature.title}
               </h3>
-              <p className="text-muted-foreground text-[13px] leading-[19px]">
+              <p className="text-muted-foreground text-[15px] leading-6">
                 {feature.description}
               </p>
             </li>

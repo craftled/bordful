@@ -28,8 +28,8 @@ import {
 } from "@/components/marketing/changelog-entries";
 import {
   FAQ_CATEGORIES,
+  FAQ_GROUPS_HEADER,
   FAQ_PAGE_CTA,
-  FAQ_PAGE_TABS_HEADER,
   FAQ_SECTION_HEADER,
   faqPlainAnswers,
   questions,
@@ -249,7 +249,7 @@ function featuresMarkdown(siteUrl: string): string {
 
 function faqMarkdown(siteUrl: string): string {
   const answers = faqPlainAnswers();
-  const lines: string[] = [FAQ_PAGE_TABS_HEADER.lede, "", "By category:", ""];
+  const lines: string[] = [FAQ_GROUPS_HEADER.lede, "", "By category:", ""];
 
   for (const category of FAQ_CATEGORIES) {
     lines.push(`### ${category.label}`, "");
@@ -274,7 +274,7 @@ function faqMarkdown(siteUrl: string): string {
     )
   );
 
-  return shell(FAQ_PAGE_TABS_HEADER.heading.join(" "), siteUrl, lines);
+  return shell(FAQ_GROUPS_HEADER.heading.join(" "), siteUrl, lines);
 }
 
 // -- Showcase -----------------------------------------------------------------
@@ -339,6 +339,8 @@ function changelogMarkdown(siteUrl: string): string {
 
 function aboutMarkdown(_siteUrl: string): string {
   const lines: string[] = [
+    "## Bordful",
+    "",
     ...ABOUT_CONTENT.paragraphs.map((paragraph) =>
       legalPartsMarkdown(paragraph)
     ),

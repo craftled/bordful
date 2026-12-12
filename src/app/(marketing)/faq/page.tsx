@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { FAQ_PAGE_CTA, faqPlainAnswers } from "@/components/marketing/faq";
-import { FaqPageTabs } from "@/components/marketing/faq-page-tabs";
+import { FaqGroups } from "@/components/marketing/faq-groups";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
@@ -33,7 +33,7 @@ export default async function FaqPage() {
         })}
         nonce={nonce}
       />
-      <FaqPageTabs />
+      <FaqGroups />
       <MarketingCta
         actions={FAQ_PAGE_CTA.actions.map((action) => ({ ...action }))}
         description={FAQ_PAGE_CTA.description}

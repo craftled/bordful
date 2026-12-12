@@ -14,8 +14,8 @@ import {
 } from "@/components/marketing/alternatives/registry";
 import { Bento } from "@/components/marketing/bento";
 import { DOCS_SLUGS } from "@/components/marketing/docs-content";
-import { FAQ_PAGE_CTA, Faq } from "@/components/marketing/faq";
-import { FaqPageTabs } from "@/components/marketing/faq-page-tabs";
+import { FAQ_PAGE_CTA, Faq, questions } from "@/components/marketing/faq";
+import { FaqGroups } from "@/components/marketing/faq-groups";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/hero";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
@@ -295,10 +295,15 @@ test("the features markdown matches the rendered page", async () => {
 test("the faq markdown matches the rendered page", () => {
   vi.stubEnv("BORDFUL_MARKETING", "true");
   // The page is an async server component (it reads headers() for the JSON-LD
-  // nonce), so its visible pieces render directly. The tabs show one category
-  // at a time; every category's answers are in the markdown.
+  // nonce), so its visible pieces render directly. Each category is present in the initial HTML.
+  const groups = render(<FaqGroups />).container;
+  expect(
+    [...groups.querySelectorAll("summary")].map((item) =>
+      item.textContent?.trim()
+    )
+  ).toEqual(questions.map((item) => item.question));
   const html = [
-    render(<FaqPageTabs />).container.innerHTML,
+    groups.innerHTML,
     render(
       <MarketingCta
         actions={FAQ_PAGE_CTA.actions.map((action) => ({ ...action }))}
