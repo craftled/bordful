@@ -69,10 +69,10 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 10s
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 1s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 50
     env:
       CI: "true"
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/bordful
@@ -108,15 +108,19 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install Playwright Chromium
+      - name: Install Chromium headless shell
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: bunx playwright install --with-deps chromium
+        run: bunx playwright install --only-shell chromium
 
-      - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: bunx playwright install-deps chromium
+      # Hosted Ubuntu usually has the runtime libraries already. Probe the
+      # actual browser before paying for apt update on every cache hit.
+      - name: Check Chromium runtime
+        run: |
+          if ! node --input-type=module -e 'import { chromium } from "@playwright/test"; await (await chromium.launch()).close()'; then
+            bunx playwright install-deps chromium
+          fi
 
       - name: Migrate
         run: bun run payload migrate
@@ -132,8 +136,22 @@ jobs:
       - name: Build
         run: bun run build
 
+      # Both groups need a fresh board. Clone the migrated database before
+      # starting either server, and keep each group's mock and output separate.
       - name: Playwright
-        run: bun run test:e2e
+        env:
+          PGPASSWORD: postgres
+        run: |
+          createdb -h 127.0.0.1 -U postgres -T bordful bordful_a11y
+          DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/bordful_a11y \
+            APP_PORT=3100 APP_MARKETING_PORT=3101 MOCK_PORT=5100 \
+            NEXT_PUBLIC_SERVER_URL=http://localhost:3100 \
+            bun run test:e2e --retries=0 --grep @S0-a11y --output=test-results/a11y &
+          a11y=$!
+          status=0
+          bun run test:e2e --retries=0 --grep-invert @S0-a11y --output=test-results/flows || status=1
+          wait "$a11y" || status=1
+          exit "$status"
 
   int:
     name: int
@@ -151,12 +169,13 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 10s
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 1s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 50
     env:
       CI: "true"
+      BORDFUL_INT_WORKERS: "4"
       DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/bordful_int
       # Same value e2e uses, so URLs the tests build match what they did there.
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
@@ -181,6 +200,15 @@ jobs:
 
       - name: Install
         run: bun install --frozen-lockfile
+
+      # Each file resets its entire schema. Never share a database between workers.
+      - name: Create integration databases
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for ((i = 1; i <= BORDFUL_INT_WORKERS; i++)); do
+            createdb -h 127.0.0.1 -U postgres "bordful_${i}_int"
+          done
 
       - name: Integration tests
         run: bun run test:int
