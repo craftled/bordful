@@ -537,7 +537,7 @@ describe("bordfeed connect", () => {
 
     expect(reset.state).toBe("sample");
     expect(reset.message).toBe(
-      "Disconnected. Deleted 63 imported jobs. The board shows sample jobs again."
+      "Disconnected. Deleted 63 imported jobs. The board is in sample mode."
     );
     expect(left.totalDocs).toBe(0);
     expect(companiesAfter.totalDocs).toBeGreaterThanOrEqual(

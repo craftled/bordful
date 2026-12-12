@@ -36,7 +36,7 @@ export function connectedSyncFailedMessage(safe: string): string {
 
 export const REGISTRATION_EXPIRED_MESSAGE = "The code expired. Start again.";
 
-export const RESET_MESSAGE = "Disconnected. The board shows sample jobs again.";
+export const RESET_MESSAGE = "Disconnected. The board is in sample mode.";
 
 function importedJobs(count: number): string {
   return count === 1 ? "1 imported job" : `${count} imported jobs`;
@@ -45,7 +45,7 @@ function importedJobs(count: number): string {
 export function resetMessage(deleted: number): string {
   return deleted === 0
     ? RESET_MESSAGE
-    : `Disconnected. Deleted ${importedJobs(deleted)}. The board shows sample jobs again.`;
+    : `Disconnected. Deleted ${importedJobs(deleted)}. The board is in sample mode.`;
 }
 
 export const DISCONNECT_BUSY_MESSAGE =
@@ -58,9 +58,9 @@ export function disconnectWarning(
   jobsPerSync: number
 ): string {
   if (imported === 0) {
-    return "Disconnecting removes the saved key and shows sample jobs again.";
+    return "Disconnecting removes the saved key and switches to sample mode.";
   }
-  return `Disconnecting deletes the ${importedJobs(imported)} and the saved key, and shows sample jobs again. Reconnecting imports the newest ${jobsPerSync}.`;
+  return `Disconnecting deletes ${importedJobs(imported)} and the saved key. The board switches to sample mode. Reconnecting starts with the newest jobs (up to ${jobsPerSync}).`;
 }
 
 export const ALREADY_CONNECTED_MESSAGE =
