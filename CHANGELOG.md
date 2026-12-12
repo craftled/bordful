@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- Removed the unused `alert_subscribers.last_sent_at` column. Digests use `watermark`. Back up subscriber data first. Rolling back the schema restores an empty column, not its old values.
+
 ## [1.0.0] - 2026-11-03
 
 The `v1.0.0` tag was cut on 3 November. Changes merged to `main` since then are listed here too. A project created with the Deploy button gets them, because the button clones `main`.
