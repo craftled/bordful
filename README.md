@@ -1,6 +1,6 @@
 # Bordful
 
-Open-source job board template on Next.js and Payload, live in two minutes with sample jobs from Bordfeed.
+[Bordful](https://bordful.com/about) is Craftled’s free, MIT-licensed job board software built with Next.js, Payload CMS and PostgreSQL. [Self-host it with Docker](deploy/selfhost/README.md) or try the [live board](https://bordful.com/jobs).
 
 [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is Craftled's job data service: structured jobs from company hiring pages, kept current. A new board shows sample jobs from it with no account. Connect your own Bordfeed feed to fill the board with the roles you choose. See [Bordfeed](docs/bordfeed.md).
 

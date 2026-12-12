@@ -44,6 +44,13 @@ function aboutSoftwareJsonLd(siteUrl: string) {
       "MIT-licensed open-source job board software built with Next.js by Craftled.",
     license: MIT_LICENSE_URL,
     name: "Bordful",
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "USD",
+      url: GITHUB_URL,
+    },
+    operatingSystem: "Linux",
     sameAs: [GITHUB_URL],
     url: `${origin}/about`,
   };

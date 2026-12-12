@@ -41,6 +41,7 @@ test("about states the Bordful and Bordfeed facts with official links", async ()
   expect(copy).toContain(
     "MIT-licensed open-source job board software built with Next.js"
   );
+  expect(copy).toContain("free to download");
   expect(copy).toContain("separate Craftled job data API");
   expect(copy).toContain(
     "works without Bordfeed when you publish jobs yourself"
@@ -79,6 +80,14 @@ test("about emits safe Bordful SoftwareApplication JSON-LD with the nonce", asyn
     "@id": "https://bordful.example.com/about#software-application",
     "@type": "SoftwareApplication",
     name: "Bordful",
+    applicationCategory: "BusinessApplication",
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "USD",
+      url: GITHUB_URL,
+    },
+    operatingSystem: "Linux",
     sameAs: [GITHUB_URL],
     url: "https://bordful.example.com/about",
   });
