@@ -43,18 +43,24 @@ export function DocsSectionNav({
       aria-label="On this page"
       className={cn(
         "shrink-0",
-        variant === "docs"
-          ? "hidden w-[200px] py-10 pr-5 xl:block"
-          : "w-full lg:w-[200px]"
+        variant === "docs" ? "hidden w-44 xl:block" : "w-full lg:w-[200px]"
       )}
     >
       <div
         className={cn(
           "flex flex-col lg:sticky",
-          variant === "docs" ? "top-20 gap-2.5" : "top-24 gap-1.5"
+          variant === "docs"
+            ? "top-24 max-h-[calc(100dvh-7rem)] gap-2.5 overflow-y-auto"
+            : "top-24 gap-1.5"
         )}
       >
-        <p className="text-subtle text-[0.6875rem] leading-[1.4] font-semibold tracking-[0.06em] uppercase">
+        <p
+          className={
+            variant === "docs"
+              ? "text-[13px] leading-5 font-medium"
+              : "text-subtle text-[0.6875rem] leading-[1.4] font-semibold tracking-[0.06em] uppercase"
+          }
+        >
           On this page
         </p>
         <ul className={cn("flex flex-col", variant === "page" && "pt-2")}>

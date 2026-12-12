@@ -1,9 +1,18 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // A fenced code block with a label bar and a Copy button.
-export function DocsCodeBlock({ code, lang }: { code: string; lang: string }) {
+export function DocsCodeBlock({
+  children,
+  code,
+  lang,
+}: {
+  children: ReactNode;
+  code: string;
+  lang: string;
+}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -43,8 +52,8 @@ export function DocsCodeBlock({ code, lang }: { code: string; lang: string }) {
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="text-foreground m-0 overflow-x-auto rounded-none bg-transparent px-3.5 py-3 text-[0.8125rem] leading-[1.6] tracking-normal tabular-nums">
-        <code className="bg-transparent p-0">{code}</code>
+      <pre className="docs-code text-foreground m-0 overflow-x-auto rounded-none bg-transparent px-3.5 py-3 text-[0.8125rem] leading-[1.6] tracking-normal tabular-nums">
+        <code className="bg-transparent p-0">{children}</code>
       </pre>
     </div>
   );

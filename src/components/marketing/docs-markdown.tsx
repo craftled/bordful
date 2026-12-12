@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
 import { AppLink as Link } from "@/components/app-link";
 
 import { cn } from "@/lib/utils";
-
 import { DocsCodeBlock } from "./docs-code-block";
+import { highlightDocCode } from "./docs-highlight";
 
 // A small markdown renderer for the repo's /docs files. It covers headings,
 // paragraphs, lists, fenced code, inline code, bold, links and tables. React
@@ -46,7 +46,7 @@ function splitRow(line: string): string[] {
 }
 
 const HEADING = /^(#{1,6})\s+(.*)$/u;
-const FENCE = /^```(\w*)\s*$/u;
+const FENCE = /^```([\w+-]*)\s*$/u;
 const ORDERED = /^\d+\.\s+(.*)$/u;
 const UNORDERED = /^[-*]\s+(.*)$/u;
 const TABLE_RULE = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/u;
@@ -232,8 +232,8 @@ function renderInline(text: string, repoBase: string): ReactNode[] {
 
 const headingClass: Record<number, string> = {
   1: "text-[30px] leading-9 tracking-[-0.03em] md:text-[34px] md:leading-10",
-  2: "mt-3 text-[22px] leading-7 tracking-[-0.02em]",
-  3: "mt-2 text-[16px] leading-6",
+  2: "border-line mt-5 border-t pt-8 text-2xl leading-8 tracking-[-0.01em] first:mt-0",
+  3: "mt-3 text-lg leading-7",
   4: "mt-1 text-[14px] leading-5",
 };
 
@@ -269,12 +269,7 @@ export function DocsLede({
   }
 
   return (
-    <p
-      className={cn(
-        "text-muted-foreground text-[16px] leading-6 md:leading-[25px]",
-        className
-      )}
-    >
+    <p className={cn("text-muted-foreground text-[15px] leading-6", className)}>
       {renderInline(block.text, repoBase)}
     </p>
   );
@@ -327,13 +322,15 @@ export function DocsMarkdown({
           }
           case "code":
             return (
-              <DocsCodeBlock code={block.text} key={key} lang={block.lang} />
+              <DocsCodeBlock code={block.text} key={key} lang={block.lang}>
+                {highlightDocCode(block.text, block.lang)}
+              </DocsCodeBlock>
             );
           case "list": {
             const List = block.ordered ? "ol" : "ul";
             return (
               <List
-                className="text-muted-foreground flex flex-col gap-1.5 text-[14px] leading-[22px]"
+                className="text-muted-foreground flex flex-col gap-1.5 text-[15px] leading-6"
                 key={key}
               >
                 {block.items.map((item, itemIndex) => (
@@ -411,7 +408,7 @@ export function DocsMarkdown({
           default:
             return (
               <p
-                className="text-muted-foreground text-[14px] leading-[22px]"
+                className="text-muted-foreground text-[15px] leading-6"
                 key={key}
               >
                 {renderInline(block.text, repoBase)}

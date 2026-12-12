@@ -401,6 +401,8 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
 
     await page.goto(marketingUrl("/docs/deploy"));
 
+    const actions = page.getByRole("button", { name: "Page actions" });
+    await actions.press("Enter");
     const copy = page.getByRole("button", {
       name: "Copy as Markdown",
     });
@@ -417,7 +419,8 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
         await expect(control).toHaveJSProperty("tabIndex", 0);
       })
     );
-    await copy.focus();
+    await page.keyboard.press("Tab");
+    await expect(copy).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(chatgpt).toBeFocused();
     await page.keyboard.press("Tab");
@@ -474,10 +477,13 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
     );
     expect(clipped).toContain("# Deploy");
 
+    await page.keyboard.press("Escape");
+    await expect(aside).toBeHidden();
+    await expect(actions).toBeFocused();
     expect(errors).toEqual([]);
   });
 
-  test("the phone layout keeps the actions on their own row", async ({
+  test("the phone layout keeps the actions popover inside the viewport", async ({
     page,
   }) => {
     await page.setViewportSize({ height: 812, width: 375 });
@@ -486,6 +492,8 @@ test.describe("E17 agent docs", { tag: ["@E17"] }, () => {
     const aside = page.getByRole("complementary", {
       name: "Use this page with AI",
     });
+    await expect(aside).toBeHidden();
+    await page.getByRole("button", { name: "Page actions" }).click();
     await expect(aside).toBeVisible();
     // Nothing overflows the viewport.
     const box = await aside.boundingBox();

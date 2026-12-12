@@ -26,7 +26,8 @@ const COPIED_MESSAGE = "Copied page as Markdown.";
 const COPY_FAILED_MESSAGE = "Could not copy. Open the Markdown page instead.";
 const RESET_MS = 1500;
 
-const LINK_CLASS = marketingButton("outline");
+const actionRow =
+  "flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-[13px] font-medium hover:bg-muted pointer-coarse:min-h-11";
 
 // Copy the page's markdown through a same-origin fetch, so Safari keeps the
 // user gesture (ClipboardItem) and every other browser falls back to
@@ -62,14 +63,17 @@ async function copyMarkdown(
 }
 
 export function DocsPageActions({
+  compact = false,
   mdPath,
   mdUrl,
 }: {
+  compact?: boolean;
   /** Same-origin markdown URL, e.g. /docs/deploy.md. */
   mdPath: string;
   /** Absolute markdown URL, e.g. https://bordful.com/docs/deploy.md. */
   mdUrl: string;
 }) {
+  const linkClass = compact ? actionRow : marketingButton("outline");
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -103,14 +107,20 @@ export function DocsPageActions({
   return (
     <aside
       aria-label="Use this page with AI"
-      className="flex flex-wrap items-center gap-2"
+      className={
+        compact ? "flex flex-col" : "flex flex-wrap items-center gap-2"
+      }
       data-markdown-ignore
     >
       <Button
         // No aria-label: the visible "Copy as Markdown" text is the
         // accessible name (voice control speaks what is on screen), and it
         // flips to "Copied" with the status announcement below.
-        className={MARKETING_BUTTON}
+        className={
+          compact
+            ? `${actionRow} h-auto flex-row-reverse border-0 shadow-none`
+            : MARKETING_BUTTON
+        }
         onClick={onCopy}
         type="button"
         variant="outline"
@@ -126,7 +136,7 @@ export function DocsPageActions({
         {message}
       </span>
       <a
-        className={LINK_CLASS}
+        className={linkClass}
         href={chatgpt}
         rel="noopener noreferrer"
         target="_blank"
@@ -136,7 +146,7 @@ export function DocsPageActions({
         <span className="sr-only">(opens in a new tab)</span>
       </a>
       <a
-        className={LINK_CLASS}
+        className={linkClass}
         href={claude}
         rel="noopener noreferrer"
         target="_blank"
@@ -148,7 +158,7 @@ export function DocsPageActions({
       {failed ? (
         // Same-origin .md URL: it opens in this tab, so no new-tab
         // announcement and no target="_blank" here.
-        <a className={LINK_CLASS} href={mdPath}>
+        <a className={linkClass} href={mdPath}>
           Open the Markdown page
         </a>
       ) : null}
