@@ -1,0 +1,10 @@
+[Unit]
+Description=Bordful expire cron (/api/cron/expire)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bordful-cron.sh expire
+TimeoutStartSec=400
+SyslogIdentifier=bordful-cron-expire

@@ -92,3 +92,13 @@ test("allowSubscribeIp sweeps expired addresses and caps the map", () => {
   expect(allowSubscribeIp("keeper", crowdedAt + 1)).toBe(true);
   expect(subscribeRateLimitSize()).toBeLessThanOrEqual(10_000);
 });
+
+test("clientIp reads cf-connecting-ip only when Cloudflare is trusted", () => {
+  const list = headers({
+    "cf-connecting-ip": "203.0.113.50",
+    "x-forwarded-for": "198.51.100.9",
+    "x-real-ip": "198.51.100.8",
+  });
+  expect(clientIp(list, false, true)).toBe("203.0.113.50");
+  expect(clientIp(list, false, false)).toBe("198.51.100.8");
+});

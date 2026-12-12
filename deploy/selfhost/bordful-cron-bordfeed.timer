@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer for Bordful bordfeed (06:00 UTC daily, same as the old vercel.json)
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 UTC
+Persistent=false
+AccuracySec=1s
+Unit=bordful-cron-bordfeed.service
+
+[Install]
+WantedBy=timers.target

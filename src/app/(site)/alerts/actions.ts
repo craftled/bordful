@@ -12,6 +12,7 @@ import { emailBrand } from "@/emails/brand";
 import type { AlertsActionState } from "@/lib/alerts/action-state";
 import { isLikelyBot } from "@/lib/alerts/bot-check";
 import { alertsReady } from "@/lib/alerts/config";
+import { isHoneypotFilled } from "@/lib/alerts/honeypot";
 import {
   firstSearchValue,
   parseAlertQueryFromFormData,
@@ -55,6 +56,13 @@ export async function subscribeAction(
   _prev: AlertsActionState | null,
   formData: FormData
 ): Promise<AlertsActionState> {
+  // Honeypot: the field is hidden from people, so a filled value is a bot.
+  // Answer as if it worked so the bot learns nothing. This stands in for
+  // BotID, which only works on Vercel.
+  if (isHoneypotFilled(formData)) {
+    return { message: SUBSCRIBE_OK_MESSAGE, ok: true };
+  }
+
   const payload = await getPayload({ config });
   const settings = await querySiteSettings(payload);
   const readiness = alertsReady(settings);
@@ -84,7 +92,7 @@ export async function subscribeAction(
     return { message: SUBSCRIBE_OK_MESSAGE, ok: true };
   }
 
-  // After the cheap IP window, so floods do not each cost a BotID check.
+  // After the cheap IP window, so floods do not each cost a bot check.
   if (await isLikelyBot()) {
     return { message: SUBSCRIBE_OK_MESSAGE, ok: true };
   }

@@ -1,0 +1,10 @@
+[Unit]
+Description=Bordful alerts cron (/api/cron/alerts)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bordful-cron.sh alerts
+TimeoutStartSec=400
+SyslogIdentifier=bordful-cron-alerts

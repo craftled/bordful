@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AlertsActionState } from "@/lib/alerts/action-state";
+import { HONEYPOT_FIELD } from "@/lib/alerts/honeypot";
 import type { AlertFrequency, JobAlertQuery } from "@/lib/domain/job-vocab";
 import {
   JOB_EMPLOYMENT_LABELS,
@@ -234,6 +235,21 @@ export function AlertsForm({
               ))}
             </div>
           </fieldset>
+
+          {/* Honeypot: off screen and out of the tab order. People never fill it. */}
+          <div
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+          >
+            <label htmlFor="alerts-website">Leave this field empty</label>
+            <input
+              autoComplete="off"
+              id="alerts-website"
+              name={HONEYPOT_FIELD}
+              tabIndex={-1}
+              type="text"
+            />
+          </div>
 
           {query.languages.map((language) => (
             <input
