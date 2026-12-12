@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 import {
-  demoHostRedirects,
+  hostRedirects,
   legacyRedirects,
   legacyRedirectsFor,
 } from "./legacy-redirects";
@@ -63,14 +63,20 @@ test("the demo.bordful.com host rule stays in vercel.json", () => {
   ]);
 });
 
-test("demoHostRedirects sends demo.bordful.com to the board, marketing only", () => {
-  expect(demoHostRedirects({ BORDFUL_MARKETING: "true" })).toEqual([
+test("hostRedirects sends demo and www hosts to bordful.com, marketing only", () => {
+  expect(hostRedirects({ BORDFUL_MARKETING: "true" })).toEqual([
     {
       destination: "https://bordful.com/jobs",
       has: [{ type: "host", value: "demo.bordful.com" }],
       permanent: true,
       source: "/:path*",
     },
+    {
+      destination: "https://bordful.com/:path*",
+      has: [{ type: "host", value: "www.bordful.com" }],
+      permanent: true,
+      source: "/:path*",
+    },
   ]);
-  expect(demoHostRedirects({})).toEqual([]);
+  expect(hostRedirects({})).toEqual([]);
 });

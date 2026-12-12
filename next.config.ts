@@ -13,7 +13,7 @@ import {
   sentryBuildOptions,
 } from "./src/lib/sentry/config";
 import {
-  demoHostRedirects,
+  hostRedirects,
   legacyRedirectsFor,
 } from "./src/lib/seo/legacy-redirects";
 
@@ -135,7 +135,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...legacyRedirectsFor().map((redirect) => ({ ...redirect })),
-      ...demoHostRedirects(),
+      ...hostRedirects(),
     ];
   },
   // `bun run typecheck` runs in CI and in `bun run check`. Running tsc again
