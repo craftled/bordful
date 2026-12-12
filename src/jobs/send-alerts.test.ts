@@ -25,6 +25,7 @@ test("sendAlertsTask with an empty key skips before building a sender", async ()
         defaultFrequency: "weekly",
         enabled: true,
         fromEmail: "alerts@board.example",
+        mailingAddress: "123 Example Street",
         fromName: "Example Board",
       },
       name: "Example Board",

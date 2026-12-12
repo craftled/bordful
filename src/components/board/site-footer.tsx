@@ -120,6 +120,9 @@ export async function SiteFooter({
     items: [
       ...(showCta ? [{ href: "/post", id: "post", label: "Post a job" }] : []),
       { href: "/companies", id: "companies", label: "Companies" },
+      ...(items.some((job) => job.indexable)
+        ? [{ href: "/browse", id: "browse", label: "Browse jobs" }]
+        : []),
     ],
     title: "Employers",
   };

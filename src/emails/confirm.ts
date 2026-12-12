@@ -22,7 +22,7 @@ export function renderConfirmEmail(input: {
   const intro = `Confirm this address to get new jobs from ${siteName} by email.`;
   const ignore = "If it was not you, ignore this email.";
   const html = renderEmailLayout({
-    bodyHtml: `<p style="margin:0 0 24px;${EMAIL_FONT}font-size:15px;line-height:22px;color:${EMAIL_COLORS.mutedForeground};">${escapeHtml(intro)}</p>
+    bodyHtml: `<p style="margin:0 0 24px;${EMAIL_FONT}font-size:15px;line-height:22px;color:${EMAIL_COLORS.mutedForeground};">${escapeHtml(intro)} Click Confirm job alerts, then press Confirm on the page to finish.</p>
 ${renderEmailButton({
   background: brand.primary,
   border: primaryButtonBorder(brand.primary),

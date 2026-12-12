@@ -9,7 +9,7 @@ import { getSiteSettings } from "@/lib/read";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  if (buildPostJobView(settings.postJob) === null) {
+  if (!buildPostJobView(settings.postJob)?.hasPaidListing) {
     notFound();
   }
 
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PostJobThanksPage() {
   const settings = await getSiteSettings();
-  if (buildPostJobView(settings.postJob) === null) {
+  if (!buildPostJobView(settings.postJob)?.hasPaidListing) {
     notFound();
   }
 

@@ -74,6 +74,37 @@ test.describe("E7 post-a-job", { tag: ["@E7"] }, () => {
     await expect(page.getByTestId("board-empty")).toBeVisible();
     const gone = await request.get(`/jobs/${slug}`);
     expect(gone.status()).toBe(404);
+    const freeListingUrl = "https://example.com/submit";
+    await updateGlobal(admin, "site-settings", {
+      postJob: {
+        enabled: true,
+        freeListingUrl,
+        paymentLinkUrl: "https://buy.stripe.com/test_e2e",
+        priceLabel: "$99",
+      },
+    });
+    await page.goto("/post");
+    await expect(page.getByTestId("post-job-free-cta")).toHaveAttribute(
+      "href",
+      freeListingUrl
+    );
+    await expect(page.getByTestId("post-job-cta")).toContainText(
+      "Upgrade to a featured listing"
+    );
+    await updateGlobal(admin, "site-settings", {
+      postJob: { enabled: true, freeListingUrl, paymentLinkUrl: "" },
+    });
+    await page.goto("/post");
+    await expect(page.getByTestId("post-job-free-cta")).toBeVisible();
+    await expect(page.getByTestId("post-job-cta")).toHaveCount(0);
+    expect((await request.get("/post/thanks")).status()).toBe(404);
+    await updateGlobal(admin, "site-settings", {
+      postJob: {
+        enabled: true,
+        freeListingUrl: "",
+        paymentLinkUrl: "https://buy.stripe.com/test_e2e",
+      },
+    });
     await admin.dispose();
   });
 });

@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
-
 import { Container } from "@/components/marketing/container";
+import { JsonLd } from "@/components/marketing/json-ld";
 import type { LegalPart } from "@/components/marketing/legal-content";
 import { ABOUT_CONTENT } from "@/components/marketing/legal-content";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
+import { GITHUB_URL } from "@/components/marketing/site";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
+import { resolveServerUrl } from "@/config/server-url";
 import { markdownPathFor } from "@/lib/docs/agent-docs-paths";
 import { agentPageDescription } from "@/lib/docs/agent-pages";
 
@@ -21,6 +24,30 @@ export const metadata: Metadata = marketingPageMetadata({
   path: "/about",
   title: "About",
 });
+
+const CRAFTLED_URL = "https://craftled.com";
+const MIT_LICENSE_URL = "https://opensource.org/license/mit";
+function aboutSoftwareJsonLd(siteUrl: string) {
+  const origin = siteUrl.endsWith("/") ? siteUrl.slice(0, -1) : siteUrl;
+
+  return {
+    "@context": "https://schema.org",
+    "@id": `${origin}/about#software-application`,
+    "@type": "SoftwareApplication",
+    applicationCategory: "BusinessApplication",
+    author: {
+      "@type": "Organization",
+      name: "Craftled",
+      url: CRAFTLED_URL,
+    },
+    description:
+      "MIT-licensed open-source job board software built with Next.js by Craftled.",
+    license: MIT_LICENSE_URL,
+    name: "Bordful",
+    sameAs: [GITHUB_URL],
+    url: `${origin}/about`,
+  };
+}
 
 function AboutCard({ card }: { card: (typeof cards)[number] }) {
   return (
@@ -58,11 +85,13 @@ function AboutCard({ card }: { card: (typeof cards)[number] }) {
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
   assertMarketingEnabled();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <>
+      <JsonLd data={aboutSoftwareJsonLd(resolveServerUrl())} nonce={nonce} />
       <Section className="md:py-14">
         <Container>
           <SectionHeader

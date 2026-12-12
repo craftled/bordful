@@ -36,6 +36,10 @@ test.describe("E4 taxonomy-and-companies", { tag: ["@E4"] }, () => {
     await createJob(admin, {
       _status: "published",
       careerLevel: ["Senior"],
+      skills: [{ value: "E4zq Testing" }],
+      categories: [{ value: "Engineering" }],
+      salaryMinUsd: 105_000,
+      salaryMaxUsd: 125_000,
       company: company.id,
       companyName: "E4zq Example Co",
       countryCode: "DE",
@@ -66,6 +70,24 @@ test.describe("E4 taxonomy-and-companies", { tag: ["@E4"] }, () => {
     );
     expect(await redirectTo(request, "/jobs/page/1")).toBe("/");
 
+    await page.goto("/browse");
+    await page.getByRole("link", { name: "E4zq Testing" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "E4zq Testing jobs"
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, follow"
+    );
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+      "/browse/skill/e4zq-testing"
+    );
+    await page.goto("/browse/hiring/engineering");
+    await expect(
+      page.locator("article").getByRole("link", { name: "E4zq Example Co" })
+    ).toBeVisible();
+    await page.goto("/browse/salary/100k-to-under-150k");
+    await expect(page.locator("article")).toContainText("E4zq Senior Role");
     await page.goto("/companies");
     await expect(
       page.locator(

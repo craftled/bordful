@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { beforeAll, expect, test } from "vitest";
 import { resolveServerUrl } from "@/config/server-url";
 import { emailBrand } from "@/emails/brand";
+import { ALERT_CONSENT_SOURCE, ALERT_CONSENT_TEXT } from "@/lib/alerts/consent";
 import { periodKey, runAlertDigests } from "@/lib/alerts/digest";
 import { alertQueryJson } from "@/lib/alerts/query";
 import type { AlertSender, OutgoingEmail } from "@/lib/alerts/sender";
@@ -82,6 +83,7 @@ beforeAll(async () => {
         enabled: true,
         fromEmail: "alerts@board.example",
         fromName: "Example Board",
+        mailingAddress: "123 Example Street",
       },
       name: "Example Board",
     },
@@ -131,6 +133,12 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
   });
   expect(rows.totalDocs).toBe(1);
   expect(rows.docs[0]?.status).toBe("pending");
+  expect(rows.docs[0]?.consentSource).toBe(ALERT_CONSENT_SOURCE);
+  expect(rows.docs[0]?.consentText).toBe(ALERT_CONSENT_TEXT);
+  expect(new Date(rows.docs[0]?.subscribedAt ?? 0).toISOString()).toBe(
+    input.now.toISOString()
+  );
+  expect(rows.docs[0]?.unsubscribedAt ?? null).toBeNull();
 
   const confirmedAt = new Date("2026-10-23T08:00:00.000Z");
   const confirmMessage = captured[0]?.message;
@@ -157,6 +165,12 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
   expect(new Date(confirmed.watermark ?? 0).toISOString()).toBe(
     confirmedAt.toISOString()
   );
+  expect(confirmed.consentSource).toBe(ALERT_CONSENT_SOURCE);
+  expect(confirmed.consentText).toBe(ALERT_CONSENT_TEXT);
+  expect(new Date(confirmed.subscribedAt ?? 0).toISOString()).toBe(
+    input.now.toISOString()
+  );
+  expect(confirmed.unsubscribedAt ?? null).toBeNull();
 
   await payload.create({
     collection: "jobs",
@@ -205,7 +219,10 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
     { email: "ada@example.com", id: subscriberId },
     secret
   );
-  expect(await unsubscribeByToken(payload, unsubscribeToken)).toBe(true);
+  const unsubscribedAt = new Date(digestNow.getTime() + 60 * 60 * 1000);
+  expect(
+    await unsubscribeByToken(payload, unsubscribeToken, unsubscribedAt)
+  ).toBe(true);
   const unsubscribed = await payload.findByID({
     collection: "alert-subscribers",
     depth: 0,
@@ -215,6 +232,22 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
   expect(unsubscribed.status).toBe("unsubscribed");
   expect(new Date(unsubscribed.watermark ?? 0).toISOString()).toBe(
     digestNow.toISOString()
+  );
+  expect(new Date(unsubscribed.unsubscribedAt ?? 0).toISOString()).toBe(
+    unsubscribedAt.toISOString()
+  );
+  const repeatStamp = new Date(unsubscribedAt.getTime() + 60 * 60 * 1000);
+  expect(await unsubscribeByToken(payload, unsubscribeToken, repeatStamp)).toBe(
+    true
+  );
+  const stillUnsubscribed = await payload.findByID({
+    collection: "alert-subscribers",
+    depth: 0,
+    id: subscriberId,
+    overrideAccess: true,
+  });
+  expect(new Date(stillUnsubscribed.unsubscribedAt ?? 0).toISOString()).toBe(
+    unsubscribedAt.toISOString()
   );
 
   await payload.create({
@@ -243,13 +276,27 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
   expect(after).toMatchObject({ due: 0, sent: 0 });
   expect(digests).toHaveLength(1);
 
+  const resubscribeNow = new Date();
   const resubscribed = await subscribeToAlerts(
     payload,
-    { ...input, now: new Date() },
+    { ...input, now: resubscribeNow },
     deps
   );
   expect(resubscribed).toEqual({ message: INBOX_MESSAGE, ok: true });
   expect(captured).toHaveLength(2);
+  const pendingAgain = await payload.findByID({
+    collection: "alert-subscribers",
+    depth: 0,
+    id: subscriberId,
+    overrideAccess: true,
+  });
+  expect(pendingAgain.status).toBe("pending");
+  expect(pendingAgain.consentSource).toBe(ALERT_CONSENT_SOURCE);
+  expect(pendingAgain.consentText).toBe(ALERT_CONSENT_TEXT);
+  expect(new Date(pendingAgain.subscribedAt ?? 0).toISOString()).toBe(
+    resubscribeNow.toISOString()
+  );
+  expect(pendingAgain.unsubscribedAt ?? null).toBeNull();
 
   const secondMessage = captured[1]?.message;
   if (!secondMessage) {
@@ -269,6 +316,13 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
   expect(new Date(reconfirmed.watermark ?? 0).toISOString()).toBe(
     reconfirmedAt.toISOString()
   );
+  expect(reconfirmed.firstConfirmedAt).toBe(confirmed.confirmedAt);
+  expect(reconfirmed.consentSource).toBe(ALERT_CONSENT_SOURCE);
+  expect(reconfirmed.consentText).toBe(ALERT_CONSENT_TEXT);
+  expect(new Date(reconfirmed.subscribedAt ?? 0).toISOString()).toBe(
+    resubscribeNow.toISOString()
+  );
+  expect(reconfirmed.unsubscribedAt ?? null).toBeNull();
   expect(await unsubscribeByToken(payload, unsubscribeToken)).toBe(true);
 });
 

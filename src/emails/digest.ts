@@ -37,6 +37,11 @@ function jobRowHtml(job: JobListItem, url: string, first: boolean): string {
 </tr>`;
 }
 
+const LINE_BREAK = /\r\n?|\n/u;
+function mailingAddressLines(value: string): string[] {
+  return value.trim().split(LINE_BREAK);
+}
+
 function jobText(job: JobListItem, url: string): string {
   const title = job.title.trim() || "Untitled role";
   return [title, companyText(job), locationText(job), url].join("\n");
@@ -46,6 +51,7 @@ export function renderDigestEmail(input: {
   brand: EmailBrand;
   frequency: AlertFrequency;
   jobs: JobListItem[];
+  mailingAddress: string;
   unsubscribeUrl: string;
 }): RenderedEmail {
   const { brand } = input;
@@ -63,6 +69,12 @@ export function renderDigestEmail(input: {
   const alertsUrl = `${brand.siteUrl}/alerts`;
   const safeName = escapeHtml(siteName);
   const safeUnsubscribe = escapeHtml(input.unsubscribeUrl);
+  const addressLines = mailingAddressLines(input.mailingAddress);
+  const mailingAddressHtml =
+    addressLines.length > 0
+      ? `<br>${addressLines.map((line) => escapeHtml(line)).join("<br>")}`
+      : "";
+  const mailingAddressText = addressLines.join("\n");
   const cadence = input.frequency === "daily" ? "daily" : "weekly";
   const html = renderEmailLayout({
     bodyHtml: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
@@ -77,7 +89,7 @@ ${renderEmailButton({
   radiusPx: brand.radiusPx,
 })}`,
     brand,
-    footerHtml: `You are getting this ${cadence} digest because you confirmed job alerts on ${safeName}. <a href="${safeUnsubscribe}" target="_blank" style="color:${EMAIL_COLORS.mutedForeground};text-decoration:underline;">Unsubscribe</a><br>To change your filters, unsubscribe and <a href="${escapeHtml(alertsUrl)}" target="_blank" style="color:${EMAIL_COLORS.mutedForeground};text-decoration:underline;">sign up again</a>.`,
+    footerHtml: `You are getting this ${cadence} digest because you confirmed job alerts on ${safeName}. <a href="${safeUnsubscribe}" target="_blank" style="color:${EMAIL_COLORS.mutedForeground};text-decoration:underline;">Unsubscribe</a><br>To change your filters, unsubscribe and <a href="${escapeHtml(alertsUrl)}" target="_blank" style="color:${EMAIL_COLORS.mutedForeground};text-decoration:underline;">sign up again</a>.${mailingAddressHtml}`,
     heading: subject,
     preheader: jobs
       .map(({ job }) => job.title.trim())
@@ -87,13 +99,14 @@ ${renderEmailButton({
   const text = [
     subject,
     "",
-    ...jobs.map(({ job, url }) => jobText(job, url)),
+    jobs.map(({ job, url }) => jobText(job, url)).join("\n\n"),
     "",
     `View all jobs: ${allJobsUrl}`,
     "",
     `You are getting this ${cadence} digest because you confirmed job alerts on ${siteName}.`,
     `Unsubscribe: ${input.unsubscribeUrl}`,
     `To change your filters, unsubscribe and sign up again: ${alertsUrl}`,
+    ...(mailingAddressText ? [mailingAddressText] : []),
   ].join("\n");
 
   return { html, subject, text };

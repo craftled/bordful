@@ -5,11 +5,16 @@ import { unsubscribeByToken } from "@/lib/alerts/subscribe";
 
 export const runtime = "nodejs";
 
-export function GET() {
-  return new Response("method not allowed", {
-    headers: { allow: "POST" },
-    status: 405,
-  });
+// A GET must never unsubscribe because mail scanners prefetch links. Send
+// the visitor to the confirmation page instead, which unsubscribes only on
+// an explicit submit.
+export function GET(request: Request) {
+  const token = new URL(request.url).searchParams.get("token")?.trim() ?? "";
+  const location =
+    token.length > 0
+      ? `/alerts/unsubscribe?token=${encodeURIComponent(token)}`
+      : "/alerts/unsubscribe";
+  return new Response(null, { headers: { location }, status: 303 });
 }
 
 export async function POST(request: Request) {
@@ -30,8 +35,5 @@ export async function POST(request: Request) {
     });
   }
 
-  return new Response("unsubscribed", {
-    headers: { "content-type": "text/plain; charset=utf-8" },
-    status: 200,
-  });
+  return new Response(null, { status: 200 });
 }

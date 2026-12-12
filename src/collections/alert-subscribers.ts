@@ -56,6 +56,13 @@ export const AlertSubscribers: CollectionConfig = {
     // the column, so a rollback to the previous deployment still works.
     { admin: { hidden: true }, name: "lastSentAt", type: "date" },
     { name: "confirmedAt", type: "date" },
+    // Consent snapshot recorded when a signup is submitted. Rows created
+    // before these fields existed keep a null value rather than a guess.
+    { admin: { readOnly: true }, name: "consentSource", type: "text" },
+    { admin: { readOnly: true }, name: "consentText", type: "textarea" },
+    { admin: { readOnly: true }, name: "firstConfirmedAt", type: "date" },
+    { name: "subscribedAt", type: "date" },
+    { name: "unsubscribedAt", type: "date" },
   ],
   slug: "alert-subscribers",
   versions: false,

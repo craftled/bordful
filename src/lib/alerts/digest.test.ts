@@ -2,7 +2,7 @@ import type { Payload } from "payload";
 import { afterEach, expect, test } from "vitest";
 
 import { runAlertDigests } from "./digest";
-import type { AlertSender } from "./sender";
+import type { AlertSender, OutgoingEmail } from "./sender";
 import { hashToken, unsubscribeTokenFor } from "./tokens";
 
 const previousKey = process.env.RESEND_API_KEY;
@@ -30,7 +30,8 @@ function currentHash(): string {
 
 function readyPayload(
   update: Payload["update"],
-  unsubscribeTokenHash = currentHash()
+  unsubscribeTokenHash = currentHash(),
+  mailingAddress = "Example Board\n1 Main Street\nSpringfield"
 ): Payload {
   let subscriberReads = 0;
   return {
@@ -80,6 +81,7 @@ function readyPayload(
         enabled: true,
         fromEmail: "alerts@board.example",
         fromName: "Example Board",
+        mailingAddress,
       },
       name: "Example Board",
     }),
@@ -147,6 +149,59 @@ test("a stale unsubscribe hash is stored before the digest is sent", async () =>
 
   expect(events).toEqual(["hash", "send", "mark"]);
   expect(result).toMatchObject({ failed: 0, sent: 1 });
+});
+
+test("the digest email carries the mailing address", async () => {
+  process.env.RESEND_API_KEY = "re_test_fake";
+  process.env.PAYLOAD_SECRET = SECRET;
+  const sent: OutgoingEmail[] = [];
+  const sender: AlertSender = {
+    send(message) {
+      sent.push(message);
+      return Promise.resolve();
+    },
+  };
+  const payload = readyPayload((() =>
+    Promise.resolve({})) as unknown as Payload["update"]);
+
+  const result = await runAlertDigests(payload, {
+    now: new Date("2026-10-23T08:00:00.000Z"),
+    sender,
+  });
+
+  expect(result).toMatchObject({ failed: 0, sent: 1 });
+  expect(sent[0]?.html).toContain("1 Main Street");
+  expect(sent[0]?.text).toContain("1 Main Street");
+});
+
+test("a digest is not sent without a mailing address", async () => {
+  process.env.RESEND_API_KEY = "re_test_fake";
+  process.env.PAYLOAD_SECRET = SECRET;
+  let sends = 0;
+  let updates = 0;
+  const sender: AlertSender = {
+    send() {
+      sends += 1;
+      return Promise.resolve();
+    },
+  };
+  const payload = readyPayload(
+    (() => {
+      updates += 1;
+      return Promise.resolve({});
+    }) as unknown as Payload["update"],
+    currentHash(),
+    "  \n\t "
+  );
+
+  const result = await runAlertDigests(payload, {
+    now: new Date("2026-10-23T08:00:00.000Z"),
+    sender,
+  });
+
+  expect(sends).toBe(0);
+  expect(updates).toBe(0);
+  expect(result).toEqual({ skipped: "not_ready" });
 });
 
 test("a digest is not sent when its unsubscribe link cannot be stored", async () => {

@@ -468,6 +468,7 @@ test("site settings and companies use the public defaults", async () => {
     durationDays: 30,
     enabled: false,
     paymentLinkUrl: "",
+    freeListingUrl: null,
     priceLabel: "",
   });
   expect(settings.alerts.defaultFrequency).toBe("weekly");

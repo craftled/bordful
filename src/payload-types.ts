@@ -532,6 +532,11 @@ export interface AlertSubscriber {
   watermark?: string | null;
   lastSentAt?: string | null;
   confirmedAt?: string | null;
+  consentSource?: string | null;
+  consentText?: string | null;
+  firstConfirmedAt?: string | null;
+  subscribedAt?: string | null;
+  unsubscribedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -968,6 +973,11 @@ export interface AlertSubscribersSelect<T extends boolean = true> {
   watermark?: T;
   lastSentAt?: T;
   confirmedAt?: T;
+  consentSource?: T;
+  consentText?: T;
+  firstConfirmedAt?: T;
+  subscribedAt?: T;
+  unsubscribedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1113,6 +1123,10 @@ export interface SiteSetting {
   postJob: {
     enabled?: boolean | null;
     paymentLinkUrl?: string | null;
+    /**
+     * Optional HTTPS form for free listings. A payment link then offers a featured upgrade.
+     */
+    freeListingUrl?: string | null;
     priceLabel?: string | null;
     durationDays: number;
   };
@@ -1121,6 +1135,7 @@ export interface SiteSetting {
     defaultFrequency?: ('weekly' | 'daily') | null;
     fromName?: string | null;
     fromEmail?: string | null;
+    mailingAddress?: string | null;
   };
   showcase?: {
     listMyBoard?: boolean | null;
@@ -1285,6 +1300,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         enabled?: T;
         paymentLinkUrl?: T;
+        freeListingUrl?: T;
         priceLabel?: T;
         durationDays?: T;
       };
@@ -1295,6 +1311,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         defaultFrequency?: T;
         fromName?: T;
         fromEmail?: T;
+        mailingAddress?: T;
       };
   showcase?:
     | T

@@ -1,6 +1,7 @@
 import { ALTERNATIVE_SLUGS } from "@/components/marketing/alternatives/registry";
 import { DOCS_SLUGS } from "@/components/marketing/docs-content";
 import { getNav } from "@/config/nav";
+import { discoveryGroups, discoveryPath } from "@/lib/board/discovery";
 import type { TaxonomyKind } from "@/lib/board/paths";
 import {
   buildTaxonomyArchivePath,
@@ -159,6 +160,7 @@ export function buildSitemapEntries(input: {
     postJob: input.postJob === true,
   };
   const indexable = input.jobs.filter((job) => job.indexable).sort(byNewest);
+  const groups = discoveryGroups(indexable).filter((group) => group.indexable);
   const companies = [
     ...new Set(
       indexable
@@ -171,6 +173,7 @@ export function buildSitemapEntries(input: {
     ...[
       ...sectionPaths(input.marketing, features),
       ...archivePaths(indexable),
+      ...(groups.length ? ["/browse", ...groups.map(discoveryPath)] : []),
     ].map((path) => ({ url: `${input.siteUrl}${path}` })),
     ...indexable.map((job) => jobEntry(input.siteUrl, job)),
     ...companies.map((slug) => ({

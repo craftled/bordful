@@ -5,6 +5,7 @@ import { renderConfirmEmail } from "@/emails/confirm";
 import type { AlertFrequency, JobAlertQuery } from "@/lib/domain/job-vocab";
 import type { AlertSubscriber } from "@/payload-types";
 
+import { ALERT_CONSENT_SOURCE, ALERT_CONSENT_TEXT } from "./consent";
 import { formatFromAddress } from "./from-address";
 import { confirmUrl } from "./links";
 import { alertQueryJson, parseAlertQueryFromUnknown } from "./query";
@@ -22,6 +23,7 @@ export const SUBSCRIBE_SEND_FAILED_MESSAGE =
   "Could not send the confirmation email. Try again later.";
 
 export interface SubscribeInput {
+  consentSource?: string;
   email: string;
   frequency: AlertFrequency;
   now: Date;
@@ -77,11 +79,25 @@ async function savePending(
   input: SubscribeInput,
   confirmTokenHash: string
 ): Promise<number> {
+  // A row that was confirmed before keeps its first confirmed consent
+  // snapshot through resubscription. subscribedAt still moves to the new
+  // signup and any earlier unsubscribe stamp is cleared.
+  const preserveConsent = Boolean(
+    existing?.confirmedAt && existing.consentText
+  );
   const data = {
     confirmTokenHash,
     frequency: input.frequency,
     query: alertQueryJson(input.query),
     status: "pending" as const,
+    subscribedAt: input.now.toISOString(),
+    unsubscribedAt: null,
+    ...(preserveConsent
+      ? {}
+      : {
+          consentSource: input.consentSource?.trim() || ALERT_CONSENT_SOURCE,
+          consentText: ALERT_CONSENT_TEXT,
+        }),
   };
 
   if (existing) {
@@ -286,9 +302,11 @@ export async function confirmSubscription(
   await payload.update({
     collection: "alert-subscribers",
     data: {
+      firstConfirmedAt: doc.firstConfirmedAt ?? doc.confirmedAt ?? stamp,
       confirmedAt: stamp,
       confirmTokenHash: null,
       status: "active",
+      unsubscribedAt: null,
       watermark: stamp,
     },
     depth: 0,
@@ -300,17 +318,22 @@ export async function confirmSubscription(
 
 export async function unsubscribeByToken(
   payload: Payload,
-  token: string
+  token: string,
+  now: Date = new Date()
 ): Promise<boolean> {
   const doc = await findByHash(payload, "unsubscribeTokenHash", token);
   if (!doc) {
     return false;
   }
 
+  // Idempotent so a repeated click or one-click POST keeps the first stamp.
   if (doc.status !== "unsubscribed") {
     await payload.update({
       collection: "alert-subscribers",
-      data: { status: "unsubscribed" },
+      data: {
+        status: "unsubscribed",
+        unsubscribedAt: now.toISOString(),
+      },
       depth: 0,
       id: doc.id,
       overrideAccess: true,

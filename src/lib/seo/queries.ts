@@ -52,7 +52,10 @@ export async function querySitemapJobs(
     where: { origin: { not_equals: "bordfeed_sample" } },
   });
 
-  return result.docs.map((doc) => toJobListItem(doc));
+  return result.docs.map((doc) => ({
+    ...toJobListItem(doc),
+    skills: (doc.skills ?? []).map((skill) => skill.value ?? ""),
+  }));
 }
 
 async function payloadClient(): Promise<Payload> {
@@ -76,7 +79,7 @@ export async function getFeedJobs(limit = 50): Promise<FeedJob[]> {
 export async function getSitemapJobs(): Promise<JobListItem[]> {
   const jobs = await unstable_cache(
     async () => querySitemapJobs(await payloadClient()),
-    ["querySitemapJobs"],
+    ["querySitemapJobs", "skills"],
     { revalidate: 300, tags: [READ_TAGS.jobs] }
   )();
   return dropExpired(jobs, new Date());
