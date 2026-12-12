@@ -9,7 +9,7 @@ import { dropExpired } from "./expiry";
 import { feedDescriptionText } from "./plaintext";
 import type { FeedJob } from "./types";
 
-const SITEMAP_JOB_LIMIT = 5000;
+const SITEMAP_PAGE_SIZE = 500;
 
 function descriptionOf(doc: unknown): unknown {
   if (doc !== null && typeof doc === "object" && "description" in doc) {
@@ -42,17 +42,29 @@ export async function queryFeedJobs(
 export async function querySitemapJobs(
   payload: Payload
 ): Promise<JobListItem[]> {
-  const result = await payload.find({
-    collection: "jobs",
-    depth: 0,
-    draft: false,
-    limit: SITEMAP_JOB_LIMIT,
-    overrideAccess: false,
-    sort: ["-publishedAt", "-id"],
-    where: { origin: { not_equals: "bordfeed_sample" } },
-  });
-
-  return result.docs.map((doc) => toJobListItem(doc));
+  const jobs: JobListItem[] = [];
+  for (let page = 1; ; page += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: Payload returns hasNextPage with each batch.
+    const result = await payload.find({
+      collection: "jobs",
+      depth: 0,
+      draft: false,
+      limit: SITEMAP_PAGE_SIZE,
+      page,
+      overrideAccess: false,
+      sort: ["-publishedAt", "-id"],
+      where: { origin: { not_equals: "bordfeed_sample" } },
+    });
+    for (const doc of result.docs) {
+      jobs.push({
+        ...toJobListItem(doc),
+        skills: (doc.skills ?? []).map((skill) => skill.value ?? ""),
+      });
+    }
+    if (!result.hasNextPage) {
+      return jobs;
+    }
+  }
 }
 
 async function payloadClient(): Promise<Payload> {
@@ -76,7 +88,7 @@ export async function getFeedJobs(limit = 50): Promise<FeedJob[]> {
 export async function getSitemapJobs(): Promise<JobListItem[]> {
   const jobs = await unstable_cache(
     async () => querySitemapJobs(await payloadClient()),
-    ["querySitemapJobs"],
+    ["querySitemapJobs", "all-pages"],
     { revalidate: 300, tags: [READ_TAGS.jobs] }
   )();
   return dropExpired(jobs, new Date());

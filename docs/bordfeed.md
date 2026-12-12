@@ -129,3 +129,9 @@ Set the defaults in `bordful.config.ts` under `bordfeed.sync`. Config values out
 With the defaults, a sync uses at most 50 credits and a board uses at most 200 credits a day. The daily cron uses about one credit per new job, because jobs the board already has are not fetched again and closures are found by free checks. The caps count jobs fetched, so the credits used are never more than the cap and often fewer.
 
 If the balance cannot cover a page, Bordfeed answers 402 and the admin shows: "This Bordfeed workspace does not have enough credits for this sync." The board keeps its jobs. Top up in Bordfeed, then sync again.
+
+## Disconnect performance
+
+On local PostgreSQL 17 with synthetic imports and a mock sample feed, Disconnect took 1.33 seconds for 3,000 jobs and 2.32 seconds for 10,000. The CLI took 3.63 and 2.67 seconds respectively, including startup. These are single runs. Real feed latency and database load vary.
+
+To time the shared reset on a disposable local database, set `DATABASE_URL_TEST` to a database ending in `_test` and run `BORDFUL_BENCH=1 bun run test:int disconnect-benchmark --reporter=verbose --silent=false`. The benchmark resets that database.

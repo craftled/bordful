@@ -53,6 +53,7 @@ test.describe("E8 job-alerts", { tag: ["@E8"] }, () => {
         enabled: true,
         fromEmail: "alerts@board.example",
         fromName: "Example Board Alerts",
+        mailingAddress: "123 Example Street",
       },
     });
     const settings = await readGlobal(admin, "site-settings");
@@ -104,10 +105,33 @@ test.describe("E8 job-alerts", { tag: ["@E8"] }, () => {
     }
     expect(digest.subject).toBe(`1 new job on ${siteName}`);
     expect(digest.text).toContain(`/jobs/${slug}`);
-    expect(digest.headers["List-Unsubscribe"]).toBeTruthy();
+    const unsubscribeUrl = new URL(
+      linkWith(digest, "/alerts/unsubscribe"),
+      page.url()
+    );
+    const token = unsubscribeUrl.searchParams.get("token");
+    if (token === null || token.length === 0) {
+      throw new Error("missing unsubscribe token");
+    }
+    const oneClickUrl = `${unsubscribeUrl.origin}/alerts/unsubscribe/one-click?token=${encodeURIComponent(token)}`;
+    expect(digest.headers["List-Unsubscribe"]).toBe(`<${oneClickUrl}>`);
     expect(digest.headers["List-Unsubscribe-Post"]).toBe(
       "List-Unsubscribe=One-Click"
     );
+    expect(emailSource(digest)).toContain("123 Example Street");
+
+    const redirect = await request.get(oneClickUrl, { maxRedirects: 0 });
+    expect(redirect.status()).toBe(303);
+    expect(redirect.headers().location).toBe(
+      `${unsubscribeUrl.pathname}${unsubscribeUrl.search}`
+    );
+
+    const posted = await request.post(oneClickUrl, {
+      data: "List-Unsubscribe=One-Click",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    });
+    expect(posted.status()).toBe(200);
+    expect(await posted.text()).toBe("");
 
     await page.goto(linkWith(digest, "/alerts/unsubscribe"));
     await page.getByTestId("alerts-unsubscribe-button").click();

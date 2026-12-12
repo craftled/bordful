@@ -62,6 +62,7 @@ test("the page lists cover the whole public site", () => {
   expect(AGENT_PAGE_PATHS).toContain("/features");
   expect(AGENT_PAGE_PATHS).toContain("/alternatives/wp-job-manager");
   expect(BOARD_AGENT_PAGE_PATHS).toEqual([
+    "/browse",
     "/jobs",
     "/companies",
     "/jobs/types",

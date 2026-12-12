@@ -107,6 +107,7 @@ test("expireJobsTask rejects an invalid now", async () => {
 test("expireJobsTask queries the parsed now and falls back to the current time", async () => {
   const queried: string[] = [];
   const payload = {
+    update: () => ({ docs: [], errors: [] }),
     delete: () => ({ docs: [], errors: [] }),
     find: (args: { where: Where }) => {
       const clauses = args.where.and;
@@ -193,6 +194,7 @@ test("one failed unpublish does not stop the sweep", async () => {
 test("expireJobsTask deletes pending signups older than 7 days", async () => {
   const wheres: Where[] = [];
   const payload = {
+    update: () => ({ docs: [], errors: [] }),
     delete: (args: { where: Where }) => {
       wheres.push(args.where);
       return { docs: [{ id: 1 }, { id: 2 }], errors: [] };
@@ -211,6 +213,9 @@ test("expireJobsTask deletes pending signups older than 7 days", async () => {
       and: [
         { status: { equals: "pending" } },
         { updatedAt: { less_than: "2098-06-01T09:00:00.000Z" } },
+        { confirmedAt: { exists: false } },
+        { unsubscribedAt: { exists: false } },
+        { pendingSubscribedAt: { exists: false } },
       ],
     },
   ]);
@@ -219,6 +224,7 @@ test("expireJobsTask deletes pending signups older than 7 days", async () => {
 test("a failed pending cleanup does not fail the job sweep", async () => {
   const logged: string[] = [];
   const payload = {
+    update: () => ({ docs: [], errors: [] }),
     delete: () => Promise.reject(new Error("db")),
     find: () => ({ docs: [], totalDocs: 0 }),
     logger: {

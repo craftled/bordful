@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AlertsActionState } from "@/lib/alerts/action-state";
+import { ALERT_CONSENT_TEXT } from "@/lib/alerts/consent";
 import { HONEYPOT_FIELD } from "@/lib/alerts/honeypot";
 import type { AlertFrequency, JobAlertQuery } from "@/lib/domain/job-vocab";
 import {
@@ -261,8 +262,7 @@ export function AlertsForm({
           ))}
 
           <p className="text-subtle text-[12px] leading-4" id="alerts-privacy">
-            We keep your email address and alert preferences only to send these
-            alerts. Every email has a one-click unsubscribe link.
+            {ALERT_CONSENT_TEXT}
           </p>
 
           <div className="flex flex-col gap-[18px] md:flex-row md:items-center md:gap-3">

@@ -1,10 +1,11 @@
-import type { Payload } from "payload";
+import type { Payload, Where } from "payload";
 
 import type { EmailBrand } from "@/emails/brand";
 import { renderConfirmEmail } from "@/emails/confirm";
 import type { AlertFrequency, JobAlertQuery } from "@/lib/domain/job-vocab";
 import type { AlertSubscriber } from "@/payload-types";
 
+import { ALERT_CONSENT_SOURCE, ALERT_CONSENT_TEXT } from "./consent";
 import { formatFromAddress } from "./from-address";
 import { confirmUrl } from "./links";
 import { alertQueryJson, parseAlertQueryFromUnknown } from "./query";
@@ -22,6 +23,7 @@ export const SUBSCRIBE_SEND_FAILED_MESSAGE =
   "Could not send the confirmation email. Try again later.";
 
 export interface SubscribeInput {
+  consentSource?: string;
   email: string;
   frequency: AlertFrequency;
   now: Date;
@@ -71,17 +73,41 @@ async function storeUnsubscribeHash(
   });
 }
 
+const clearPendingSignup = {
+  confirmTokenHash: null,
+  pendingConsentSource: null,
+  pendingConsentText: null,
+  pendingSubscribedAt: null,
+};
+
 async function savePending(
   payload: Payload,
   existing: AlertSubscriber | null,
   input: SubscribeInput,
   confirmTokenHash: string
 ): Promise<number> {
+  // An unconfirmed request must never replace evidence of an earlier opt-in.
+  const source = input.consentSource?.trim() || ALERT_CONSENT_SOURCE;
+  const signup = input.now.toISOString();
   const data = {
     confirmTokenHash,
     frequency: input.frequency,
     query: alertQueryJson(input.query),
     status: "pending" as const,
+    ...(existing?.confirmedAt ||
+    existing?.unsubscribedAt ||
+    existing?.status === "unsubscribed" ||
+    existing?.pendingSubscribedAt
+      ? {
+          pendingSubscribedAt: signup,
+          pendingConsentSource: source,
+          pendingConsentText: ALERT_CONSENT_TEXT,
+        }
+      : {
+          subscribedAt: signup,
+          consentSource: source,
+          consentText: ALERT_CONSENT_TEXT,
+        }),
   };
 
   if (existing) {
@@ -157,14 +183,39 @@ export async function deleteStalePendingSubscribers(
   now: Date
 ): Promise<number> {
   const cutoff = new Date(now.getTime() - PENDING_LIFETIME_MS);
+  const stalePending: Where[] = [
+    { status: { equals: "pending" } },
+    { updatedAt: { less_than: cutoff.toISOString() } },
+  ];
+  // Retire a re-signup link without deleting the suppressed subscriber.
+  await payload.update({
+    collection: "alert-subscribers",
+    data: { ...clearPendingSignup, status: "unsubscribed" },
+    depth: 0,
+    overrideAccess: true,
+    where: {
+      and: [
+        ...stalePending,
+        {
+          or: [
+            { confirmedAt: { exists: true } },
+            { unsubscribedAt: { exists: true } },
+            { pendingSubscribedAt: { exists: true } },
+          ],
+        },
+      ],
+    },
+  });
   const deleted = await payload.delete({
     collection: "alert-subscribers",
     depth: 0,
     overrideAccess: true,
     where: {
       and: [
-        { status: { equals: "pending" } },
-        { updatedAt: { less_than: cutoff.toISOString() } },
+        ...stalePending,
+        { confirmedAt: { exists: false } },
+        { unsubscribedAt: { exists: false } },
+        { pendingSubscribedAt: { exists: false } },
       ],
     },
   });
@@ -286,9 +337,28 @@ export async function confirmSubscription(
   await payload.update({
     collection: "alert-subscribers",
     data: {
+      firstConfirmedAt: doc.firstConfirmedAt ?? doc.confirmedAt ?? stamp,
       confirmedAt: stamp,
-      confirmTokenHash: null,
+      ...clearPendingSignup,
+      ...(doc.pendingSubscribedAt
+        ? { subscribedAt: doc.pendingSubscribedAt }
+        : {}),
+      // Legacy rows can have a confirmation date but no known wording.
+      // Date a newly witnessed snapshot only when its link is confirmed.
+      ...(!doc.consentText && doc.pendingConsentText
+        ? {
+            consentText: doc.pendingConsentText,
+            consentSource: doc.pendingConsentSource,
+            consentConfirmedAt: stamp,
+          }
+        : {}),
+      ...(doc.consentText && !doc.consentConfirmedAt
+        ? {
+            consentConfirmedAt: doc.confirmedAt ?? stamp,
+          }
+        : {}),
       status: "active",
+      unsubscribedAt: null,
       watermark: stamp,
     },
     depth: 0,
@@ -300,17 +370,23 @@ export async function confirmSubscription(
 
 export async function unsubscribeByToken(
   payload: Payload,
-  token: string
+  token: string,
+  now: Date = new Date()
 ): Promise<boolean> {
   const doc = await findByHash(payload, "unsubscribeTokenHash", token);
   if (!doc) {
     return false;
   }
 
+  // Idempotent so a repeated click or one-click POST keeps the first stamp.
   if (doc.status !== "unsubscribed") {
     await payload.update({
       collection: "alert-subscribers",
-      data: { status: "unsubscribed" },
+      data: {
+        status: "unsubscribed",
+        ...clearPendingSignup,
+        unsubscribedAt: doc.unsubscribedAt ?? now.toISOString(),
+      },
       depth: 0,
       id: doc.id,
       overrideAccess: true,

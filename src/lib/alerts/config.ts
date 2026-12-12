@@ -29,5 +29,15 @@ export function alertsReady(
     };
   }
 
+  if (
+    !settings.alerts.mailingAddress ||
+    settings.alerts.mailingAddress.trim().length === 0
+  ) {
+    return {
+      ready: false,
+      reason: "Add a mailing address in Site settings, Alerts.",
+    };
+  }
+
   return { ready: true };
 }

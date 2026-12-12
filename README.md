@@ -19,7 +19,7 @@ Details are in [Deploy](docs/deploy.md).
 
 Bordful 1.0 includes:
 
-- A board with search, filters, and taxonomy archives
+- A board with search, filters, and taxonomy archives. Visit `/browse` for skills, USD salary bands and companies hiring by category
 - Job and company pages with JobPosting JSON-LD
 - Saved and applied jobs, kept in the visitor's browser (`/saved`, not indexed)
 - RSS 2.0, Atom 1.0 and JSON Feed

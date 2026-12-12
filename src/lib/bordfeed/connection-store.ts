@@ -1,3 +1,4 @@
+import { sql } from "@payloadcms/db-postgres";
 import type { Payload } from "payload";
 import type { ConnectionEvent, ConnectionRecord } from "./connection-machine";
 import { applyConnectionEvent } from "./connection-machine";
@@ -84,14 +85,20 @@ function asPrevious(value: unknown): ConnectionRecord["previousState"] {
   return null;
 }
 
+type TransactionID = number | string;
+
+const SLUG = "bordfeed-connection";
+
 export async function readConnection(
-  payload: Payload
+  payload: Payload,
+  transactionID?: TransactionID
 ): Promise<ConnectionRecord> {
   const doc = await payload.findGlobal({
     depth: 0,
     overrideAccess: true,
+    req: transactionID === undefined ? undefined : { transactionID },
     showHiddenFields: true,
-    slug: "bordfeed-connection",
+    slug: SLUG,
   });
 
   return {
@@ -111,12 +118,13 @@ export async function readConnection(
   };
 }
 
-export async function dispatchConnectionEvent(
+async function applyAndWriteConnectionEvent(
   payload: Payload,
   event: ConnectionEvent,
-  now = new Date()
+  now: Date,
+  transactionID?: TransactionID
 ): Promise<ConnectionRecord> {
-  const current = await readConnection(payload);
+  const current = await readConnection(payload, transactionID);
   const result = applyConnectionEvent(current, event, now);
   if (!result.ok) {
     throw new IllegalTransitionError(result.reason);
@@ -141,8 +149,54 @@ export async function dispatchConnectionEvent(
     },
     depth: 0,
     overrideAccess: true,
-    slug: "bordfeed-connection",
+    req: transactionID === undefined ? undefined : { transactionID },
+    slug: SLUG,
   });
 
   return next;
+}
+
+export async function dispatchConnectionEvent(
+  payload: Payload,
+  event: ConnectionEvent,
+  now = new Date()
+): Promise<ConnectionRecord> {
+  // Read, transition and write must be one serialized unit. Without the
+  // transaction and lock a sync that started before a reset could write
+  // its stale record back over the reset and resurrect its credentials.
+  // Reading only after the lock means a stale sync is applied to the
+  // post-reset record instead, which carries no key to restore.
+  const database = payload.db as Payload["db"] | undefined;
+  if (!database || typeof database.beginTransaction !== "function") {
+    return applyAndWriteConnectionEvent(payload, event, now);
+  }
+
+  const transactionID = await database.beginTransaction();
+  if (transactionID === null || transactionID === undefined) {
+    return applyAndWriteConnectionEvent(payload, event, now);
+  }
+
+  try {
+    // The global may not have a row yet. Serialize even its first creation.
+    const transaction = payload.db.sessions[transactionID]?.db;
+    if (!(transaction && "execute" in transaction)) {
+      throw new Error("Missing Postgres connection transaction");
+    }
+    await transaction.execute(
+      sql`select pg_advisory_xact_lock(hashtext('bordfeed-connection'))`
+    );
+    const next = await applyAndWriteConnectionEvent(
+      payload,
+      event,
+      now,
+      transactionID
+    );
+    await database.commitTransaction(transactionID);
+    return next;
+  } catch (error) {
+    await Promise.resolve(database.rollbackTransaction(transactionID)).catch(
+      () => undefined
+    );
+    throw error;
+  }
 }

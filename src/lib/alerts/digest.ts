@@ -195,6 +195,7 @@ function digestMessage(input: {
   brand: EmailBrand;
   from: string;
   jobs: JobListItem[];
+  mailingAddress: string;
   secret: string;
   subscriber: DueSubscriber;
 }): OutgoingEmail {
@@ -207,6 +208,7 @@ function digestMessage(input: {
     brand: input.brand,
     frequency: input.subscriber.frequency,
     jobs: input.jobs,
+    mailingAddress: input.mailingAddress,
     unsubscribeUrl,
   });
   const oneClick = oneClickUnsubscribeUrl(input.brand.siteUrl, token);
@@ -270,7 +272,12 @@ async function deliverDigest(
   jobs: readonly JobListItem[],
   now: Date,
   sender: AlertSender,
-  context: { brand: EmailBrand; from: string; secret: string }
+  context: {
+    brand: EmailBrand;
+    from: string;
+    mailingAddress: string;
+    secret: string;
+  }
 ): Promise<Delivery> {
   if (!isDue(subscriber, now)) {
     return "skip";
@@ -296,6 +303,7 @@ async function deliverDigest(
         brand: context.brand,
         from: context.from,
         jobs: matched,
+        mailingAddress: context.mailingAddress,
         secret: context.secret,
         subscriber,
       }),
@@ -352,7 +360,11 @@ export async function runAlertDigests(
   }
 
   const { fromEmail, fromName } = settings.alerts;
-  if (fromEmail === null) {
+  const mailingAddress =
+    typeof settings.alerts.mailingAddress === "string"
+      ? settings.alerts.mailingAddress.trim()
+      : "";
+  if (fromEmail === null || mailingAddress.length === 0) {
     return { skipped: "not_ready" };
   }
 
@@ -361,6 +373,7 @@ export async function runAlertDigests(
   const context = {
     brand: emailBrand(settings, resolveServerUrl(), isMarketingEnabled()),
     from: formatFromAddress(fromName, settings.name, fromEmail),
+    mailingAddress,
     secret,
   };
   const counts: DigestRunCounts = { due: 0, empty: 0, failed: 0, sent: 0 };

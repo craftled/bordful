@@ -361,6 +361,7 @@ test("alertsReady returns each setup reason", () => {
     enabled: true,
     fromEmail: "alerts@board.example",
     fromName: "Example Board",
+    mailingAddress: "Example Board\n1 Main Street\nSpringfield",
   };
 
   expect(
@@ -386,6 +387,22 @@ test("alertsReady returns each setup reason", () => {
   ).toEqual({
     ready: false,
     reason: "Add a sender email in Site settings, Alerts.",
+  });
+  expect(
+    alertsReady(view({ ...readyAlerts, mailingAddress: "" }), {
+      RESEND_API_KEY: "re_test_fake",
+    })
+  ).toEqual({
+    ready: false,
+    reason: "Add a mailing address in Site settings, Alerts.",
+  });
+  expect(
+    alertsReady(view({ ...readyAlerts, mailingAddress: "  \n\t " }), {
+      RESEND_API_KEY: "re_test_fake",
+    })
+  ).toEqual({
+    ready: false,
+    reason: "Add a mailing address in Site settings, Alerts.",
   });
   expect(
     alertsReady(view(readyAlerts), { RESEND_API_KEY: "re_test_fake" })

@@ -1,9 +1,13 @@
 import type { SiteSettingsView } from "@/lib/read/types";
 
 export interface PostJobView {
-  ctaHref: string;
-  ctaLabel: string;
-  durationLabel: string;
+  ctaHref: string | null;
+  ctaLabel: string | null;
+  durationLabel: string | null;
+  freeCtaHref: string | null;
+  freeCtaLabel: string | null;
+  hasFreeListing: boolean;
+  hasPaidListing: boolean;
   priceLabel: string | null;
   // A Stripe test-mode link takes no real money, as on the demo board.
   testMode: boolean;
@@ -24,23 +28,55 @@ export function isStripeTestLink(url: string): boolean {
 export function buildPostJobView(
   postJob: SiteSettingsView["postJob"]
 ): PostJobView | null {
-  if (!postJob.enabled || postJob.paymentLinkUrl === "") {
+  if (!postJob.enabled) {
     return null;
   }
 
-  const priceLabel = postJob.priceLabel === "" ? null : postJob.priceLabel;
+  const ctaHref = postJob.paymentLinkUrl === "" ? null : postJob.paymentLinkUrl;
+  const freeCtaHref = postJob.freeListingUrl?.trim() || null;
+
+  if (ctaHref === null && freeCtaHref === null) {
+    return null;
+  }
+
+  const hasPaidListing = ctaHref !== null;
+  const hasFreeListing = freeCtaHref !== null;
+  const priceLabel =
+    hasPaidListing && postJob.priceLabel !== "" ? postJob.priceLabel : null;
   const dayWord = postJob.durationDays === 1 ? "day" : "days";
+  const durationLabel = hasPaidListing
+    ? `Listed for ${postJob.durationDays} ${dayWord}`
+    : null;
+
+  const action = hasFreeListing
+    ? "Upgrade to a featured listing"
+    : "Post a job";
+  const label = priceLabel ? `${action} for ${priceLabel}` : action;
+  const ctaLabel = hasPaidListing ? label : null;
 
   return {
-    ctaHref: postJob.paymentLinkUrl,
-    ctaLabel:
-      priceLabel === null ? "Post a job" : `Post a job for ${priceLabel}`,
-    durationLabel: `Listed for ${postJob.durationDays} ${dayWord}`,
+    ctaHref,
+    ctaLabel,
+    durationLabel,
+    freeCtaHref,
+    freeCtaLabel: hasFreeListing ? "Submit a job for free" : null,
+    hasFreeListing,
+    hasPaidListing,
     priceLabel,
-    testMode: isStripeTestLink(postJob.paymentLinkUrl),
+    testMode: ctaHref !== null && isStripeTestLink(ctaHref),
   };
 }
 
 export function postJobPageDescription(view: PostJobView): string {
-  return `${view.ctaLabel}. ${view.durationLabel}.`;
+  const parts: string[] = [];
+  if (view.freeCtaLabel !== null) {
+    parts.push(view.freeCtaLabel);
+  }
+  if (view.ctaLabel !== null) {
+    parts.push(view.ctaLabel);
+  }
+  if (view.durationLabel !== null) {
+    parts.push(view.durationLabel);
+  }
+  return `${parts.join(". ")}.`;
 }

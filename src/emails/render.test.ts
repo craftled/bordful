@@ -74,12 +74,14 @@ function brandWith(
 }
 
 const unsubscribeUrl = "https://board.example/alerts/unsubscribe?token=t";
+const mailingAddress = "Example Board Inc\n1 Market Street\nSuite 200";
 
 test("renderDigestEmail escapes titles and links each job", () => {
   const rendered = renderDigestEmail({
     brand,
     frequency: "weekly",
     jobs: [jobA, jobB],
+    mailingAddress,
     unsubscribeUrl,
   });
 
@@ -91,11 +93,19 @@ test("renderDigestEmail escapes titles and links each job", () => {
   expect(rendered.html).toContain('href="https://board.example/jobs/b"');
   expect(rendered.html).toContain("Acme Example Ltd · Berlin");
   expect(rendered.html).toContain('href="https://board.example/jobs"');
+  expect(rendered.text).toContain(
+    "https://board.example/jobs/a\n\nExample Contract Role"
+  );
+  expect(rendered.text).toContain(mailingAddress);
+  expect(rendered.html).toContain(
+    "Example Board Inc<br>1 Market Street<br>Suite 200"
+  );
   expect(
     renderDigestEmail({
       brand,
       frequency: "weekly",
       jobs: [jobA],
+      mailingAddress,
       unsubscribeUrl,
     }).subject
   ).toBe("1 new job on Example Board");
@@ -106,6 +116,7 @@ test("renderDigestEmail links the unsubscribe page in the footer", () => {
     brand,
     frequency: "daily",
     jobs: [jobA],
+    mailingAddress,
     unsubscribeUrl: "https://board.example/alerts/unsubscribe?token=t&x=1",
   });
 
@@ -114,6 +125,30 @@ test("renderDigestEmail links the unsubscribe page in the footer", () => {
   );
   expect(rendered.html).toContain(">Unsubscribe</a>");
   expect(rendered.html).toContain("this daily digest");
+  expect(rendered.html.indexOf("Example Board Inc")).toBeGreaterThan(
+    rendered.html.indexOf(">Unsubscribe</a>")
+  );
+  expect(rendered.text.indexOf(mailingAddress)).toBeGreaterThan(
+    rendered.text.indexOf("Unsubscribe:")
+  );
+});
+
+test("renderDigestEmail escapes a multiline mailing address after unsubscribe", () => {
+  const hostile = 'R&D <Labs>\n"Suite" <b>2</b>';
+  const rendered = renderDigestEmail({
+    brand,
+    frequency: "weekly",
+    jobs: [jobA],
+    mailingAddress: hostile,
+    unsubscribeUrl,
+  });
+
+  expect(rendered.html).toContain(
+    "R&amp;D &lt;Labs&gt;<br>&quot;Suite&quot; &lt;b&gt;2&lt;/b&gt;"
+  );
+  expect(rendered.html).not.toContain("<Labs>");
+  expect(rendered.html).not.toContain("<b>2</b>");
+  expect(rendered.text).toContain(hostile);
 });
 
 test("renderConfirmEmail keeps the subject and drops Georgia", () => {
@@ -128,6 +163,9 @@ test("renderConfirmEmail keeps the subject and drops Georgia", () => {
   expect(rendered.html).toContain('<meta name="color-scheme" content="light">');
   expect(rendered.text).toContain(
     "Open this link, then press Confirm on the page:\nhttps://board.example/alerts/confirm?token=t"
+  );
+  expect(rendered.html).toContain(
+    "Click Confirm job alerts, then press Confirm on the page to finish."
   );
 });
 
@@ -307,6 +345,7 @@ test("both emails end the preheader with filler and the confirm one differs from
     brand,
     frequency: "weekly",
     jobs: [jobB, jobA],
+    mailingAddress,
     unsubscribeUrl,
   });
 
@@ -333,6 +372,7 @@ test("digest rows cope with a missing company and a missing location", () => {
         slug: "y",
       }),
     ],
+    mailingAddress,
     unsubscribeUrl,
   });
 
@@ -348,6 +388,7 @@ test("renderDigestEmail says how to change filters", () => {
     brand,
     frequency: "weekly",
     jobs: [],
+    mailingAddress,
     unsubscribeUrl: "https://board.example/alerts/unsubscribe?token=t",
   });
 

@@ -25,7 +25,13 @@ const paymentLinkUrl: TextFieldSingleValidation = (value, { siblingData }) => {
     siblingData.enabled === true;
 
   if (value === null || value === undefined || value === "") {
-    return enabled ? "Add a payment link before enabling Post a Job." : true;
+    if (
+      enabled &&
+      !("freeListingUrl" in siblingData && siblingData.freeListingUrl)
+    ) {
+      return "Add a payment link or free listing URL before enabling Post a Job.";
+    }
+    return true;
   }
 
   try {
@@ -119,6 +125,23 @@ export const SiteSettings: GlobalConfig = {
           type: "text",
           validate: paymentLinkUrl,
         },
+        {
+          name: "freeListingUrl",
+          type: "text",
+          admin: {
+            description:
+              "Optional HTTPS form for free listings. A payment link then offers a featured upgrade.",
+          },
+          validate: (value: string | null | undefined) => {
+            if (!value) {
+              return true;
+            }
+            if (URL.canParse(value) && new URL(value).protocol === "https:") {
+              return true;
+            }
+            return "Enter an https URL.";
+          },
+        },
         { defaultValue: "", name: "priceLabel", type: "text" },
         {
           defaultValue: 30,
@@ -143,6 +166,7 @@ export const SiteSettings: GlobalConfig = {
         },
         { defaultValue: "", name: "fromName", type: "text" },
         { name: "fromEmail", type: "email" },
+        { defaultValue: "", name: "mailingAddress", type: "textarea" },
       ],
       name: "alerts",
       type: "group",

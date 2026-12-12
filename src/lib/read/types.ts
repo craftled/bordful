@@ -48,6 +48,7 @@ export interface JobListItem {
   salaryMin: number | null;
   salaryMinUsd: number | null;
   seniority: JobSeniority | null;
+  skills?: string[];
   slug: string;
   title: string;
   validThrough: string | null;
@@ -98,6 +99,7 @@ export interface SiteSettingsView {
     defaultFrequency: AlertFrequency;
     fromName: string;
     fromEmail: string | null;
+    mailingAddress?: string | null;
   };
   board: {
     title: string;
@@ -110,6 +112,7 @@ export interface SiteSettingsView {
   postJob: {
     enabled: boolean;
     paymentLinkUrl: string;
+    freeListingUrl?: string | null;
     priceLabel: string;
     durationDays: number;
   };

@@ -261,6 +261,7 @@ export function toSiteSettingsView(doc: unknown): SiteSettingsView {
       defaultFrequency: frequency(alerts.defaultFrequency),
       enabled: alerts.enabled === true,
       fromEmail: stringOrNull(alerts.fromEmail),
+      mailingAddress: stringOrNull(alerts.mailingAddress),
       fromName: stringOrNull(alerts.fromName) ?? "",
     },
     board: {
@@ -274,6 +275,7 @@ export function toSiteSettingsView(doc: unknown): SiteSettingsView {
     postJob: {
       durationDays: numberOrNull(postJob.durationDays) ?? 30,
       enabled: postJob.enabled === true,
+      freeListingUrl: stringOrNull(postJob.freeListingUrl),
       paymentLinkUrl: stringOrNull(postJob.paymentLinkUrl) ?? "",
       priceLabel: stringOrNull(postJob.priceLabel) ?? "",
     },

@@ -166,6 +166,7 @@ export function docsIndexMarkdown(siteUrl: string): string {
 // static description (the HTML subtitle counts live rows), so llms.txt lists
 // them without one.
 export const BOARD_PAGE_TITLES: Readonly<Record<string, string>> = {
+  "/browse": "Browse jobs",
   "/companies": "Companies",
   "/jobs": "Jobs",
   "/jobs/languages": "Jobs by language",

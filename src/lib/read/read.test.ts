@@ -110,6 +110,7 @@ test("empty site settings resolve to the documented defaults", () => {
     durationDays: 30,
     enabled: false,
     paymentLinkUrl: "",
+    freeListingUrl: null,
     priceLabel: "",
   });
   expect(settings.alerts.defaultFrequency).toBe("weekly");

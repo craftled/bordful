@@ -2,7 +2,7 @@
 
 Post a Job is a Stripe payment link plus a job you publish in the admin. Bordful does not run Stripe Checkout or a webhook.
 
-The page (`/post`) and the nav item stay hidden until you set a payment link and enable Post a Job. With the defaults (`enabled` false, empty link, empty price label), `/post` and `/post/thanks` respond 404.
+The page (`/post`) and the nav item stay hidden until Post a Job is enabled and a payment link or a free listing link is set. With the defaults (`enabled` false, empty links, empty price label), `/post` and `/post/thanks` respond 404.
 
 ## Set up the payment link
 
@@ -14,13 +14,17 @@ The page (`/post`) and the nav item stay hidden until you set a payment link and
 6. Leave Duration Days at 30, or set 1 to 365. A change applies to jobs you publish afterwards, not to listings that are already live.
 7. Enable Post Job.
 
-Enabling requires a payment link. After that, the nav item and the footer link "Post a job" appear, and `/post` shows the price, the duration ("Listed for 30 days"), and a link to the payment URL. A Stripe test-mode link (a `buy.stripe.com` or `checkout.stripe.com` path that starts with `/test_`) shows a test-mode notice on `/post`.
+Enabling requires a payment link or a free listing link. After that, the nav item and the footer link "Post a job" appear. With a payment link, `/post` shows the price, the duration ("Listed for 30 days"), and a link to the payment URL. A Stripe test-mode link (a `buy.stripe.com` or `checkout.stripe.com` path that starts with `/test_`) shows a test-mode notice on `/post`.
 
 `/post/thanks` is the page visitors see after Stripe redirects them. It is `noindex`.
 
+## Free listings and featured upgrades
+
+Set Free Listing URL to an HTTPS form you control. Without a payment link, visitors only see the free option. Add a Stripe link to offer an optional featured upgrade. Review free submissions manually and publish accepted jobs in the admin. After verifying an upgrade payment, mark the listing as featured.
+
 ## Publish the job
 
-When a payment arrives, open the Stripe receipt and create the job in `/admin`:
+When a free submission arrives, review it and create the job manually in `/admin` with origin manual. When a payment arrives, open the Stripe receipt and create the job in `/admin`:
 
 1. Set Origin to `paid`.
 2. Put the Stripe payment id in Payment Reference.

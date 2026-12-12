@@ -48,12 +48,8 @@ export function BoardPagination({
   query: BoardQuery;
   totalPages: number;
 }) {
-  if (totalPages <= 1) {
-    return null;
-  }
-
-  const hrefOf = (target: number) =>
-    pageHref(
+  function hrefOf(target: number) {
+    return pageHref(
       target,
       query,
       options,
@@ -62,6 +58,23 @@ export function BoardPagination({
       archiveValue,
       archiveSearch
     );
+  }
+
+  return renderPagination({ hrefOf, page, totalPages });
+}
+
+export function renderPagination({
+  hrefOf,
+  page,
+  totalPages,
+}: {
+  hrefOf: (target: number) => string;
+  page: number;
+  totalPages: number;
+}) {
+  if (totalPages <= 1) {
+    return null;
+  }
 
   return (
     <nav
