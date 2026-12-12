@@ -38,6 +38,10 @@ vi.mock("@/lib/read", () => ({
   })),
 }));
 
+vi.mock("@/lib/seo/queries", () => ({
+  getSitemapJobs: async () => FIXTURE_JOBS,
+}));
+
 const FIXTURE_JOBS = [
   {
     applyHref: null,
@@ -72,7 +76,13 @@ const FIXTURE_JOBS = [
 
 const LEADING_SLASH = /^\//u;
 const siteUrl = "http://localhost:3000";
-const BOARD_PATHS = ["/jobs", "/companies", "/jobs/types", "/jobs/levels"];
+const BOARD_PATHS = [
+  "/browse",
+  "/jobs",
+  "/companies",
+  "/jobs/types",
+  "/jobs/levels",
+];
 
 function toPathParams(path: string): { path: string[] } {
   return {

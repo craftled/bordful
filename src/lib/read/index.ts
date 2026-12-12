@@ -1,6 +1,7 @@
 import config from "@payload-config";
 import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
+import { alertsReady } from "@/lib/alerts/config";
 
 import {
   queryBordfeedConnectionPublic,
@@ -102,8 +103,8 @@ export function getCompanyBySlug(slug: string) {
   );
 }
 
-export function getSiteSettings() {
-  return cachedRead(
+export async function getSiteSettings() {
+  const settings = await cachedRead(
     async () => {
       const payload = await getPayload({ config });
       return querySiteSettings(payload);
@@ -111,6 +112,11 @@ export function getSiteSettings() {
     ["getSiteSettings"],
     [READ_TAGS.siteSettings]
   );
+  // Evaluate runtime mail configuration outside the shared settings cache.
+  return {
+    ...settings,
+    alerts: { ...settings.alerts, enabled: alertsReady(settings).ready },
+  };
 }
 
 export function getBordfeedConnectionPublic() {

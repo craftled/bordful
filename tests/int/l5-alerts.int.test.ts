@@ -293,10 +293,10 @@ test("subscribe, confirm, digest, and unsubscribe", async () => {
   expect(pendingAgain.status).toBe("pending");
   expect(pendingAgain.consentSource).toBe(ALERT_CONSENT_SOURCE);
   expect(pendingAgain.consentText).toBe(ALERT_CONSENT_TEXT);
-  expect(new Date(pendingAgain.subscribedAt ?? 0).toISOString()).toBe(
+  expect(new Date(pendingAgain.pendingSubscribedAt ?? 0).toISOString()).toBe(
     resubscribeNow.toISOString()
   );
-  expect(pendingAgain.unsubscribedAt ?? null).toBeNull();
+  expect(pendingAgain.unsubscribedAt).toBe(unsubscribedAt.toISOString());
 
   const secondMessage = captured[1]?.message;
   if (!secondMessage) {
@@ -432,3 +432,86 @@ test("only stale pending signups are deleted", async () => {
   });
   expect(active.docs).toHaveLength(1);
 });
+
+test.each([true, false])(
+  "abandoned repeat signup preserves suppression and known consent (legacy=%s)",
+  async (legacy) => {
+    const settings = await querySiteSettings(payload);
+    const captured: CapturedEmail[] = [];
+    const deps = {
+      brand: emailBrand(settings, resolveServerUrl(), false),
+      fromEmail: "alerts@board.example",
+      fromName: settings.alerts.fromName,
+      secret: "local-test",
+      sender: recordingSender(captured),
+    };
+    const email = `repeat-${legacy}@example.com`;
+    const confirmedAt = "2024-01-02T00:00:00.000Z";
+    const unsubscribedAt = "2024-02-01T00:00:00.000Z";
+    const consentText = legacy ? null : "Original terms";
+    const { id } = await payload.create({
+      collection: "alert-subscribers",
+      overrideAccess: true,
+      data: {
+        email,
+        status: "unsubscribed",
+        confirmedAt,
+        consentText,
+        unsubscribedAt,
+        frequency: "weekly",
+      },
+    });
+    const read = () =>
+      payload.findByID({
+        collection: "alert-subscribers",
+        overrideAccess: true,
+        id,
+      });
+    const input = {
+      email,
+      frequency: "weekly" as const,
+      now: new Date(),
+      query: EMPTY_JOB_ALERT_QUERY,
+    };
+    await subscribeToAlerts(payload, input, deps);
+    expect(await read()).toMatchObject({
+      status: "pending",
+      confirmedAt,
+      consentText,
+      unsubscribedAt,
+      pendingConsentText: ALERT_CONSENT_TEXT,
+    });
+    const later = new Date(Date.now() + 9 * 86_400_000);
+    await deleteStalePendingSubscribers(payload, later);
+    expect(await read()).toMatchObject({
+      status: "unsubscribed",
+      confirmedAt,
+      consentText,
+      unsubscribedAt,
+      pendingConsentText: null,
+      pendingSubscribedAt: null,
+    });
+    const first = captured.at(0);
+    if (!first) {
+      throw new Error("Missing first confirmation");
+    }
+    expect(
+      await confirmSubscription(payload, tokenFrom(first.message), later)
+    ).toBe(false);
+    await subscribeToAlerts(payload, { ...input, now: later }, deps);
+    const second = captured.at(1);
+    if (!second) {
+      throw new Error("Missing second confirmation");
+    }
+    expect(
+      await confirmSubscription(payload, tokenFrom(second.message), later)
+    ).toBe(true);
+    expect(await read()).toMatchObject({
+      status: "active",
+      firstConfirmedAt: confirmedAt,
+      consentText: consentText ?? ALERT_CONSENT_TEXT,
+      consentConfirmedAt: legacy ? later.toISOString() : confirmedAt,
+      unsubscribedAt: null,
+    });
+  }
+);

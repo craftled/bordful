@@ -24,6 +24,7 @@ interface Row {
   email: string;
   frequency: string;
   id: number;
+  pendingSubscribedAt?: string | null;
   query: unknown;
   status: string;
   subscribedAt?: string | null;
@@ -227,7 +228,7 @@ function okSender(): AlertSender {
   return { send: () => Promise.resolve() };
 }
 
-test("resubscription preserves first confirmed consent and moves subscribedAt", async () => {
+test("resubscription preserves first confirmed consent and separates the pending attempt", async () => {
   const firstConfirmedAt = "2026-01-01T08:00:00.000Z";
   const payload = memoryPayload([
     {
@@ -256,8 +257,8 @@ test("resubscription preserves first confirmed consent and moves subscribedAt", 
   expect(payload.rows[0]?.consentSource).toBe("alerts-form");
   expect(payload.rows[0]?.consentText).toBe("First confirmed text.");
   expect(payload.rows[0]?.confirmedAt).toBe(firstConfirmedAt);
-  expect(payload.rows[0]?.subscribedAt).toBe(input.now.toISOString());
-  expect(payload.rows[0]?.unsubscribedAt).toBeNull();
+  expect(payload.rows[0]?.pendingSubscribedAt).toBe(input.now.toISOString());
+  expect(payload.rows[0]?.unsubscribedAt).toBe("2026-02-01T08:00:00.000Z");
 });
 
 test("confirmation clears unsubscribedAt and keeps the signup consent", async () => {

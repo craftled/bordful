@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { AppLink as Link } from "@/components/app-link";
+import { renderPagination } from "@/components/board/board-pagination";
 import { BoardShell } from "@/components/board/board-shell";
 import type { DiscoveryGroup } from "@/lib/board/discovery";
 import {
@@ -9,7 +10,13 @@ import {
   discoveryPath,
   discoveryTitles,
 } from "@/lib/board/discovery";
-import { buildCompanyPath, buildJobPath } from "@/lib/board/paths";
+import {
+  buildCompanyPath,
+  buildJobPath,
+  parsePathPage,
+} from "@/lib/board/paths";
+import { boardMarkdownAlternate } from "@/lib/docs/markdown-alternate";
+import { getSiteSettings } from "@/lib/read";
 import { getSitemapJobs } from "@/lib/seo/queries";
 
 interface Props {
@@ -17,19 +24,60 @@ interface Props {
 }
 const loadGroups = cache(async () => discoveryGroups(await getSitemapJobs()));
 
-async function resolvePage(params: Props["params"]) {
+function companiesFor(group: DiscoveryGroup) {
+  const companies = new Map<string, { name: string; count: number }>();
+  for (const job of group.jobs) {
+    if (!job.companySlug) {
+      continue;
+    }
+    const previous = companies.get(job.companySlug);
+    companies.set(job.companySlug, {
+      name: job.companyName,
+      count: (previous?.count ?? 0) + 1,
+    });
+  }
+  return [...companies];
+}
+
+function groupPath(group: DiscoveryGroup, page: number) {
+  const base = discoveryPath(group);
+  return page === 1 ? base : `${base}/page/${page}`;
+}
+
+const resolvePage = cache(async (params: Props["params"]) => {
   const { path = [] } = await params;
   const groups = await loadGroups();
   if (!path.length) {
     return {
       groups,
+      results: null,
       title: "Browse jobs",
       canonical: "/browse",
       indexable: groups.some((g) => g.indexable),
     };
   }
-  const group = groups.find((g) => g.kind === path[0] && g.slug === path[1]);
-  if (path.length !== 2 || !group) {
+  // Catch-all params can carry encoded segments on a production server.
+  const slug = path[1] ?? "";
+  const group = groups.find(
+    (g) =>
+      g.kind === path[0] &&
+      (g.slug === slug || encodeURIComponent(g.slug) === slug)
+  );
+  const paginated = path.length === 4 && path[2] === "page";
+  if (path.length !== 2 && !paginated) {
+    notFound();
+  }
+  const page = paginated ? parsePathPage(path[3] ?? "") : 1;
+  if (!(group && page) || (page === 1 && path.length !== 2)) {
+    notFound();
+  }
+  const { board } = await getSiteSettings();
+  const companies = group.kind === "hiring" ? companiesFor(group) : null;
+  const count = companies?.length ?? group.jobs.length;
+  const totalPages = Math.ceil(count / board.jobsPerPage);
+  const start = (page - 1) * board.jobsPerPage;
+  const end = start + board.jobsPerPage;
+  if (page > totalPages) {
     notFound();
   }
   const title =
@@ -37,19 +85,30 @@ async function resolvePage(params: Props["params"]) {
       ? `Companies hiring for ${group.label} roles`
       : `${group.label} jobs`;
   return {
-    group,
+    results: {
+      hrefOf: groupPath.bind(null, group),
+      group,
+      companies: companies?.slice(start, end),
+      jobs: companies ? [] : group.jobs.slice(start, end),
+      page,
+      totalPages,
+    },
     groups,
-    title,
-    canonical: discoveryPath(group),
+    title: page === 1 ? title : `${title} – Page ${page}`,
+    canonical: groupPath(group, page),
     indexable: group.indexable,
   };
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { title, canonical, indexable } = await resolvePage(params);
   return {
     title,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      types:
+        canonical === "/browse" ? boardMarkdownAlternate("/browse") : undefined,
+    },
     robots: { index: indexable, follow: true },
   };
 }
@@ -89,22 +148,15 @@ function Directory({ groups }: { groups: DiscoveryGroup[] }) {
   );
 }
 
-function Results({ group }: { group: DiscoveryGroup }) {
-  if (group.kind === "hiring") {
-    const companies = new Map<string, { name: string; count: number }>();
-    for (const job of group.jobs) {
-      if (!job.companySlug) {
-        continue;
-      }
-      const previous = companies.get(job.companySlug);
-      companies.set(job.companySlug, {
-        name: job.companyName,
-        count: (previous?.count ?? 0) + 1,
-      });
-    }
+type PageResults = NonNullable<
+  Awaited<ReturnType<typeof resolvePage>>["results"]
+>;
+
+function Results({ group, companies, jobs }: PageResults) {
+  if (companies) {
     return (
       <ul>
-        {[...companies].map(([slug, company]) => (
+        {companies.map(([slug, company]) => (
           <li key={slug}>
             <Link className={row} href={buildCompanyPath(slug)}>
               {company.name}
@@ -126,7 +178,7 @@ function Results({ group }: { group: DiscoveryGroup }) {
         </p>
       )}
       <ul>
-        {group.jobs.map((job) => (
+        {jobs.map((job) => (
           <li key={job.id}>
             <Link className={row} href={buildJobPath(job.slug)}>
               <span className="font-medium">{job.title}</span>
@@ -140,11 +192,11 @@ function Results({ group }: { group: DiscoveryGroup }) {
 }
 
 export default async function BrowsePage({ params }: Props) {
-  const { group, groups, title } = await resolvePage(params);
+  const { results, groups, title } = await resolvePage(params);
   return (
     <BoardShell fullBleed>
       <article className="mx-auto w-full max-w-[1104px] space-y-6 px-4 py-8">
-        {group ? (
+        {results ? (
           <Link
             className="text-muted-foreground text-sm hover:underline"
             href="/browse"
@@ -153,7 +205,14 @@ export default async function BrowsePage({ params }: Props) {
           </Link>
         ) : null}
         <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
-        {group ? <Results group={group} /> : <Directory groups={groups} />}
+        {results ? (
+          <>
+            <Results {...results} />
+            {renderPagination(results)}
+          </>
+        ) : (
+          <Directory groups={groups} />
+        )}
       </article>
     </BoardShell>
   );

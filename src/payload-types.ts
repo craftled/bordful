@@ -535,6 +535,10 @@ export interface AlertSubscriber {
   consentSource?: string | null;
   consentText?: string | null;
   firstConfirmedAt?: string | null;
+  consentConfirmedAt?: string | null;
+  pendingConsentSource?: string | null;
+  pendingConsentText?: string | null;
+  pendingSubscribedAt?: string | null;
   subscribedAt?: string | null;
   unsubscribedAt?: string | null;
   updatedAt: string;
@@ -976,6 +980,10 @@ export interface AlertSubscribersSelect<T extends boolean = true> {
   consentSource?: T;
   consentText?: T;
   firstConfirmedAt?: T;
+  consentConfirmedAt?: T;
+  pendingConsentSource?: T;
+  pendingConsentText?: T;
+  pendingSubscribedAt?: T;
   subscribedAt?: T;
   unsubscribedAt?: T;
   updatedAt?: T;

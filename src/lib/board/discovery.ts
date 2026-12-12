@@ -1,4 +1,4 @@
-import { slugifyTaxonomyValue } from "@/lib/board/paths";
+import { usdBounds } from "@/lib/board/filter";
 import { MIN_INDEXED_ARCHIVE_JOBS } from "@/lib/board/taxonomy";
 import type { JobListItem } from "@/lib/read/types";
 
@@ -17,6 +17,20 @@ export interface DiscoveryGroup {
 }
 
 const LEADING_DOT = /^\./u;
+// Keep every Unicode letter/number/mark (ASCII output is identical to the
+// a-z0-9 slugifier): non-ASCII skills must not collapse to empty/colliding
+// slugs. NFC so canonically-equivalent spellings share one route.
+const NON_SLUG_RE = /^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}]+$/gu;
+const SEPARATOR_RE = /[^\p{L}\p{N}\p{M}]+/gu;
+
+function slugifyDiscoveryValue(value: string): string {
+  return value
+    .normalize("NFC")
+    .trim()
+    .toLowerCase()
+    .replace(SEPARATOR_RE, "-")
+    .replace(NON_SLUG_RE, "");
+}
 const salaryBands = [
   [50_000, "Under $50k"],
   [100_000, "$50k to under $100k"],
@@ -26,9 +40,11 @@ const salaryBands = [
 ] as const;
 
 function salaryBand(job: JobListItem) {
-  const { salaryMinUsd: low, salaryMaxUsd: high } = job;
-  const amount =
-    low !== null && high !== null ? (low + high) / 2 : (low ?? high);
+  const bounds = usdBounds(job);
+  if (!bounds) {
+    return;
+  }
+  const amount = (bounds[0] + bounds[1]) / 2;
   if (!amount || amount <= 0) {
     return;
   }
@@ -36,7 +52,9 @@ function salaryBand(job: JobListItem) {
 }
 
 export function discoveryPath(group: DiscoveryGroup) {
-  return `/browse/${group.kind}/${group.slug}`;
+  // Percent-encode so non-ASCII slugs are valid URIs; Next decodes params
+  // before matching, and ASCII slugs are left byte-for-byte unchanged.
+  return `/browse/${group.kind}/${encodeURIComponent(group.slug)}`;
 }
 
 export function discoveryGroups(jobs: JobListItem[]): DiscoveryGroup[] {
@@ -48,7 +66,7 @@ export function discoveryGroups(jobs: JobListItem[]): DiscoveryGroup[] {
     const seen = new Set<string>();
     function add(kind: DiscoveryGroup["kind"], raw: string) {
       const label = raw.trim();
-      const slug = slugifyTaxonomyValue(
+      const slug = slugifyDiscoveryValue(
         label
           .replaceAll("+", " plus ")
           .replaceAll("#", " sharp ")

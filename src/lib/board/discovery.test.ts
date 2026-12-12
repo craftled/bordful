@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import type { JobListItem } from "@/lib/read/types";
 
-import { discoveryGroups } from "./discovery";
+import { discoveryGroups, discoveryPath } from "./discovery";
 
 function makeCard(
   overrides: Partial<JobListItem> & Pick<JobListItem, "slug" | "title">
@@ -140,6 +140,72 @@ test("salary groups follow the USD midpoint across each boundary", () => {
   expect(groupContaining(groups, "salary", "unpaid")).toBeUndefined();
 });
 
+test("salary groups convert manual USD and foreign salaries via usdBounds", () => {
+  const groups = discoveryGroups([
+    // Manual USD job: raw salary present but no pre-computed USD fields.
+    makeCard({
+      salaryCurrency: "USD",
+      salaryMax: 80_000,
+      salaryMin: 60_000,
+      slug: "manual-usd",
+      title: "Manual USD",
+    }),
+    // Foreign job: EUR 90k-100k has raw midpoint $95k (wrong band),
+    // but converted (1 EUR = 1.1 USD) midpoint is $104.5k -> $100k-$150k.
+    makeCard({
+      origin: "manual",
+      salaryCurrency: "EUR",
+      salaryMax: 100_000,
+      salaryMin: 90_000,
+      slug: "foreign-eur",
+      title: "Foreign EUR",
+    }),
+    // Foreign single-bound job: GBP 160k raw is $150k-$200k, but
+    // converted (1 GBP = 1.28 USD) $204.8k -> $200k and up.
+    makeCard({
+      salaryCurrency: "GBP",
+      salaryMax: null,
+      salaryMin: 160_000,
+      slug: "foreign-gbp-min",
+      title: "Foreign GBP min only",
+    }),
+    // Manual USD single-bound job.
+    makeCard({
+      salaryCurrency: "USD",
+      salaryMax: 40_000,
+      salaryMin: null,
+      slug: "manual-usd-max",
+      title: "Manual USD max only",
+    }),
+    // USD fields still take precedence over raw foreign amounts.
+    makeCard({
+      salaryCurrency: "EUR",
+      salaryMax: 999_000,
+      salaryMaxUsd: 90_000,
+      salaryMin: 900_000,
+      salaryMinUsd: 70_000,
+      slug: "usd-precedence",
+      title: "USD precedence",
+    }),
+  ]);
+  const salarySlug = (slug: string) =>
+    groupContaining(groups, "salary", slug)?.slug;
+
+  // $70k midpoint -> $50k to under $100k, same as usd-precedence ($80k).
+  expect(salarySlug("manual-usd")).toBe(salarySlug("usd-precedence"));
+  // EUR converted midpoint $104.5k, GBP min-only $204.8k, USD max-only $40k
+  // must each land in a different band from the $50k-$100k group and
+  // from one another.
+  const bands = [
+    salarySlug("manual-usd"),
+    salarySlug("foreign-eur"),
+    salarySlug("foreign-gbp-min"),
+    salarySlug("manual-usd-max"),
+  ];
+  expect(bands.every(Boolean)).toBe(true);
+  expect(new Set(bands).size).toBe(4);
+});
+
 test("hiring groups use card companies and add each job once", () => {
   const groups = discoveryGroups([
     makeCard({
@@ -221,4 +287,25 @@ test("empty and bare pools yield no groups", () => {
   expect(
     discoveryGroups([makeCard({ slug: "bare", title: "Bare job" })])
   ).toEqual([]);
+});
+
+test("Unicode skills retain distinct, round-trippable paths", () => {
+  const groups = discoveryGroups([
+    makeCard({
+      slug: "lang",
+      title: "Role",
+      skills: ["日本語", "Go 日本語", "Go", "Café", "Cafe\u0301"],
+    }),
+  ]);
+  expect(groups.map((g) => g.slug).sort()).toEqual([
+    "café",
+    "go",
+    "go-日本語",
+    "日本語",
+  ]);
+  for (const group of groups) {
+    expect(decodeURIComponent(discoveryPath(group))).toBe(
+      `/browse/skill/${group.slug}`
+    );
+  }
 });

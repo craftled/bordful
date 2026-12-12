@@ -49,6 +49,7 @@ export const STATIC_AGENT_PAGE_PATHS: readonly string[] = [
 // companies directories plus the four taxonomy indexes. Always rendered on
 // demand (never at build time): the build must not open the database.
 export const BOARD_AGENT_PAGE_PATHS: readonly string[] = [
+  "/browse",
   "/jobs",
   "/companies",
   ...AGENT_TAXONOMY_INDEX_PATHS,

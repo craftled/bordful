@@ -13,6 +13,11 @@ import {
   taxonomySubtitle,
 } from "@/components/board/taxonomy-index";
 import { companiesFromPool } from "@/lib/board/companies";
+import {
+  discoveryGroups,
+  discoveryPath,
+  discoveryTitles,
+} from "@/lib/board/discovery";
 import { filterBoard } from "@/lib/board/filter";
 import { formatLocation, formatSalary } from "@/lib/board/format";
 import type { TaxonomyKind } from "@/lib/board/paths";
@@ -40,6 +45,7 @@ import {
   TYPE_DESCRIPTION,
 } from "@/lib/read/taxonomy-stats";
 import type { JobListItem } from "@/lib/read/types";
+import { getSitemapJobs } from "@/lib/seo/queries";
 import {
   AGENT_TAXONOMY_INDEX_PATHS,
   llmsTxtDirective,
@@ -353,6 +359,32 @@ async function taxonomyPageMarkdown(
   return shell(TAXONOMY_INDEX_HEADING[kind], siteUrl, lines, subtitle);
 }
 
+// -- /browse -----------------------------------------------------------------------
+
+async function browsePageMarkdown(siteUrl: string): Promise<string> {
+  const groups = discoveryGroups(await getSitemapJobs());
+  if (groups.length === 0) {
+    return shell("Browse jobs", siteUrl, [
+      "There are no jobs to browse by skill, salary or role yet.",
+    ]);
+  }
+  const lines: string[] = [];
+  for (const [kind, title] of Object.entries(discoveryTitles)) {
+    const entries = groups.filter((group) => group.kind === kind);
+    if (entries.length === 0) {
+      continue;
+    }
+    lines.push(`## ${escapeInline(title)}`, "");
+    for (const group of entries) {
+      lines.push(
+        `- [${escapeInline(group.label)}](${siteUrl}${discoveryPath(group)}) ${group.jobs.length}`
+      );
+    }
+    lines.push("");
+  }
+  return shell("Browse jobs", siteUrl, lines);
+}
+
 // The markdown version of a board index page, or null for a path that is not
 // a board index.
 export async function boardPageMarkdown(
@@ -364,6 +396,9 @@ export async function boardPageMarkdown(
   }
   if (path === "/companies") {
     return await companiesPageMarkdown(siteUrl);
+  }
+  if (path === "/browse") {
+    return await browsePageMarkdown(siteUrl);
   }
   const kind = kindForIndex(path);
   if (kind === null) {
