@@ -1,7 +1,8 @@
 import { isMarketingEnabled } from "../../config/flags";
 
 // Old bordful.com URLs: the pre-rebuild marketing site, plus /pricing
-// since the pricing page was dropped. The demo.bordful.com host rule stays in vercel.json and is not listed here.
+// since the pricing page was dropped. The demo.bordful.com host rule lives in
+// demoHostRedirects and, for Vercel, also in vercel.json.
 export const legacyRedirects = [
   { destination: "/", source: "/blog", statusCode: 301 },
   { destination: "/", source: "/blog/:path*", statusCode: 301 },
@@ -37,4 +38,28 @@ export function legacyRedirectsFor(
   }
 
   return [...legacyRedirects];
+}
+
+// demo.bordful.com is an old host that now lands on the board. vercel.json
+// carries the same rule for Vercel; this one serves the self-hosted image.
+export function demoHostRedirects(
+  env: Partial<NodeJS.ProcessEnv> = process.env
+): {
+  destination: string;
+  has: { type: "host"; value: string }[];
+  permanent: true;
+  source: string;
+}[] {
+  if (!isMarketingEnabled(env)) {
+    return [];
+  }
+
+  return [
+    {
+      destination: "https://bordful.com/jobs",
+      has: [{ type: "host", value: "demo.bordful.com" }],
+      permanent: true,
+      source: "/:path*",
+    },
+  ];
 }

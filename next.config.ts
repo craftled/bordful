@@ -12,7 +12,10 @@ import {
   isSentryConfigured,
   sentryBuildOptions,
 } from "./src/lib/sentry/config";
-import { legacyRedirectsFor } from "./src/lib/seo/legacy-redirects";
+import {
+  demoHostRedirects,
+  legacyRedirectsFor,
+} from "./src/lib/seo/legacy-redirects";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
@@ -70,7 +73,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   env: {
-    BORDFUL_DOCS_UPDATED: JSON.stringify(docsUpdatedDates()),
+    // The Docker build has no git history, so scripts/docs-updated.mjs fills
+    // BORDFUL_DOCS_UPDATED there. Everywhere else it is read from git.
+    BORDFUL_DOCS_UPDATED:
+      process.env.BORDFUL_DOCS_UPDATED || JSON.stringify(docsUpdatedDates()),
   },
   experimental: {
     globalNotFound: true,
@@ -121,10 +127,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The self-hosted Docker image sets BORDFUL_STANDALONE=1. Vercel and local
+  // builds keep the default output.
+  output: process.env.BORDFUL_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
   reactStrictMode: true,
   async redirects() {
-    return legacyRedirectsFor().map((redirect) => ({ ...redirect }));
+    return [
+      ...legacyRedirectsFor().map((redirect) => ({ ...redirect })),
+      ...demoHostRedirects(),
+    ];
   },
   // `bun run typecheck` runs in CI and in `bun run check`. Running tsc again
   // inside `next build` added about nine seconds to every Vercel deploy.

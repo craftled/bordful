@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "vitest";
 
-import { legacyRedirects, legacyRedirectsFor } from "./legacy-redirects";
+import {
+  demoHostRedirects,
+  legacyRedirects,
+  legacyRedirectsFor,
+} from "./legacy-redirects";
 
 test("retired marketing URLs redirect with 301", () => {
   expect(legacyRedirects).toEqual([
@@ -57,4 +61,16 @@ test("the demo.bordful.com host rule stays in vercel.json", () => {
       statusCode: 301,
     },
   ]);
+});
+
+test("demoHostRedirects sends demo.bordful.com to the board, marketing only", () => {
+  expect(demoHostRedirects({ BORDFUL_MARKETING: "true" })).toEqual([
+    {
+      destination: "https://bordful.com/jobs",
+      has: [{ type: "host", value: "demo.bordful.com" }],
+      permanent: true,
+      source: "/:path*",
+    },
+  ]);
+  expect(demoHostRedirects({})).toEqual([]);
 });
