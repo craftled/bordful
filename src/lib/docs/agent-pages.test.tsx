@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { TAXONOMY_INDEX_PATH } from "@/components/board/taxonomy-tabs";
 import { LlmsTxtPointer } from "@/components/llms-txt-pointer";
+import { AgentReadiness } from "@/components/marketing/agent-readiness";
 import { AlternativeView } from "@/components/marketing/alternatives/alternative-page";
 import { AlternativesHub } from "@/components/marketing/alternatives/alternatives-hub";
 import {
@@ -209,8 +210,7 @@ function pageHeadings(html: string): string[] {
   ];
 }
 
-// A markdown link, where the URL may wrap parts in one level of parentheses
-// (the Vercel clone link does). Links reduce to their labels.
+// Markdown links may contain one level of parentheses in their URLs.
 const MD_LINK = /\[(?<label>[^\]]+)\]\((?<url>[^()]*(?:\([^)]*\)[^()]*)*)\)/gu;
 
 // Both patterns need the m flag: ^ and $ must match each line, not just
@@ -276,6 +276,7 @@ test("the home markdown matches the rendered sections", () => {
     render(<Walkthrough />).container.innerHTML,
     render(<Timeline />).container.innerHTML,
     render(<Bento />).container.innerHTML,
+    render(<AgentReadiness />).container.innerHTML,
     render(<Faq />).container.innerHTML,
     render(<FinalCta />).container.innerHTML,
   ].join("\n");

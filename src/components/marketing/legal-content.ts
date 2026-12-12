@@ -47,7 +47,7 @@ export const ABOUT_CONTENT: AboutContent = {
   ],
   paragraphs: [
     [
-      "Bordful is an open-source job board template. Deploy it and a board with real sample jobs from Bordfeed is live in about two minutes. From there you can connect your own Bordfeed feed, post jobs through a Stripe payment link, and send email alerts with Resend.",
+      "Bordful is an open-source job board template. Self-host it with Docker, Postgres, and persistent storage for uploaded media. Optional sample jobs are available from Bordfeed. You can connect your own Bordfeed feed, post jobs through a Stripe payment link, and send email alerts with Resend.",
     ],
     [
       "The board also publishes RSS, Atom and JSON feeds, and each public job can carry JobPosting JSON-LD.",
@@ -67,7 +67,7 @@ export const ABOUT_CONTENT: AboutContent = {
     {
       title: "Bordfeed",
       parts: [
-        "Bordfeed powers the jobs: the sample set on a fresh board, and the feed you connect when you want ongoing listings. ",
+        "Bordfeed can supply optional sample jobs and the feed you connect when you want ongoing listings. ",
         { href: BORDFEED_ABOUT_URL, label: "Bordfeed" },
       ],
     },
@@ -127,7 +127,7 @@ export const PRIVACY_CONTENT: LegalPageContent = {
         ],
       ],
       bullets: [
-        ["Vercel: hosting"],
+        ["Your chosen host and infrastructure"],
         ["Bordfeed: jobs feed and Connect Bordfeed (if connected)"],
         ["Resend: job alert emails (if enabled)"],
         ["Stripe: Post a Job payments (if enabled)"],

@@ -1,11 +1,7 @@
-/* Colors come from the shared Paper tokens in globals.css. The marketing site
-   is Bordful's own brand, so it pins its palette (light here, dark below),
-   ignores a board's custom theme, and uses Paper's marketing values: a
-   lighter page, 8% hairlines and a faint tone for the second heading line.
-   .marketing-dark pins the dark palette on the bands that stay dark in both
-   themes (the paid-posts card and the closing CTA). */
+/* Marketing pins its own palette so board settings cannot change the brand.
+   .marketing-dark keeps selected bands dark in both themes. */
 .bordful-marketing {
-  --background: #fafaf9;
+  --background: #ffffff;
   --foreground: #111111;
   --card: #ffffff;
   --card-foreground: #111111;
@@ -17,30 +13,52 @@
   --accent: #f0f0ef;
   --accent-foreground: #111111;
   --border: rgb(0 0 0 / 8%);
-  --line: rgb(0 0 0 / 8%);
+  --line: rgb(0 0 0 / 6%);
   --line-strong: rgb(0 0 0 / 8%);
   --tag: rgb(0 0 0 / 5%);
   --text-subtle: #6b6b6b;
   /* Faint is for large headings only: it clears 3:1, not 4.5:1. */
   --text-faint: #8f8f8f;
-  --wash-from: #ffffff;
-  --wash-via: #f1f1ef;
-  --wash-to: #e7e7e4;
+  --wash-blue: #a4d3ff;
+  --wash-teal: #a8eee7;
+  --wash-light: rgb(255 255 255 / 62%);
   --window: #f4f4f3;
   --window-dot: rgb(0 0 0 / 14%);
   --panel: #f2f2f0;
-  --shot-ring: rgb(0 0 0 / 10%);
-  --shot-shadow: rgb(0 0 0 / 35%);
-  --kbd-on-primary: rgb(255 255 255 / 18%);
   --kbd-on-outline: rgb(0 0 0 / 6%);
   --ring: #111111;
   --band: #0e0e0e;
   --band-glow: #262626;
   --inverse-card: #0e0e0e;
   --radius: 0.5rem;
-  /* Site settings may pick a different board font; marketing stays on Geist. */
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-optical-sizing: auto;
+  font-feature-settings: "ss03";
+  line-height: 1.5rem;
+  letter-spacing: normal;
+}
+
+/* Resolve theme-dependent shadows again on permanently dark panels. */
+.bordful-marketing,
+.bordful-marketing .marketing-dark {
+  --shadow-button:
+    0 0 1px rgb(0 0 0 / 8%), 0 1px 1px rgb(0 0 0 / 7%),
+    0 3px 2px rgb(0 0 0 / 4%), 0 5px 2px rgb(0 0 0 / 1%);
+  --shadow-control:
+    inset 0 0 0 1px rgb(255 255 255 / 3%), inset 0 1px 0 rgb(255 255 255 / 4%),
+    0 0 0 1px light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 60%)),
+    0 4px 4px light-dark(rgb(0 0 0 / 3%), rgb(0 0 0 / 10%));
+  --shadow-panel: 0 12px 32px light-dark(rgb(8 9 10 / 12%), rgb(8 9 10 / 70%));
+  --shadow-frame: 0 12px 64px light-dark(rgb(8 9 10 / 16%), rgb(8 9 10 / 85%));
+}
+
+.bordful-marketing :is(pre, code, kbd, samp) {
+  font-family: inherit;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -57,20 +75,17 @@
     --accent: rgb(255 255 255 / 5%);
     --accent-foreground: #ededed;
     --border: rgb(255 255 255 / 8%);
-    --line: rgb(255 255 255 / 8%);
+    --line: rgb(255 255 255 / 5%);
     --line-strong: rgb(255 255 255 / 8%);
     --tag: rgb(255 255 255 / 7%);
     --text-subtle: #8f8f8f;
     --text-faint: #686868;
-    --wash-from: #1f1f1f;
-    --wash-via: #121212;
-    --wash-to: #0b0b0b;
+    --wash-blue: #123862;
+    --wash-teal: #0c403e;
+    --wash-light: rgb(121 207 255 / 20%);
     --window: #1a1a1a;
     --window-dot: rgb(255 255 255 / 14%);
     --panel: #141414;
-    --shot-ring: rgb(255 255 255 / 8%);
-    --shot-shadow: rgb(0 0 0 / 80%);
-    --kbd-on-primary: rgb(0 0 0 / 10%);
     --kbd-on-outline: rgb(255 255 255 / 10%);
     --ring: #ededed;
     --band: #151515;
@@ -92,20 +107,17 @@
   --accent: rgb(255 255 255 / 5%);
   --accent-foreground: #ededed;
   --border: rgb(255 255 255 / 8%);
-  --line: rgb(255 255 255 / 8%);
+  --line: rgb(255 255 255 / 5%);
   --line-strong: rgb(255 255 255 / 8%);
   --tag: rgb(255 255 255 / 7%);
   --text-subtle: #8f8f8f;
   --text-faint: #686868;
-  --wash-from: #1f1f1f;
-  --wash-via: #121212;
-  --wash-to: #0b0b0b;
+  --wash-blue: #123862;
+  --wash-teal: #0c403e;
+  --wash-light: rgb(121 207 255 / 20%);
   --window: #1a1a1a;
   --window-dot: rgb(255 255 255 / 14%);
   --panel: #141414;
-  --shot-ring: rgb(255 255 255 / 8%);
-  --shot-shadow: rgb(0 0 0 / 80%);
-  --kbd-on-primary: rgb(0 0 0 / 10%);
   --kbd-on-outline: rgb(255 255 255 / 10%);
   --ring: #ededed;
   --band: #151515;
@@ -128,22 +140,20 @@
   --accent: rgb(255 255 255 / 5%);
   --accent-foreground: #ededed;
   --border: rgb(255 255 255 / 8%);
-  --line: rgb(255 255 255 / 8%);
+  --line: rgb(255 255 255 / 5%);
   --line-strong: rgb(255 255 255 / 8%);
   --tag: rgb(255 255 255 / 7%);
   --text-subtle: #8f8f8f;
   --text-faint: #686868;
-  --wash-from: #1f1f1f;
-  --wash-via: #121212;
-  --wash-to: #0b0b0b;
+  --wash-blue: #123862;
+  --wash-teal: #0c403e;
+  --wash-light: rgb(121 207 255 / 20%);
   --window: #1a1a1a;
   --window-dot: rgb(255 255 255 / 14%);
   --panel: #141414;
-  --shot-ring: rgb(255 255 255 / 8%);
-  --shot-shadow: rgb(0 0 0 / 80%);
-  --kbd-on-primary: rgb(0 0 0 / 10%);
   --kbd-on-outline: rgb(255 255 255 / 10%);
   --ring: #ededed;
+  color-scheme: dark;
 }
 
 .bordful-marketing summary {
@@ -170,14 +180,42 @@
   outline-color: var(--ring);
 }
 
-/* Product shot backdrop: Paper's top-lit radial wash. */
+.marketing-deploy {
+  --primary: #096aff;
+  --primary-foreground: #fff;
+}
+
+.marketing-deploy:hover {
+  --primary: #0058e5;
+  background-color: var(--primary);
+}
+
 .marketing-shot {
-  background-image: radial-gradient(
-    ellipse 120% 90% at 50% 0% in oklab,
-    var(--wash-from) 0%,
-    var(--wash-via) 50%,
-    var(--wash-to) 100%
-  );
+  background-image:
+    radial-gradient(
+      ellipse 52% 65% at 48% 0% in oklab,
+      var(--wash-light),
+      transparent
+    ),
+    linear-gradient(
+      132deg in oklab,
+      transparent 4%,
+      var(--wash-light) 10%,
+      transparent 13%
+    ),
+    linear-gradient(
+      113deg in oklab,
+      transparent 25%,
+      var(--wash-light) 37%,
+      transparent 53%
+    ),
+    radial-gradient(
+      ellipse at 98% 20% in oklab,
+      var(--wash-light),
+      transparent 38%
+    ),
+    linear-gradient(170deg in oklab, var(--wash-blue) 10%, var(--wash-teal) 96%);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 /* Final CTA backdrop: Paper's lower-right glow on the dark band. */
@@ -187,4 +225,27 @@
     var(--band-glow) 0%,
     var(--band) 60%
   );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:not(:hover, :focus-visible) > .demo-cursor {
+    transform-origin: 60% 65%;
+    animation: demo-cursor-wiggle 6s ease-in-out 2s infinite;
+  }
+}
+
+@keyframes demo-cursor-wiggle {
+  2% {
+    transform: rotate(-9deg);
+  }
+  4% {
+    transform: rotate(6deg);
+  }
+  6% {
+    transform: rotate(-3deg);
+  }
+  8%,
+  100% {
+    transform: none;
+  }
 }

@@ -49,7 +49,7 @@ export const wpJobManager = defineAlternative({
       sources: ["bordful-readme"],
     },
     {
-      text: "You do not want an empty board on launch day. A fresh deploy shows sample jobs, and you can connect a Bordfeed feed later.",
+      text: "You want to try sample jobs before deciding whether to connect a Bordfeed feed.",
       sources: ["bordful-bordfeed"],
     },
     {
@@ -59,7 +59,7 @@ export const wpJobManager = defineAlternative({
   ],
   limits: [
     {
-      text: "You need hosting and some developer skill: Bun, Node.js 26 and Postgres 17, or the Vercel and Neon deploy button.",
+      text: "You need a server and some experience with Docker, backups and software updates.",
       sources: ["bordful-readme", "bordful-deploy"],
     },
     {
@@ -98,7 +98,7 @@ export const wpJobManager = defineAlternative({
         sources: ["wporg"],
       },
       bordful: {
-        text: "A Next.js app with Postgres on your own accounts. The Deploy button sets up Vercel, Neon Postgres and Vercel Blob.",
+        text: "A Next.js app you self-host with Postgres. The Docker image stores uploads in the local media directory, which needs persistent storage.",
         sources: ["bordful-readme", "bordful-deploy"],
       },
     },
@@ -131,7 +131,7 @@ export const wpJobManager = defineAlternative({
         sources: ["wpjm-github"],
       },
       bordful: {
-        text: "Sample jobs on a fresh board, then an optional Bordfeed feed (Bordfeed sells its own plans) or jobs you add.",
+        text: "Publish jobs yourself, try sample jobs or connect a paid Bordfeed feed.",
         sources: ["bordful-bordfeed", "bordful-faq"],
       },
     },
@@ -212,7 +212,7 @@ export const wpJobManager = defineAlternative({
         sources: ["wporg"],
       },
       bordful: {
-        text: "Your host and any service you turn on, such as Neon, Vercel or a Bordfeed plan.",
+        text: "Your host and any service you turn on, such as a managed Postgres provider or a Bordfeed plan.",
         sources: ["bordful-faq", "bordful-deploy"],
       },
     },
@@ -296,7 +296,7 @@ export const wpJobManager = defineAlternative({
     {
       question: "Do I need to code to run Bordful?",
       answer:
-        "Some. The Deploy button sets up Vercel, Neon Postgres and Vercel Blob for you, but updates and changes happen in a Git repository.",
+        "Some. You build and host the Docker image, provide Postgres and persistent media storage, and make updates from your Git repository.",
       sources: ["bordful-deploy"],
     },
   ],
@@ -375,22 +375,22 @@ export const wpJobManager = defineAlternative({
       id: "bordful-readme",
       title: "Bordful README",
       url: "https://github.com/craftled/bordful",
-      fact: "Next.js, Payload and Postgres. JobPosting JSON-LD, sitemap, sample jobs from Bordfeed. Needs Bun, Node.js 26 and Postgres 17. Payload 4 is a pinned beta. MIT license.",
-      checkedOn: "2026-11-16",
+      fact: "Next.js, Payload and Postgres. JobPosting JSON-LD, sitemap, optional Bordfeed sample jobs. Docker Compose runs the app and Postgres 17. Payload 4 is a pinned beta. MIT license.",
+      checkedOn: "2026-12-12",
     },
     {
       id: "bordful-deploy",
       title: "Bordful deploy docs",
       url: "https://bordful.com/docs/deploy",
-      fact: "The Deploy button sets up Vercel with Neon Postgres and Vercel Blob.",
-      checkedOn: "2026-11-16",
+      fact: "Self-host with Docker and Postgres. Uploaded media uses local storage that must persist across restarts.",
+      checkedOn: "2026-12-12",
     },
     {
       id: "bordful-bordfeed",
       title: "Bordful Bordfeed docs",
       url: "https://bordful.com/docs/bordfeed",
-      fact: "A fresh board shows sample jobs. Connect Bordfeed for a feed of jobs.",
-      checkedOn: "2026-11-16",
+      fact: "Sample jobs and ongoing imports from Bordfeed are optional.",
+      checkedOn: "2026-12-12",
     },
     {
       id: "bordful-post-a-job",

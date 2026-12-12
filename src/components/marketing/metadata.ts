@@ -6,7 +6,7 @@ import { BORDFUL_ICONS } from "@/lib/seo/icons";
 
 import { MARKETING_DESCRIPTION } from "./site";
 
-const title = "Bordful: open-source job board template";
+const title = "Bordful | Free and Open Source Job Board Software";
 
 const image = {
   alt: title,

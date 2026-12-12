@@ -1,46 +1,40 @@
 export interface ChangelogEntry {
-  bullets: readonly string[];
   date: string | null;
-  href?: string;
+  link?: { href: string; label: string };
+  paragraphs: readonly string[];
+  preview?: boolean;
   title: string;
   version: string;
 }
 
 export function changelogDateLabel(entry: ChangelogEntry): string {
-  if (entry.date) {
-    return entry.date;
-  }
-
-  return "Legacy";
+  return entry.date
+    ? new Intl.DateTimeFormat("en-US", {
+        dateStyle: "long",
+        timeZone: "UTC",
+      }).format(new Date(entry.date))
+    : "Legacy";
 }
-
-// The /changelog page header. Shared with the agent markdown version of the
-// page (src/lib/docs/agent-pages.ts).
-export const CHANGELOG_PAGE_HEADER = {
-  description: "Releases of the open-source template.",
-  eyebrow: "Changelog",
-  heading: ["What changed", "in Bordful."],
-} as const;
 
 export const changelogEntries: readonly ChangelogEntry[] = [
   {
-    bullets: [
-      "Payload 4 and Postgres.",
-      "Sample jobs from Bordfeed on a fresh deploy, and Connect Bordfeed for your own feed.",
-      "Post a Job through a Stripe payment link.",
-      "Email job alerts through Resend, weekly or daily.",
-      "RSS, Atom and JSON feeds, and JobPosting JSON-LD.",
-      "Deploy to Vercel.",
-      "Runs on Node.js 26 LTS.",
+    paragraphs: [
+      "Bordful 1.0 runs on Payload 4, Postgres and Node.js 26 LTS. The original release included a Vercel deployment button and sample jobs from Bordfeed.",
+      "Connect your own Bordfeed feed or let employers pay to post through a Stripe payment link. You review each listing before it goes live.",
+      "Job seekers can subscribe to daily or weekly emails through Resend, or follow the board through RSS, Atom or JSON Feed. Each job page includes JobPosting structured data.",
     ],
+    preview: true,
     date: "2026-11-03",
-    title: "1.0.0",
+    title: "Bordful 1.0",
     version: "1.0.0",
   },
   {
-    bullets: ["The previous edition stays on the airtable branch."],
+    paragraphs: ["The previous edition stays on the airtable branch."],
     date: null,
-    href: "https://github.com/craftled/bordful/tree/airtable",
+    link: {
+      href: "https://github.com/craftled/bordful/tree/airtable",
+      label: "View the branch on GitHub ↗",
+    },
     title: "0.x (Airtable edition)",
     version: "0.x",
   },

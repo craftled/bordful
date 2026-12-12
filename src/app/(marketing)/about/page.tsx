@@ -25,7 +25,7 @@ export const metadata: Metadata = marketingPageMetadata({
 function AboutCard({ card }: { card: (typeof cards)[number] }) {
   return (
     <section
-      className="bg-card ring-line flex flex-col gap-2 rounded-[14px] p-[22px] ring-1"
+      className="bg-card ring-line flex flex-col gap-2 rounded-xl p-[22px] ring-1"
       key={card.title}
     >
       <h2 className="text-foreground text-[16px] leading-5 font-medium">

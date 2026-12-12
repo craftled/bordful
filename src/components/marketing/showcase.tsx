@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { AppLink as Link } from "@/components/app-link";
 
-import { Button } from "@/components/ui/button";
+import { marketingButton } from "@/components/marketing/button-styles";
 import { cn } from "@/lib/utils";
 import { Container } from "./container";
 import { MarketingCta } from "./marketing-cta";
@@ -28,7 +28,7 @@ const DARK_IMAGES: Record<string, string> = {
 };
 
 const thumbClass =
-  "bg-surface-sub ring-line h-[150px] w-full rounded-lg object-cover object-top ring-1";
+  "bg-surface-sub ring-line h-[150px] w-full rounded-sm object-cover object-top ring-1";
 
 function ShowcaseCard({
   entry,
@@ -42,7 +42,7 @@ function ShowcaseCard({
 
   return (
     <a
-      className="group bg-card flex flex-col gap-2.5 rounded-[14px] p-4 ring-1 ring-(--shot-ring) ring-inset md:rounded-xl md:p-5"
+      className="group bg-card ring-line-strong flex flex-col gap-2.5 rounded-xl p-4 ring-1 ring-inset md:p-5"
       href={entry.url}
       rel="noopener noreferrer"
       target="_blank"
@@ -127,9 +127,12 @@ export function Showcase({
               title={SHOWCASE_SECTION_HEADER.heading[0]}
               titleMuted={SHOWCASE_SECTION_HEADER.heading[1]}
             />
-            <Button asChild className="self-start shadow-xs" variant="outline">
-              <Link href="/showcase">{SHOWCASE_SECTION_HEADER.link}</Link>
-            </Button>
+            <Link
+              className={marketingButton("outline", "self-start")}
+              href="/showcase"
+            >
+              {SHOWCASE_SECTION_HEADER.link}
+            </Link>
           </div>
           <div className="w-full md:max-w-[520px]">
             <ShowcaseCard entry={SHOWCASE_DEMO} headingLevel="h3" />

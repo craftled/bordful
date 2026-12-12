@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { MARKETING_BUTTON, marketingButton } from "./button-styles";
 
 // The AI links shared by every docs page. Pure so it is unit tested: the
 // prompt points the assistant at the page's markdown URL.
@@ -26,8 +26,7 @@ const COPIED_MESSAGE = "Copied page as Markdown.";
 const COPY_FAILED_MESSAGE = "Could not copy. Open the Markdown page instead.";
 const RESET_MS = 1500;
 
-const LINK_CLASS =
-  "aria-invalid:border-destructive aria-invalid:ring-destructive/20 inline-flex shrink-0 items-center justify-center gap-[7px] rounded-lg text-[13px] leading-4 font-medium whitespace-nowrap transition-colors outline-none focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_3.5px_var(--primary)] disabled:pointer-events-none disabled:opacity-[0.45] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-line-strong bg-card hover:bg-surface-sub border text-foreground h-11 px-3.5 md:h-8";
+const LINK_CLASS = marketingButton("outline");
 
 // Copy the page's markdown through a same-origin fetch, so Safari keeps the
 // user gesture (ClipboardItem) and every other browser falls back to
@@ -111,7 +110,7 @@ export function DocsPageActions({
         // No aria-label: the visible "Copy as Markdown" text is the
         // accessible name (voice control speaks what is on screen), and it
         // flips to "Copied" with the status announcement below.
-        className={cn(LINK_CLASS, "gap-[7px] px-3.5")}
+        className={MARKETING_BUTTON}
         onClick={onCopy}
         type="button"
         variant="outline"

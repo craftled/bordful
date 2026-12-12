@@ -12,7 +12,7 @@ function itemClass(active: boolean): string {
   return cn(
     "flex h-7 items-center rounded-md px-2 text-[13px] leading-[19px]",
     active
-      ? "bg-card text-foreground font-medium shadow-[0_0_0_1px_rgb(0_0_0/6%),0_1px_2px_rgb(0_0_0/5%)] dark:shadow-[0_0_0_1px_rgb(255_255_255/8%)]"
+      ? "bg-card text-foreground font-medium shadow-(--shadow-control)"
       : "text-muted-foreground hover:text-foreground"
   );
 }
@@ -90,7 +90,7 @@ export function DocsSidebar({
 const mobileSummary =
   "bg-card ring-line-strong text-foreground flex h-9 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 text-[13px] leading-[18px] ring-1 ring-inset [&::-webkit-details-marker]:hidden";
 const mobilePanel =
-  "bg-card ring-line-strong absolute top-10 z-20 flex max-h-[60vh] min-w-full flex-col gap-0.5 overflow-y-auto rounded-lg p-1.5 shadow-lg ring-1";
+  "bg-card ring-line-strong absolute top-10 z-20 flex max-h-[60vh] min-w-full flex-col gap-0.5 overflow-y-auto rounded-lg p-1.5 shadow-(--shadow-panel) ring-1";
 
 function MobileChevron() {
   return (
@@ -248,7 +248,7 @@ export function DocsPager({
   previous?: { href: string; label: string };
 }) {
   const card =
-    "ring-line-strong hover:bg-card flex w-full flex-col gap-0.5 rounded-[10px] px-3.5 py-3 ring-1 ring-inset sm:w-[300px]";
+    "ring-line-strong hover:bg-card flex w-full flex-col gap-0.5 rounded-xl px-3.5 py-3 ring-1 ring-inset sm:w-[300px]";
 
   return (
     <div

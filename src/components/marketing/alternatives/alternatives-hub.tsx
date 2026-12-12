@@ -1,13 +1,11 @@
 import { AppLink as Link } from "@/components/app-link";
-
+import { marketingButton } from "@/components/marketing/button-styles";
 import { Container } from "@/components/marketing/container";
 import { DEPLOY_URL } from "@/components/marketing/links";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
-import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { GITHUB_URL } from "@/components/marketing/site";
-import { Button } from "@/components/ui/button";
 
 import { Breadcrumb } from "./breadcrumb";
 import {
@@ -66,22 +64,19 @@ export function AlternativesHub() {
                     , checked {formatCheckedOn(source.checkedOn)}.
                   </p>
                 ))}
-              <Button
-                asChild
-                className="h-10 px-3.5 text-[14px]"
-                variant="outline"
+              <Link
+                className={marketingButton("outline")}
+                href={`/alternatives/${page.slug}`}
               >
-                <Link href={`/alternatives/${page.slug}`}>
-                  {page.hub.linkLabel}
-                </Link>
-              </Button>
+                {page.hub.linkLabel}
+              </Link>
             </article>
           ))}
         </Container>
       </Section>
       <MarketingCta
         actions={[
-          { external: true, href: DEPLOY_URL, label: "Deploy to Vercel" },
+          { href: DEPLOY_URL, label: "Self-hosting guide" },
           {
             external: true,
             href: GITHUB_URL,
@@ -92,7 +87,6 @@ export function AlternativesHub() {
         title={ALTERNATIVES_HUB_CTA.title}
         titleMuted={ALTERNATIVES_HUB_CTA.titleMuted}
       />
-      <MarketingSlimFooter />
     </>
   );
 }

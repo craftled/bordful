@@ -54,7 +54,7 @@ export function DocsSectionNav({
           variant === "docs" ? "top-20 gap-2.5" : "top-24 gap-1.5"
         )}
       >
-        <p className="text-subtle font-mono text-[11px] leading-[14px] font-medium tracking-[0.04em] uppercase">
+        <p className="text-subtle text-[0.6875rem] leading-[1.4] font-semibold tracking-[0.06em] uppercase">
           On this page
         </p>
         <ul className={cn("flex flex-col", variant === "page" && "pt-2")}>

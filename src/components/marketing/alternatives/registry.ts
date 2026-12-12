@@ -16,7 +16,7 @@ export const ALTERNATIVES_HUB = {
     titleMuted: "compared fairly.",
   },
   intro:
-    "Bordful is a free, MIT-licensed job board template on Next.js, Payload and Postgres. You host it, you own the code and the data, and a fresh deploy starts with sample jobs. Each comparison says when the other tool is the better choice and cites a source and a check date for every fact.",
+    "Bordful is a free, MIT-licensed job board template on Next.js, Payload and Postgres. You host it, you own the code and the data, and you can optionally seed sample jobs. Each comparison says when the other tool is the better choice and cites a source and a check date for every fact.",
 } as const;
 
 // The closing CTA bands and the shared section labels of the alternative
@@ -24,14 +24,14 @@ export const ALTERNATIVES_HUB = {
 // (src/lib/docs/agent-pages.ts) render the same strings.
 export const ALTERNATIVES_HUB_CTA = {
   description:
-    "Deploy the free template. The code is yours under the MIT license.",
+    "Run the free template on infrastructure you control. The code is yours under the MIT license.",
   title: "Ready to own",
   titleMuted: "your job board?",
 } as const;
 
 export const ALTERNATIVES_PAGE_CTA = {
   description:
-    "Deploy the free template. The code is yours under the MIT license.",
+    "Run the free template on infrastructure you control. The code is yours under the MIT license.",
   title: "Want a job board",
   titleMuted: "you fully own?",
 } as const;

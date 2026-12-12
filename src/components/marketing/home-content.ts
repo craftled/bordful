@@ -2,45 +2,33 @@
 // agent-readable markdown version of the page (src/lib/docs/agent-pages.ts),
 // so the React page and the generated markdown cannot drift.
 
+import { GITHUB_URL, HERO_DESCRIPTION } from "./site";
+
 export const HOME_HERO = {
-  badge: {
-    desktop: "Now on Payload and Postgres",
-    phone: "New · Payload and Postgres",
-  },
-  heading: ["The job board you own.", "Live in two minutes."],
-  lede: "An open-source template that deploys with real jobs already listed. Brand it, take paid posts and send alerts on your own domain.",
+  heading: ["The job board you own.", "No monthly platform fees."],
+  lede: HERO_DESCRIPTION,
+  licenseUrl: `${GITHUB_URL}/blob/main/LICENSE`,
   links: {
-    deploy: "Deploy to Vercel",
-    demo: "Live demo",
+    deploy: "Self-host Bordful",
+    demo: "Demo",
+    docs: "Read docs like a human",
   },
   release: "1.0",
 } as const;
 
-export const HOME_STACK_TAGS = [
-  "MIT",
-  "Next.js",
-  "Payload",
-  "Postgres",
-] as const;
-
-// The pieces the 1.0 template is built on or wires up. Payload, Stripe and
-// Resend have no logo file in this repo, so they get a lettermark.
 export const HOME_TECH_STACK = {
-  heading: "Built with a modern stack",
+  heading:
+    "Built on proven open-source software, with Stripe for payments and Resend for email.",
   builtOnLabel: "Built on",
   items: [
-    { invert: true, name: "Next.js", src: "/marketing/logos/nextjs.svg" },
-    { invert: false, name: "Payload", src: null },
-    { invert: false, name: "Postgres", src: "/marketing/logos/postgresql.svg" },
-    { invert: true, name: "Vercel", src: "/marketing/logos/vercel.svg" },
-    {
-      invert: true,
-      name: "Tailwind CSS",
-      src: "/marketing/logos/tailwindcss.svg",
-    },
-    { invert: true, name: "shadcn/ui", src: "/marketing/logos/shadcn.svg" },
-    { invert: false, name: "Stripe", src: null },
-    { invert: false, name: "Resend", src: null },
+    { name: "Next.js", src: "/marketing/logos/nextjs.svg" },
+    { name: "Payload", src: "/marketing/logos/payloadcms.svg" },
+    { name: "Postgres", src: "/marketing/logos/postgresql.svg" },
+    { name: "Docker", src: "/marketing/logos/docker.svg" },
+    { name: "Tailwind CSS", src: "/marketing/logos/tailwindcss.svg" },
+    { name: "shadcn/ui", src: "/marketing/logos/shadcn.svg" },
+    { name: "Stripe", src: "/marketing/logos/stripe.svg" },
+    { name: "Resend", src: "/marketing/logos/resend.svg" },
   ],
 } as const;
 
@@ -96,32 +84,30 @@ export const HOME_WALKTHROUGH = {
   ],
 } as const;
 
-// The real path from the deploy button to a paying board: the Vercel clone
-// provisions Postgres, a fresh install shows the Bordfeed sample feed, Site
-// settings carry the brand, and Post a Job is a Stripe payment link.
+// A high-level self-hosting path; setup time depends on the host and database.
 export const HOME_TIMELINE = {
   eyebrow: "How it works",
-  heading: ["From zero to a live board.", "Before your coffee cools."],
+  heading: ["From source to a live board.", "On infrastructure you control."],
   steps: [
     {
-      body: "One click to Vercel. Postgres and the admin come with it.",
-      title: "Deploy",
-      when: "Minute 0",
+      body: "Generate your secrets and start the app and Postgres with Docker Compose.",
+      title: "Set up the app",
+      when: "Prerequisites",
     },
     {
-      body: "Sample jobs from Bordfeed fill it, so it never looks empty.",
+      body: "Create your admin account and publish a job, or try sample jobs from Bordfeed.",
       title: "Board is live",
-      when: "Minute 2",
+      when: "After setup",
     },
     {
       body: "Logo, colors and fonts in Site settings. Turn on alerts with Resend.",
       title: "Make it yours",
-      when: "Day 1",
+      when: "When ready",
     },
     {
       body: "Connect your Bordfeed feed, or add a Stripe link and take paid posts.",
       title: "Open for business",
-      when: "Week 1",
+      when: "As you grow",
     },
   ],
 } as const;
@@ -157,7 +143,7 @@ export const HOME_BENTO_EXAMPLE = {
 // The four cards' copy, shared by the phone list and the desktop bento.
 export const HOME_BENTO = {
   eyebrow: "Features",
-  heading: ["Everything a board needs.", "Nothing it does not."],
+  heading: ["Job alerts, custom branding,", "SEO and paid listings."],
   cards: {
     alerts: {
       description: "Visitors sign up for a daily or weekly email of new jobs.",
@@ -182,10 +168,41 @@ export const HOME_BENTO = {
 export const HOME_FINAL_CTA = {
   heading: ["Launch your board.", "Make it yours later."],
   links: {
-    deploy: "Deploy to Vercel",
+    ...HOME_HERO.links,
     github: "Star on GitHub",
-    clone: "Clone now",
-    demo: "Live demo",
   },
-  phoneLede: "Deploy free. Change everything after.",
+  phoneLede: "Run the app and database on infrastructure you control.",
+} as const;
+
+export const HOME_AGENT_READINESS = {
+  title: "How agents see Bordful",
+  description: "Agents can read the docs and browse job listings in Markdown.",
+  indexLabel: "Open llms.txt",
+  note: "Scans of bordful.com on December 12, 2026. Each scanner scores differently. Bars show selected checks passed. Live reports may change.",
+  reports: [
+    {
+      name: "Is Agentic",
+      href: "https://is-agentic.com/scan/bordful.com",
+      score: 72,
+      group: "Critical access",
+      checks: [
+        ["Crawler access", 1, 1],
+        ["Core content", 2, 2],
+        ["Navigation and errors", 1, 2],
+        ["Usable controls", 3, 3],
+      ],
+    },
+    {
+      name: "Cloudflare",
+      href: "https://isitagentready.com/bordful.com",
+      score: 33,
+      group: "Agent readiness",
+      checks: [
+        ["Discoverability", 2, 4],
+        ["Content", 1, 1],
+        ["Bot access control", 1, 2],
+        ["API, auth, MCP and skills", 0, 5],
+      ],
+    },
+  ],
 } as const;

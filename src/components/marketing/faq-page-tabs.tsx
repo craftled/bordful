@@ -44,7 +44,7 @@ function TabButton({
       className={cn(
         "px-3.5 py-1.5 text-[13px] leading-[18px] whitespace-nowrap max-md:rounded-full md:rounded-md md:px-2.5 md:py-1",
         active
-          ? "bg-primary text-primary-foreground md:bg-card md:text-foreground font-medium md:shadow-[0_0_0_1px_rgb(0_0_0/6%),0_1px_2px_rgb(0_0_0/5%)]"
+          ? "bg-primary text-primary-foreground md:bg-card md:text-foreground font-medium md:shadow-(--shadow-control)"
           : "text-muted-foreground hover:text-foreground max-md:bg-card max-md:text-foreground max-md:ring-line-strong max-md:ring-1 max-md:ring-inset"
       )}
       onClick={handleClick}
@@ -132,6 +132,7 @@ export function FaqPageTabs() {
               <details
                 className="group border-line border-t py-4 md:py-[18px]"
                 key={item.question}
+                name="marketing-faq"
                 open={index === 0}
               >
                 <summary className="text-foreground flex cursor-pointer items-center justify-between gap-4 rounded-sm text-[15px] leading-[18px] font-medium md:leading-[22px]">

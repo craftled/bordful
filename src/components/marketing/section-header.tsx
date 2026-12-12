@@ -16,9 +16,8 @@ export function SectionHeader({
   titleMuted,
 }: {
   className?: string;
-  /** h2 only. "mono" is Paper's phone home: a plain uppercase mono eyebrow
-   * and tighter type below md, the tag eyebrow from md up. */
-  phone?: "tag" | "mono";
+  /** On phones, section labels can use uppercase text in place of a tag. */
+  phone?: "tag" | "uppercase";
   description?: ReactNode;
   eyebrow?: string;
   headingLevel?: "h1" | "h2";
@@ -28,14 +27,14 @@ export function SectionHeader({
 }) {
   const Heading = headingLevel;
   const page = headingLevel === "h1";
-  const mono = !page && phone === "mono";
+  const uppercase = !page && phone === "uppercase";
 
   return (
     <div
       className={cn(
         "flex flex-col",
         page && "gap-5 md:items-center md:text-center",
-        !page && (mono ? "gap-5 md:gap-3.5" : "gap-3.5"),
+        !page && (uppercase ? "gap-5 md:gap-3.5" : "gap-3.5"),
         className
       )}
     >
@@ -47,8 +46,8 @@ export function SectionHeader({
               "bg-card ring-line-strong text-foreground rounded-full px-2.5 py-0.5 ring-1 md:self-center md:bg-transparent md:px-0 md:py-0 md:text-[13px] md:leading-[19px] md:ring-0",
             !page &&
               "bg-tag text-muted-foreground flex h-5 items-center rounded-sm px-[7px] text-[11px] leading-[14px]",
-            mono &&
-              "text-subtle md:bg-tag md:text-muted-foreground h-auto bg-transparent px-0 font-mono tracking-[0.04em] uppercase md:h-5 md:rounded-sm md:px-[7px] md:font-sans md:tracking-normal md:normal-case"
+            uppercase &&
+              "text-subtle md:bg-tag md:text-muted-foreground h-auto bg-transparent px-0 tracking-[0.04em] uppercase md:h-5 md:rounded-sm md:px-[7px] md:tracking-normal md:normal-case"
           )}
         >
           {eyebrow}
@@ -56,11 +55,10 @@ export function SectionHeader({
       ) : null}
       <Heading
         className={cn(
-          "text-foreground flex flex-col font-medium text-balance",
+          "text-foreground flex flex-col text-balance",
           page
-            ? "text-[32px] leading-10 tracking-[-0.035em] md:text-[48px] md:leading-[54px]"
-            : "text-[26px] leading-8 tracking-[-0.025em] md:text-[30px] md:leading-9",
-          mono && "tracking-[-0.035em] md:tracking-[-0.025em]"
+            ? "text-4xl leading-none font-[550] tracking-[-0.02em] lg:text-[3.5rem]"
+            : "text-[28px] leading-9 font-medium tracking-[-0.01em]"
         )}
         id={id}
       >
@@ -70,7 +68,7 @@ export function SectionHeader({
             className={cn(
               page && "text-subtle",
               !page && "text-(--text-faint)",
-              mono && "text-subtle md:text-(--text-faint)"
+              uppercase && "text-subtle md:text-(--text-faint)"
             )}
           >
             {" "}
@@ -79,14 +77,7 @@ export function SectionHeader({
         ) : null}
       </Heading>
       {description ? (
-        <p
-          className={cn(
-            "text-muted-foreground max-w-[560px]",
-            page
-              ? "text-[16px] leading-6 md:text-[16px] md:leading-[25px]"
-              : "text-[14px] leading-[22px]"
-          )}
-        >
+        <p className="text-muted-foreground max-w-[560px] text-[15px] leading-6">
           {description}
         </p>
       ) : null}

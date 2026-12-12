@@ -130,11 +130,11 @@ export function Walkthrough() {
   return (
     <section
       aria-labelledby={`${baseId}-heading`}
-      className="border-line hidden scroll-mt-14 border-b md:block"
+      className="hidden scroll-mt-16 md:mx-10 md:block"
       id="product"
     >
       <div className="flex flex-col md:flex-row">
-        <div className="flex flex-col gap-5 px-4 pt-10 pb-6 md:w-[300px] md:shrink-0 md:py-12 md:pr-8 md:pl-10">
+        <div className="flex w-[260px] shrink-0 flex-col gap-5 py-10 pr-8">
           <p className="bg-tag text-muted-foreground flex h-5 items-center self-start rounded-sm px-[7px] text-[11px] leading-[14px] font-medium">
             {HOME_WALKTHROUGH.eyebrow}
           </p>
@@ -200,7 +200,7 @@ export function Walkthrough() {
         {STEPS.map((step, index) => (
           <div
             aria-labelledby={tabId(step)}
-            className="border-line relative h-[320px] flex-1 overflow-hidden border-t bg-(--panel) sm:h-[400px] md:h-[460px] md:border-t-0 md:border-l"
+            className="ring-line-strong relative h-[460px] flex-1 overflow-hidden rounded-3xl bg-(--panel) ring-1 ring-inset"
             hidden={index !== active}
             id={panelId(step)}
             key={step.id}

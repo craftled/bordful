@@ -1,3 +1,4 @@
+import { AgentReadiness } from "@/components/marketing/agent-readiness";
 import { Bento } from "@/components/marketing/bento";
 import { Faq } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
@@ -8,8 +9,6 @@ import { TechStack } from "@/components/marketing/tech-stack";
 import { Timeline } from "@/components/marketing/timeline";
 import { Walkthrough } from "@/components/marketing/walkthrough";
 
-// Paper's home, top to bottom: hero and product shot, stack strip, statement,
-// tabbed walkthrough, timeline, feature bento, FAQ and the CTA band.
 export function MarketingHomeView() {
   return (
     <MarketingShell testId="marketing-home">
@@ -19,6 +18,7 @@ export function MarketingHomeView() {
       <Walkthrough />
       <Timeline />
       <Bento />
+      <AgentReadiness />
       <Faq />
       <FinalCta />
     </MarketingShell>

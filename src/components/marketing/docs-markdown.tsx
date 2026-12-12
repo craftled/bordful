@@ -190,7 +190,7 @@ function renderInline(text: string, repoBase: string): ReactNode[] {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 1) {
       return (
         <code
-          className="bg-tag text-foreground rounded-sm px-1 py-0.5 font-mono text-[0.9em] [overflow-wrap:anywhere]"
+          className="bg-tag text-foreground rounded-sm px-1 py-0.5 text-[0.9em] [overflow-wrap:anywhere]"
           key={key}
         >
           {part.slice(1, -1)}
@@ -251,10 +251,6 @@ function ledeIndex(blocks: Block[]): number {
     return 1;
   }
   return -1;
-}
-
-export function hasDocsLede(source: string): boolean {
-  return ledeIndex(parseMarkdown(source)) !== -1;
 }
 
 export function DocsLede({

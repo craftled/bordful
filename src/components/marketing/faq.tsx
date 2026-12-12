@@ -31,7 +31,7 @@ export const questions: {
 }[] = [
   {
     answer:
-      "An open-source job board template on Next.js, Payload and Postgres. Deploy it and you get a board with real sample jobs.",
+      "An open-source job board template built with Next.js, Payload, and Postgres. Run it in Docker, with optional Bordfeed sample jobs and local media storage on a persistent volume.",
     question: "What is Bordful?",
   },
   {
@@ -42,7 +42,7 @@ export const questions: {
   },
   {
     answer:
-      "Bordfeed supplies the sample jobs on a fresh board and, after you connect, a feed of jobs for your board. You can skip the connection and publish your own jobs. Bordfeed sells its own plans.",
+      "Bordfeed supplies job listings. You can try sample jobs, connect a paid feed, or publish your own jobs without a Bordfeed account.",
     question: "What is Bordfeed and do I need it?",
     short: "Do I need Bordfeed?",
   },
@@ -183,6 +183,7 @@ export function QuestionList({
             compact ? "py-4" : "py-4 md:py-[18px]"
           )}
           key={item.question}
+          name="marketing-faq"
           open={index === 0}
         >
           <summary
@@ -238,12 +239,12 @@ export function Faq({ variant = "section" }: { variant?: "section" | "page" }) {
   }
 
   return (
-    <Section>
+    <Section className="border-b-0 md:py-20">
       <Container className="flex flex-col gap-6 md:flex-row md:justify-between md:gap-12">
         <SectionHeader
           className="md:w-[320px]"
           eyebrow={FAQ_SECTION_HEADER.eyebrow}
-          phone="mono"
+          phone="uppercase"
           title={FAQ_SECTION_HEADER.title}
           titleMuted={FAQ_SECTION_HEADER.titleMuted}
         />

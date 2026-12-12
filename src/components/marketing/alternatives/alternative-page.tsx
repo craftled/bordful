@@ -1,13 +1,12 @@
 import { AppLink as Link } from "@/components/app-link";
+import { marketingButton } from "@/components/marketing/button-styles";
 import { Container } from "@/components/marketing/container";
 import { QuestionList } from "@/components/marketing/faq";
 import { DEPLOY_URL } from "@/components/marketing/links";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
-import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { GITHUB_URL } from "@/components/marketing/site";
-import { Button } from "@/components/ui/button";
 
 import { Breadcrumb } from "./breadcrumb";
 import {
@@ -82,23 +81,17 @@ function Hero({ page }: { page: Alternative }) {
           titleMuted={page.heading.titleMuted}
         />
         <div className="flex flex-col gap-2 self-stretch md:flex-row md:self-auto">
-          <Button
-            asChild
-            className="h-11 px-4 text-[15px] md:h-9 md:text-[13px]"
+          <Link className={marketingButton()} href={DEPLOY_URL}>
+            Self-hosting guide
+          </Link>{" "}
+          <a
+            className={marketingButton("outline")}
+            href={GITHUB_URL}
+            rel="noopener noreferrer"
+            target="_blank"
           >
-            <a href={DEPLOY_URL} rel="noopener noreferrer" target="_blank">
-              Deploy to Vercel
-            </a>
-          </Button>{" "}
-          <Button
-            asChild
-            className="h-11 px-4 text-[15px] md:h-9 md:text-[13px]"
-            variant="outline"
-          >
-            <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">
-              View on GitHub
-            </a>
-          </Button>
+            View on GitHub
+          </a>
         </div>
       </Container>
     </Section>
@@ -455,7 +448,7 @@ export function AlternativeView({ page }: { page: Alternative }) {
       </Section>
       <MarketingCta
         actions={[
-          { external: true, href: DEPLOY_URL, label: "Deploy to Vercel" },
+          { href: DEPLOY_URL, label: "Self-hosting guide" },
           {
             external: true,
             href: GITHUB_URL,
@@ -467,7 +460,6 @@ export function AlternativeView({ page }: { page: Alternative }) {
         titleMuted={ALTERNATIVES_PAGE_CTA.titleMuted}
       />
       <Sources checkedOn={checkedOn} sources={page.sources} />
-      <MarketingSlimFooter />
     </>
   );
 }

@@ -30,9 +30,9 @@ export function DocsCodeBlock({ code, lang }: { code: string; lang: string }) {
   }, [code]);
 
   return (
-    <div className="bg-surface-sub ring-line-strong overflow-hidden rounded-[10px] ring-1 ring-inset">
+    <div className="bg-surface-sub ring-line-strong overflow-hidden rounded-lg ring-1 ring-inset">
       <div className="border-line flex h-[30px] items-center justify-between border-b px-3.5">
-        <span className="text-subtle font-mono text-[11px] leading-[14px] font-medium tracking-[0.04em] uppercase">
+        <span className="text-subtle text-[0.6875rem] leading-[1.4] font-semibold tracking-[0.06em] uppercase">
           {lang || "text"}
         </span>
         <button
@@ -43,7 +43,7 @@ export function DocsCodeBlock({ code, lang }: { code: string; lang: string }) {
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="text-foreground m-0 overflow-x-auto rounded-none bg-transparent px-3.5 py-3 font-mono text-[12px] leading-5">
+      <pre className="text-foreground m-0 overflow-x-auto rounded-none bg-transparent px-3.5 py-3 text-[0.8125rem] leading-[1.6] tracking-normal tabular-nums">
         <code className="bg-transparent p-0">{code}</code>
       </pre>
     </div>

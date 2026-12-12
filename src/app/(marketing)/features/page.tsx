@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/app-link";
-
+import { marketingButton } from "@/components/marketing/button-styles";
 import { Container } from "@/components/marketing/container";
 import {
   FEATURES_PAGE_CTA,
@@ -8,12 +8,10 @@ import {
   FEATURES_PAGE_STATS,
 } from "@/components/marketing/features-content";
 import { FeaturesPageGrid } from "@/components/marketing/features-page-grid";
+import { DEPLOY_URL } from "@/components/marketing/links";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
-import { MarketingSlimFooter } from "@/components/marketing/marketing-footer";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { Section } from "@/components/marketing/section";
-import { GITHUB_URL } from "@/components/marketing/site";
-import { Button } from "@/components/ui/button";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
 import { markdownPathFor } from "@/lib/docs/agent-docs-paths";
 import { agentPageDescription } from "@/lib/docs/agent-pages";
@@ -72,21 +70,12 @@ export default function FeaturesPage() {
             {FEATURES_PAGE_HERO.lede}
           </p>
           <div className="flex flex-col gap-2 self-stretch md:flex-row md:self-auto">
-            <Button
-              asChild
-              className="h-11 px-4 text-[15px] md:h-9 md:text-[13px]"
-            >
-              <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">
-                {FEATURES_PAGE_HERO.links.clone}
-              </a>
-            </Button>
-            <Button
-              asChild
-              className="h-11 px-4 text-[15px] md:h-9 md:text-[13px]"
-              variant="outline"
-            >
-              <Link href="/jobs">{FEATURES_PAGE_HERO.links.demo}</Link>
-            </Button>
+            <Link className={marketingButton()} href={DEPLOY_URL}>
+              {FEATURES_PAGE_HERO.links.deploy}
+            </Link>{" "}
+            <Link className={marketingButton("outline")} href="/jobs">
+              {FEATURES_PAGE_HERO.links.demo}
+            </Link>
           </div>
         </Container>
       </Section>
@@ -98,9 +87,8 @@ export default function FeaturesPage() {
         <MarketingCta
           actions={[
             {
-              external: true,
-              href: GITHUB_URL,
-              label: FEATURES_PAGE_HERO.links.clone,
+              href: DEPLOY_URL,
+              label: FEATURES_PAGE_HERO.links.deploy,
             },
             { href: "/jobs", label: FEATURES_PAGE_HERO.links.demo },
           ]}
@@ -109,7 +97,6 @@ export default function FeaturesPage() {
           titleMuted={FEATURES_PAGE_CTA.heading[1]}
         />
       </div>
-      <MarketingSlimFooter />
     </>
   );
 }

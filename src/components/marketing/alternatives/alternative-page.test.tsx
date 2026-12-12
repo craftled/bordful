@@ -3,7 +3,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { DEPLOY_URL } from "@/components/marketing/links";
 import { GITHUB_URL } from "@/components/marketing/site";
 
 import { AlternativeView } from "./alternative-page";
@@ -61,9 +60,9 @@ test("renders the sourced WP Job Manager comparison page", () => {
   );
   expect(
     screen
-      .getAllByRole("link", { name: "Deploy to Vercel" })
+      .getAllByRole("link", { name: "Self-hosting guide" })
       .map((link) => link.getAttribute("href"))
-  ).toEqual([DEPLOY_URL, DEPLOY_URL]);
+  ).toEqual(["/docs/deploy", "/docs/deploy"]);
   expect(
     screen
       .getAllByRole("link", { name: "View on GitHub" })
