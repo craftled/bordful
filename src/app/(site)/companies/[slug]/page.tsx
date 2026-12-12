@@ -14,7 +14,9 @@ import {
   SimilarCompaniesCard,
 } from "@/components/board/company-profile";
 import { Crumbs, PageFrame } from "@/components/board/taxonomy-hub";
+import { resolveServerUrl } from "@/config/server-url";
 import { loadCompanyPage } from "@/lib/board/companies";
+import { buildCompanyPath } from "@/lib/board/paths";
 import { editorState } from "@/lib/board/plaintext";
 import { loadBoardPool } from "@/lib/board/pool";
 import {
@@ -35,6 +37,7 @@ export async function generateMetadata({
   }
 
   return {
+    alternates: { canonical: `${resolveServerUrl()}${buildCompanyPath(slug)}` },
     robots: loaded.noindex ? { follow: true, index: false } : undefined,
     title: loaded.company.name,
   };

@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!alertsReady(await querySiteSettings(payload)).ready) {
     notFound();
   }
-  return { title: "Job alerts" };
+  return { alternates: { canonical: "/alerts" }, title: "Job alerts" };
 }
 
 function toSearchParams(

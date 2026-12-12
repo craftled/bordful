@@ -70,7 +70,10 @@ test.describe("E4 taxonomy-and-companies", { tag: ["@E4"] }, () => {
     );
     expect(await redirectTo(request, "/jobs/page/1")).toBe("/");
 
-    await page.goto("/browse");
+    const canonical = page.locator('link[rel="canonical"]');
+    const { origin } = new URL(page.url());
+    await page.goto("/browse?utm_source=qa");
+    await expect(canonical).toHaveAttribute("href", `${origin}/browse`);
     await page.getByRole("link", { name: "E4zq Testing" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "E4zq Testing jobs"
@@ -89,6 +92,7 @@ test.describe("E4 taxonomy-and-companies", { tag: ["@E4"] }, () => {
     await page.goto("/browse/salary/100k-to-under-150k");
     await expect(page.locator("article")).toContainText("E4zq Senior Role");
     await page.goto("/companies");
+    await expect(canonical).toHaveAttribute("href", `${origin}/companies`);
     await expect(
       page.locator(
         `[data-testid="company-row"][data-company-slug="${companySlug}"]`
@@ -96,6 +100,10 @@ test.describe("E4 taxonomy-and-companies", { tag: ["@E4"] }, () => {
     ).toBeVisible();
     const companyPage = await page.goto(`/companies/${companySlug}`);
     expect(companyPage?.status()).toBe(200);
+    await expect(canonical).toHaveAttribute(
+      "href",
+      `${origin}/companies/${companySlug}`
+    );
     await expect(
       page.getByTestId("job-row").filter({ hasText: "E4zq Senior Role" })
     ).toHaveCount(1);

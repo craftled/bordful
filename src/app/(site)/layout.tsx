@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { LlmsTxtPointer } from "@/components/llms-txt-pointer";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { isMarketingEnabled } from "@/config/flags";
+import { resolveServerUrl } from "@/config/server-url";
 import { getSiteSettings } from "@/lib/read";
 import { boardIcons } from "@/lib/seo/icons";
 import { FONT_VARIABLE_CLASSES } from "@/theme/fonts";
@@ -16,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
 
   return {
+    metadataBase: new URL(resolveServerUrl()),
     icons: boardIcons(isMarketingEnabled(), settings.logoUrl),
     title: {
       default: settings.name,

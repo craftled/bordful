@@ -23,6 +23,7 @@ const APP_PAGES = [
   { name: "post", path: "/post" },
 ];
 const MARKETING_PAGES = [
+  { name: "about", path: "/about" },
   { name: "alternatives hub", path: "/alternatives" },
   {
     name: "alternatives wp-job-manager",

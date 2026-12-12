@@ -23,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
+    alternates: { canonical: "/post" },
     description: postJobPageDescription(view),
     title: "Post a job",
   };
