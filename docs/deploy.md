@@ -22,6 +22,8 @@ It then asks you to enter:
 
 Migrations run automatically. With `NODE_ENV=production`, Payload applies `prodMigrations` the first time it connects to the database. That can be during `next build` as well as when the server starts, so a new deployment can migrate the production database before it is promoted. You do not run a migrate command yourself. Keep migrations backward compatible (add first, remove in a later release), so an instant rollback to the previous deployment still works against the newer schema.
 
+**Rollback across the alert timestamp removal.** Back up the database before applying `20261212_183700_remove_last_sent_at`. An older build whose subscriber collection still declares `lastSentAt` can start successfully but fail when it reads subscribers. Prefer a build that omits that field. If you must return to the older mapping, stop writes and reverse the removal migration in isolation first. Its down migration restores a nullable column. Recover any required historical values from the backup. Verify a subscriber list query before resuming alerts.
+
 ## Environment variables
 
 E2E-only variables (`BORDFUL_TEST_CLOCK`, `MOCK_PORT`, `APP_PORT`, `APP_MARKETING_PORT`, `PLAYWRIGHT_BASE_URL`, `E2E_MARKETING_BASE_URL`, `AXE_RESULTS_FILE`, `CI`) are omitted here, except `DATABASE_URL_TEST` and `E2E_FLOWS`, which the table lists. Do not set any of them on a deployed board.
