@@ -73,7 +73,7 @@ async function storeUnsubscribeHash(
   });
 }
 
-const clearAttempt = {
+const clearPendingSignup = {
   confirmTokenHash: null,
   pendingConsentSource: null,
   pendingConsentText: null,
@@ -183,19 +183,19 @@ export async function deleteStalePendingSubscribers(
   now: Date
 ): Promise<number> {
   const cutoff = new Date(now.getTime() - PENDING_LIFETIME_MS);
-  const stale: Where[] = [
+  const stalePending: Where[] = [
     { status: { equals: "pending" } },
     { updatedAt: { less_than: cutoff.toISOString() } },
   ];
   // Retire a re-signup link without deleting the suppressed subscriber.
   await payload.update({
     collection: "alert-subscribers",
-    data: { ...clearAttempt, status: "unsubscribed" },
+    data: { ...clearPendingSignup, status: "unsubscribed" },
     depth: 0,
     overrideAccess: true,
     where: {
       and: [
-        ...stale,
+        ...stalePending,
         {
           or: [
             { confirmedAt: { exists: true } },
@@ -212,7 +212,7 @@ export async function deleteStalePendingSubscribers(
     overrideAccess: true,
     where: {
       and: [
-        ...stale,
+        ...stalePending,
         { confirmedAt: { exists: false } },
         { unsubscribedAt: { exists: false } },
         { pendingSubscribedAt: { exists: false } },
@@ -339,7 +339,7 @@ export async function confirmSubscription(
     data: {
       firstConfirmedAt: doc.firstConfirmedAt ?? doc.confirmedAt ?? stamp,
       confirmedAt: stamp,
-      ...clearAttempt,
+      ...clearPendingSignup,
       ...(doc.pendingSubscribedAt
         ? { subscribedAt: doc.pendingSubscribedAt }
         : {}),
@@ -384,7 +384,7 @@ export async function unsubscribeByToken(
       collection: "alert-subscribers",
       data: {
         status: "unsubscribed",
-        ...clearAttempt,
+        ...clearPendingSignup,
         unsubscribedAt: doc.unsubscribedAt ?? now.toISOString(),
       },
       depth: 0,

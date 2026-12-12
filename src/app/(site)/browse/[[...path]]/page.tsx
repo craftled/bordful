@@ -4,6 +4,7 @@ import { cache } from "react";
 import { AppLink as Link } from "@/components/app-link";
 import { renderPagination } from "@/components/board/board-pagination";
 import { BoardShell } from "@/components/board/board-shell";
+import { companiesFromPool } from "@/lib/board/companies";
 import type { DiscoveryGroup } from "@/lib/board/discovery";
 import {
   discoveryGroups,
@@ -23,21 +24,6 @@ interface Props {
   params: Promise<{ path?: string[] }>;
 }
 const loadGroups = cache(async () => discoveryGroups(await getSitemapJobs()));
-
-function companiesFor(group: DiscoveryGroup) {
-  const companies = new Map<string, { name: string; count: number }>();
-  for (const job of group.jobs) {
-    if (!job.companySlug) {
-      continue;
-    }
-    const previous = companies.get(job.companySlug);
-    companies.set(job.companySlug, {
-      name: job.companyName,
-      count: (previous?.count ?? 0) + 1,
-    });
-  }
-  return [...companies];
-}
 
 function groupPath(group: DiscoveryGroup, page: number) {
   const base = discoveryPath(group);
@@ -72,7 +58,8 @@ const resolvePage = cache(async (params: Props["params"]) => {
     notFound();
   }
   const { board } = await getSiteSettings();
-  const companies = group.kind === "hiring" ? companiesFor(group) : null;
+  const companies =
+    group.kind === "hiring" ? companiesFromPool(group.jobs) : null;
   const count = companies?.length ?? group.jobs.length;
   const totalPages = Math.ceil(count / board.jobsPerPage);
   const start = (page - 1) * board.jobsPerPage;
@@ -156,9 +143,9 @@ function Results({ group, companies, jobs }: PageResults) {
   if (companies) {
     return (
       <ul>
-        {companies.map(([slug, company]) => (
-          <li key={slug}>
-            <Link className={row} href={buildCompanyPath(slug)}>
+        {companies.map((company) => (
+          <li key={company.slug}>
+            <Link className={row} href={buildCompanyPath(company.slug)}>
               {company.name}
               <span>
                 {company.count} {company.count === 1 ? "opening" : "openings"}

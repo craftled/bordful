@@ -45,7 +45,7 @@ export const STATIC_AGENT_PAGE_PATHS: readonly string[] = [
   ...ALTERNATIVE_SLUGS.map((slug) => `/alternatives/${slug}`),
 ];
 
-// The board index pages that serve a markdown version: the jobs and
+// The board index pages that serve a markdown version: the jobs, browse and
 // companies directories plus the four taxonomy indexes. Always rendered on
 // demand (never at build time): the build must not open the database.
 export const BOARD_AGENT_PAGE_PATHS: readonly string[] = [

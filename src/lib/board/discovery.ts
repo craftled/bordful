@@ -17,10 +17,8 @@ export interface DiscoveryGroup {
 }
 
 const LEADING_DOT = /^\./u;
-// Keep every Unicode letter/number/mark (ASCII output is identical to the
-// a-z0-9 slugifier): non-ASCII skills must not collapse to empty/colliding
-// slugs. NFC so canonically-equivalent spellings share one route.
-const NON_SLUG_RE = /^[^\p{L}\p{N}\p{M}]+|[^\p{L}\p{N}\p{M}]+$/gu;
+// Discovery supports international skills without changing legacy taxonomy URLs.
+const EDGE_HYPHEN_RE = /^-+|-+$/gu;
 const SEPARATOR_RE = /[^\p{L}\p{N}\p{M}]+/gu;
 
 function slugifyDiscoveryValue(value: string): string {
@@ -29,7 +27,7 @@ function slugifyDiscoveryValue(value: string): string {
     .trim()
     .toLowerCase()
     .replace(SEPARATOR_RE, "-")
-    .replace(NON_SLUG_RE, "");
+    .replace(EDGE_HYPHEN_RE, "");
 }
 const salaryBands = [
   [50_000, "Under $50k"],
@@ -52,8 +50,7 @@ function salaryBand(job: JobListItem) {
 }
 
 export function discoveryPath(group: DiscoveryGroup) {
-  // Percent-encode so non-ASCII slugs are valid URIs; Next decodes params
-  // before matching, and ASCII slugs are left byte-for-byte unchanged.
+  // Percent-encode so non-ASCII slugs are valid URIs; ASCII slugs stay unchanged.
   return `/browse/${group.kind}/${encodeURIComponent(group.slug)}`;
 }
 

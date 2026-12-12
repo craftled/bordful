@@ -322,3 +322,24 @@ test("unsubscribe stamps once and a repeat keeps the first stamp", async () => {
   expect(payload.rows[0]?.unsubscribedAt).toBe(firstStamp.toISOString());
   expect(await unsubscribeByToken(payload, "missing", laterStamp)).toBe(false);
 });
+
+test("repeat signup cannot move an active subscriber into pending cleanup", async () => {
+  const active = {
+    email: input.email,
+    frequency: "weekly",
+    id: 12,
+    query: input.query,
+    status: "active",
+    confirmedAt: input.now.toISOString(),
+    updatedAt: input.now.toISOString(),
+  };
+  const payload = memoryPayload([active]);
+  const sender: AlertSender = {
+    send: () => Promise.reject(new Error("Unexpected confirmation")),
+  };
+  expect(await subscribeToAlerts(payload, input, deps(sender))).toEqual({
+    message: SUBSCRIBE_OK_MESSAGE,
+    ok: true,
+  });
+  expect(payload.rows).toEqual([active]);
+});
