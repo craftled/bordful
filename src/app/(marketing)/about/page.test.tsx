@@ -55,6 +55,11 @@ test("about states the Bordful and Bordfeed facts with official links", async ()
   expect(linkHrefs).toContain("https://opensource.org/license/mit");
   expect(new URL(BORDFEED_ABOUT_URL).origin).toBe("https://bordfeed.com");
   expect(linkHrefs).toContain(BORDFEED_ABOUT_URL);
+  const inlineLinks = document.querySelectorAll("section p a");
+  expect(inlineLinks).toHaveLength(4);
+  for (const link of inlineLinks) {
+    expect(link.classList.contains("underline")).toBe(true);
+  }
 });
 
 test("about emits safe Bordful SoftwareApplication JSON-LD with the nonce", async () => {

@@ -75,10 +75,7 @@ function AboutCard({ card }: { card: (typeof cards)[number] }) {
         </ul>
       ) : (
         <p className="text-muted-foreground text-[14px] leading-[18px]">
-          <LegalParts
-            linkClassName="text-foreground underline-offset-4 hover:underline"
-            parts={card.parts as readonly LegalPart[]}
-          />
+          <LegalParts parts={card.parts as readonly LegalPart[]} />
         </p>
       )}
     </section>

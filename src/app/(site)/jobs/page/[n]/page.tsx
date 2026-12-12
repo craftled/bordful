@@ -16,7 +16,14 @@ export async function generateMetadata({
   params: Promise<{ n: string }>;
 }): Promise<Metadata> {
   const { n } = await params;
-  return { title: `Jobs, page ${n}` };
+  const page = parsePathPage(n);
+  if (page === null) {
+    notFound();
+  }
+  return {
+    alternates: { canonical: buildBoardPagePath(isMarketingEnabled(), page) },
+    title: `Jobs, page ${page}`,
+  };
 }
 
 export default async function BoardPageNumber({
