@@ -28,13 +28,13 @@ export const FEATURES_PAGE_ITEMS = [
   },
   {
     description:
-      "Visitors subscribe with an email and filters, then get a weekly or daily digest through Resend. Confirm and unsubscribe are one-click safe. Alerts stay off until you enable them.",
+      "Visitors confirm their email to receive weekly or daily digests. Enable alerts with Resend, a sender email and your postal address.",
     icon: Bell,
     title: "Email alerts",
   },
   {
     description:
-      "Send employers to your Stripe payment link. You set the price label and how long a listing stays up, 30 days by default. Editors publish the job in the admin.",
+      "Accept free submissions, sell paid listings or offer featured upgrades. Editors review and publish jobs in the admin.",
     icon: CreditCard,
     title: "Post a Job",
   },
@@ -46,7 +46,7 @@ export const FEATURES_PAGE_ITEMS = [
   },
   {
     description:
-      "RSS, Atom and JSON feeds of the newest jobs, a sitemap, and JobPosting structured data on each listing. Sample jobs are kept out of all of them.",
+      "RSS, Atom and JSON feeds of the newest jobs, a sitemap, and JobPosting structured data on eligible listings. Sample jobs are kept out of all of them.",
     icon: Rss,
     title: "SEO and feeds",
   },

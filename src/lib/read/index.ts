@@ -5,7 +5,6 @@ import { alertsReady } from "@/lib/alerts/config";
 
 import {
   queryBordfeedConnectionPublic,
-  queryCompanies,
   queryCompanyBySlug,
   queryJobBySlug,
   queryJobTextIndex,
@@ -58,7 +57,7 @@ export async function listPublishedJobs(input: {
   return fresh;
 }
 
-// One cached read per period, whatever the search strings are.
+// Cache by pool size so different search terms reuse the same index.
 export function getJobTextIndex(input: { limit: number }) {
   return cachedRead(
     async () => {
@@ -78,17 +77,6 @@ export function getJobBySlug(slug: string) {
     },
     ["getJobBySlug", slug],
     [READ_TAGS.jobs, jobTag(slug)]
-  );
-}
-
-export function listCompanies(input: { page: number; limit: number }) {
-  return cachedRead(
-    async () => {
-      const payload = await getPayload({ config });
-      return queryCompanies(payload, input);
-    },
-    ["listCompanies", String(input.page), String(input.limit)],
-    [READ_TAGS.companies]
   );
 }
 

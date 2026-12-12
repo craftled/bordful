@@ -19,28 +19,28 @@ The From line is From Name, or the site name when From Name is empty, and From E
 
 On `/alerts` they enter an email, pick filters, and choose weekly (the default) or daily. If you set the site default to daily, the form selects daily.
 
-Bordful always answers "Check your inbox to confirm your job alerts." It does not say whether that address was already subscribed.
+For a valid signup, the response “Check your inbox to confirm your job alerts.” does not reveal whether the address is already subscribed. An active subscriber keeps their current filters.
 
-On Vercel, BotID checks each `/alerts` signup before any subscriber write or email. Deep Analysis can be enabled under Firewall, then Rules (Pro or Enterprise). Off Vercel the check is skipped, and the per-IP window (5 signups per 10 minutes, kept in memory on each server instance) and the per-email confirmation cooldown still apply. BotID turns on when `NEXT_PUBLIC_VERCEL_ENV` is set, so do not set it by hand off Vercel: the check would fail and every signup would be dropped.
+A hidden field catches automated form submissions. Each server also limits signups to five per IP address in ten minutes and enforces a confirmation cooldown per email. Configure your reverse proxy to overwrite incoming client IP headers. See [Deploy](deploy.md#custom-domain).
 
 The confirmation email links to `/alerts/confirm`. The visitor must submit the confirm button. Opening the link does not confirm, so a mail scanner that prefetches the URL does not subscribe them.
 
-A signup nobody confirms is deleted after 7 days by the daily `/api/cron/expire` run, and its confirm link stops working. The visitor can sign up again.
+The daily `/api/cron/expire` run clears pending requests whose last update was more than seven days ago. Resending a confirmation restarts that window. See [subscriber records](#sending-compliantly) for how repeat requests differ.
 
 ## Digests and unsubscribe
 
-`/api/cron/alerts` runs daily at 08:00 UTC. A subscriber receives a digest only when both are true:
+Install the [alerts timer](deploy.md#crons) to run `/api/cron/alerts` daily at 08:00 UTC. A subscriber receives a digest only when both are true:
 
 - Their period has passed since the last digest, or since they confirmed (7 days for weekly, 1 day for daily).
 - At least one new published job matches their filters. A job counts as new from when it reaches your board, even if it was posted earlier. A digest lists the 20 matching jobs that reached your board last. When nothing matches, nothing is sent and the subscriber is checked again at the next run.
 
-A subscriber counts as due one hour before the period ends, so a daily subscriber is not skipped when the cron runs a few minutes earlier than the day before.
+A one-hour grace period keeps small changes in cron timing from delaying delivery by a day.
 
-A run looks at the 1000 newest published jobs, sorted by their posted date. On a board with more published jobs than that, a job imported late with a posted date older than all of them is not seen. A failed send is retried at the next run.
+Each run first selects up to 1,000 published jobs by posted date. Within that pool, it orders matches by the later of publication and arrival on the board. A late import outside the pool can be missed. After a successful send the watermark advances to the run time, so matches beyond the first 20 do not carry over. A failed send leaves the watermark unchanged.
 
-Sample jobs are never emailed. Jobs already covered by an earlier digest are not sent again. A second run in the same period does not send another copy.
+Sample jobs are excluded. If both attempts to save the watermark fail after delivery, the next run can repeat a digest. Check the server logs for `Alert digest bookkeeping failed after the email was sent`.
 
-Every digest includes a one-click unsubscribe link and says how to change filters: unsubscribe and sign up again. Submitting `/alerts` with an already active address changes nothing. The message also sets `List-Unsubscribe` and `List-Unsubscribe-Post`. Mail clients that support one-click unsubscribe call `POST /alerts/unsubscribe/one-click` and receive an empty 200 response. GET redirects to the confirmation page without changing the subscription. Visitors can also open `/alerts/unsubscribe` and submit the button.
+Every digest includes a one-click unsubscribe link and says how to change filters: unsubscribe and sign up again. The message also sets `List-Unsubscribe` and `List-Unsubscribe-Post`. Mail clients that support one-click unsubscribe call `POST /alerts/unsubscribe/one-click` and receive an empty 200 response. GET redirects to the confirmation page without changing the subscription. Visitors can also open `/alerts/unsubscribe` and submit the button.
 
 Confirm and unsubscribe pages stay available after you disable alerts, so people can still stop mail. Both pages are `noindex`.
 
@@ -54,4 +54,4 @@ Use a verified domain and an accurate sender name and postal address. Send a tes
 
 A first signup records `subscribedAt`. A repeat request stays separate in `pendingSubscribedAt` until confirmation. Bordful keeps the first confirmed signup’s `consentSource` and `consentText`, plus `firstConfirmedAt` and the most recent `confirmedAt`. Older records can have missing fields. `consentConfirmedAt` dates the first known wording, which can be later than a legacy confirmation. Consent records exclude IP addresses and browser identifiers.
 
-Unsubscribing sets `unsubscribedAt`. Only a new confirmation clears it and resumes delivery. After seven days, cleanup deletes never-confirmed signups and returns abandoned repeat attempts to unsubscribed status. Keep suppressed addresses out of imports. Review retention and deletion requests, including how long copies remain in backups. Deleting a subscriber removes their consent and suppression records from the live database.
+Unsubscribing sets `unsubscribedAt`. Only confirmation clears it. Cleanup deletes abandoned first requests but restores unsubscribed status for abandoned repeat requests. Keep suppressed addresses out of imports. Deleting a subscriber removes consent and suppression records from the live database. Review retention in backups too.

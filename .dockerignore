@@ -5,4 +5,11 @@ media
 .env*
 !.env.example
 tests
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+.claude
+.conductor
+.vercel
 .github

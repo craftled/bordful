@@ -75,6 +75,7 @@ const e2eCron = ["e2e-cron-secret", "0123456789"].join("-");
 
 const e2eEnv = {
   BORDFEED_BASE_URL: mockOrigin,
+  BORDFUL_SEED_SAMPLES: "true",
   BORDFUL_RELEASES_URL: `${mockOrigin}/repos/craftled/bordful/releases?per_page=20`,
   BORDFUL_TEST_CLOCK: "true",
   CRON_SECRET: e2eCron,

@@ -48,8 +48,8 @@ export const requireImageExtension: CollectionBeforeOperationHook = ({
   return args;
 };
 
-// The Blob adapter lets browsers and the CDN keep a file for a year, so a
-// deleted or replaced image would stay public at its old URL.
+// Uploaded files may be cached by browsers, so a deleted or replaced image
+// should not remain available from the old URL for a year.
 const IMAGE_CACHE = "public, max-age=3600";
 
 export function shortenImageCache({ headers }: { headers: Headers }): Headers {

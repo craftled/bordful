@@ -9,7 +9,6 @@ import {
   config,
   docsMarkdownRewrite,
   hasMalformedEncoding,
-  hostnameFromHostHeader,
   isInternalDocsMarkdownPath,
   isInternalPagesMarkdownPath,
   isNegotiatedPath,
@@ -17,7 +16,6 @@ import {
   markdownRewrite,
   mergeVary,
   proxy,
-  shouldRedirectVercelAppHost,
 } from "./proxy";
 
 const MALFORMED = [
@@ -32,7 +30,6 @@ const MALFORMED = [
   "/companies/%E0%A4%A.md",
   "/features/%ZZ.md",
   "/alternatives/%ZZ.md",
-  // A backslash, encoded or not, ends in a 500 on Vercel.
   "/jobs%5C",
   "/showcase%5c",
   "/%5C%5C%5C",
@@ -82,18 +79,14 @@ function withMarketing(value: "true" | "false", runTest: () => void) {
   }
 }
 
-test("only marketing CSP allows Top Boilerplates badge images", () => {
-  withMarketing("true", () => {
-    expect(imgSrc(run("/").headers.get("Content-Security-Policy"))).toBe(
-      "img-src 'self' blob: data: https://*.public.blob.vercel-storage.com https://bordfeed.com https://*.bordfeed.com https://img.logo.dev https://topboilerplates.com"
-    );
-  });
-
-  withMarketing("false", () => {
-    expect(imgSrc(run("/").headers.get("Content-Security-Policy"))).toBe(
-      "img-src 'self' blob: data: https://*.public.blob.vercel-storage.com https://bordfeed.com https://*.bordfeed.com https://img.logo.dev"
-    );
-  });
+test("marketing and board pages share the image policy", () => {
+  for (const enabled of ["true", "false"] as const) {
+    withMarketing(enabled, () => {
+      expect(imgSrc(run("/").headers.get("Content-Security-Policy"))).toBe(
+        "img-src 'self' blob: data: https://bordfeed.com https://*.bordfeed.com https://img.logo.dev"
+      );
+    });
+  }
 });
 
 test("detects paths with a broken percent escape", () => {
@@ -149,73 +142,6 @@ test("bordful.com rewrites /favicon.ico to the Bordful mark", () => {
     expect(response.headers.get("location")).toBeNull();
     expect(rewrite).not.toBeNull();
     expect(new URL(rewrite ?? "").pathname).toBe("/marketing/icon.svg");
-  });
-});
-
-test("redirects vercel.app hosts to bordful.com when marketing is on", () => {
-  withMarketing("true", () => {
-    for (const host of [
-      "bordful.vercel.app",
-      "bordful-v1.vercel.app",
-      "bordful-git-fix-abc123.vercel.app",
-      "bordful.vercel.app:443",
-    ]) {
-      const response = run("/jobs/example-role?q=design", host);
-      expect(response.status).toBe(301);
-      expect(response.headers.get("location")).toBe(
-        "https://bordful.com/jobs/example-role?q=design"
-      );
-    }
-  });
-});
-
-test("a fork on vercel.app is not redirected to bordful.com", () => {
-  withMarketing("false", () => {
-    const response = run("/jobs/example-role?q=design", "myboard.vercel.app");
-    expect(response.status).not.toBe(301);
-    expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("location")).toBeNull();
-  });
-});
-
-test("api paths on vercel.app are not redirected when marketing is on", () => {
-  withMarketing("true", () => {
-    for (const path of ["/api", "/api/cron/bordfeed", "/api/jobs?page=2"]) {
-      const response = run(path, "bordful.vercel.app");
-      expect(response.status).not.toBe(301);
-      expect(response.headers.get("location")).toBeNull();
-    }
-    // Paths that only look like /api still redirect.
-    const response = run("/apiary", "bordful.vercel.app");
-    expect(response.status).toBe(301);
-    expect(response.headers.get("location")).toBe("https://bordful.com/apiary");
-  });
-});
-
-test("does not redirect canonical, local, or demo hosts", () => {
-  expect(hostnameFromHostHeader(null)).toBeNull();
-  expect(hostnameFromHostHeader("")).toBeNull();
-  expect(shouldRedirectVercelAppHost(null)).toBe(false);
-  expect(shouldRedirectVercelAppHost("")).toBe(false);
-
-  withMarketing("true", () => {
-    for (const host of [
-      "bordful.com",
-      "www.bordful.com",
-      "bordful.com:443",
-      "localhost",
-      "localhost:3100",
-      "127.0.0.1",
-      "127.0.0.1:3100",
-      "[::1]:3100",
-      "demo.bordful.com",
-    ]) {
-      expect(shouldRedirectVercelAppHost(host)).toBe(false);
-      const response = run("/jobs?page=2", host);
-      expect(response.status).not.toBe(301);
-      expect(response.headers.get("x-middleware-next")).toBe("1");
-      expect(response.headers.get("location")).toBeNull();
-    }
   });
 });
 

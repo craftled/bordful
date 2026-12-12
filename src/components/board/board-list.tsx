@@ -32,7 +32,3 @@ export function BoardList({
     </ul>
   );
 }
-
-export function jobCountLabel(count: number): string {
-  return count === 1 ? "1 job" : `${count} jobs`;
-}

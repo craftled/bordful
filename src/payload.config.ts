@@ -16,11 +16,9 @@ import { expireJobsTask } from "./jobs/expire-job";
 import { sendAlertsTask } from "./jobs/send-alerts";
 import { ensureSampleJobs } from "./lib/bordfeed/sample";
 import { stripDashes } from "./lib/codegen/strip-dashes";
-import { attachPayloadPool, POOL_IDLE_TIMEOUT_MS } from "./lib/db/attach-pool";
 import { pgConnectionString } from "./lib/db/connection-string";
 import { ensureInstallId } from "./lib/install/install-id";
 import { migrations } from "./migrations";
-import { resolveMediaStorage } from "./storage/media-storage";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -64,7 +62,6 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, "migrations"),
     pool: {
       connectionString: pgConnectionString(process.env.DATABASE_URL ?? ""),
-      idleTimeoutMillis: POOL_IDLE_TIMEOUT_MS,
     },
     prodMigrations: migrations,
     push: false,
@@ -89,7 +86,6 @@ export default buildConfig({
       return;
     }
 
-    attachPayloadPool(payload.db);
     await ensureInstallIdSafely(payload);
     try {
       await ensureSampleJobs(payload, { signal: AbortSignal.timeout(8000) });
@@ -102,7 +98,6 @@ export default buildConfig({
   },
   secret,
   serverURL,
-  storage: [resolveMediaStorage()],
   telemetry: false,
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),

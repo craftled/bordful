@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { beforeEach, expect, test, vi } from "vitest";
 
 const revalidated = vi.hoisted(() => ({ tags: [] as string[] }));
@@ -28,6 +30,13 @@ test("deleting a media file refreshes the cached site settings logo", async () =
   const [hook] = Media.hooks?.afterDelete ?? [];
   await hook?.({ doc, id: doc.id } as never);
   expect(revalidated.tags).toEqual(["site-settings"]);
+});
+
+test("uploads are stored in the local media directory", () => {
+  expect(Media.upload).toMatchObject({
+    staticDir: path.resolve(process.cwd(), "media"),
+  });
+  expect(Media.upload).not.toHaveProperty("disableLocalStorage", true);
 });
 
 test("an upload must be named like an image", () => {

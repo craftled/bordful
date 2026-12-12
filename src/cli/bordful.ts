@@ -320,7 +320,7 @@ export const bordfulCommand = defineCLICommand({
     "bordful sample",
     "bordful sync",
     "bordful status",
-    "bordful reset-password --email owner@example.com --database-host ep-example.neon.tech:5432/neondb",
+    "bordful reset-password --email owner@example.com --database-host db.example.com:5432/bordful",
   ],
   handler: async ({ args, getPayload, isJSON }) => {
     if (args.action === "reset-password") {

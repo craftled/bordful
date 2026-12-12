@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Self-hosted image (Dokploy on a VPS). Vercel does not use this file.
+# Standalone Next.js server with persistent local uploads.
 FROM oven/bun:1.4.5 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./

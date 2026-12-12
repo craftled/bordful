@@ -179,17 +179,6 @@ export function alertQueryJson(query: JobAlertQuery): Record<string, unknown> {
   };
 }
 
-export function alertQueryHasFilters(query: JobAlertQuery): boolean {
-  return (
-    query.remote ||
-    query.visa ||
-    query.types.length > 0 ||
-    query.seniority.length > 0 ||
-    query.salary.length > 0 ||
-    query.languages.length > 0
-  );
-}
-
 function joinLabels(labels: readonly string[]): string {
   return labels.join(" or ");
 }

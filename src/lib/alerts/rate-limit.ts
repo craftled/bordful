@@ -1,6 +1,5 @@
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_HITS = 5;
-// Off Vercel the address can still be spoofed, so each new value is a key.
 const MAX_TRACKED_IPS = 10_000;
 
 const hitsByIp = new Map<string, number[]>();
@@ -54,20 +53,16 @@ function firstAddress(header: string | null): string | null {
   return first;
 }
 
-// On Vercel, x-vercel-forwarded-for and x-real-ip are set by the edge and
-// are not caller-controlled. Off Vercel nothing strips x-vercel-forwarded-for,
-// so it is only read on Vercel; a fork's proxy can still set x-real-ip.
+// The reverse proxy must overwrite client-supplied forwarding headers.
 // Behind Cloudflare with the origin locked to Cloudflare addresses, set
 // TRUST_CLOUDFLARE_IP=1 to read cf-connecting-ip, which Cloudflare always
 // overwrites. Never set it when the origin is reachable without Cloudflare.
 export function clientIp(
   headers: HeaderSource,
-  onVercel = process.env.VERCEL === "1",
   behindCloudflare = process.env.TRUST_CLOUDFLARE_IP === "1"
 ): string {
   return (
     (behindCloudflare ? firstAddress(headers.get("cf-connecting-ip")) : null) ??
-    (onVercel ? firstAddress(headers.get("x-vercel-forwarded-for")) : null) ??
     firstAddress(headers.get("x-real-ip")) ??
     firstAddress(headers.get("x-forwarded-for")) ??
     "unknown"

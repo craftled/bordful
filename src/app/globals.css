@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 /* Dark mode follows the system unless <html data-theme="light|dark"> pins it. */
 @custom-variant dark {

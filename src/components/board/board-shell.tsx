@@ -93,10 +93,8 @@ export async function BoardShell({
         <SiteFooter
           bordfulMark={marketing}
           columns={nav.footerColumns}
-          durationDays={settings.postJob.durationDays}
           logoUrl={settings.logoUrl}
           name={settings.name}
-          priceLabel={settings.postJob.priceLabel}
           showAttribution={connection.showAttribution}
           showCta={settings.postJob.enabled && !hidePostCta}
           social={social}

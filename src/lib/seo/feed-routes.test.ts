@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 // No shared or browser lifetime: a cached copy would keep serving expired jobs
-// after the jobs tag is revalidated (E5 failed on Vercel with max-age=300).
+// after the jobs tag is revalidated.
 test("feed.xml makes the CDN revalidate on every request", async () => {
   const { GET } = await import("@/app/feed.xml/route");
   const response = await GET();

@@ -4,21 +4,6 @@ import { assertCspOrigin } from "../lib/csp/build-csp";
 
 const httpsUrl = z.url({ protocol: /^https$/u });
 
-const CRON_FIELD =
-  /^(?:\*|(?:\*|\d{1,2})(?:-\d{1,2})?(?:\/\d{1,2})?|\d{1,2}(?:,\d{1,2})*)$/u;
-const STEP_FROM_NUMBER = /^\d+\/\d+$/u;
-
-function isFiveFieldCron(value: string): boolean {
-  const fields = value.split(" ");
-  if (fields.length !== 5) {
-    return false;
-  }
-
-  return fields.every(
-    (field) => !STEP_FROM_NUMBER.test(field) && CRON_FIELD.test(field)
-  );
-}
-
 function clamp(min: number, max: number) {
   return (value: number) => Math.min(max, Math.max(min, value));
 }
@@ -36,11 +21,6 @@ const cspOrigin = z.string().superRefine((origin, ctx) => {
       message: `${(error as Error).message} (got "${origin}")`,
     });
   }
-});
-
-const cronSchema = z.string().refine(isFiveFieldCron, {
-  message:
-    "Enter a 5-field cron expression. Step values must use */N or a-b/N.",
 });
 
 export const bordfulConfigSchema = z.strictObject({
@@ -71,7 +51,6 @@ export const bordfulConfigSchema = z.strictObject({
             .prefault(JOBS_PER_SYNC.default),
         })
         .prefault({}),
-      syncCron: cronSchema.prefault("0 6 * * *"),
     })
     .prefault({}),
   csp: z

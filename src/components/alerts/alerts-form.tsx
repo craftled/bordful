@@ -6,7 +6,6 @@ import { subscribeAction } from "@/app/(site)/alerts/actions";
 import { AppLink as Link } from "@/components/app-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { AlertsActionState } from "@/lib/alerts/action-state";
 import { ALERT_CONSENT_TEXT } from "@/lib/alerts/consent";
 import { HONEYPOT_FIELD } from "@/lib/alerts/honeypot";
@@ -114,9 +113,9 @@ export function AlertsForm({
         >
           <div className="flex flex-col gap-[18px] md:flex-row md:gap-3">
             <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
-              <Label className={fieldLabelClass} htmlFor="alerts-email">
+              <label className={fieldLabelClass} htmlFor="alerts-email">
                 Email
-              </Label>
+              </label>
               <Input
                 aria-describedby={
                   failed ? "alerts-privacy alerts-error" : "alerts-privacy"
@@ -135,9 +134,9 @@ export function AlertsForm({
             </div>
 
             <div className="flex min-w-0 flex-col gap-[6px] md:w-[200px] md:shrink-0">
-              <Label className={fieldLabelClass} htmlFor="alerts-frequency">
+              <label className={fieldLabelClass} htmlFor="alerts-frequency">
                 Frequency
-              </Label>
+              </label>
               <select
                 className={selectClass}
                 data-testid="alerts-frequency"

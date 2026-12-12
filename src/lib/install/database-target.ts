@@ -1,4 +1,4 @@
-// Booting Payload seeds whatever DATABASE_URL points at (onInit), and migrates
+// Booting Payload can seed whatever DATABASE_URL points at (onInit), and migrates
 // it when NODE_ENV is production. The Payload CLI loads the first .env file it
 // finds in a parent folder when the current folder has none. Commands that
 // change data confirm the target before they boot.
@@ -51,8 +51,7 @@ export function checkDatabaseTarget(
 ): DatabaseTarget {
   if (!databaseUrl?.trim()) {
     return {
-      message:
-        "DATABASE_URL is empty. Set it to your board's database. If you pulled it with `vercel env pull`, a Sensitive value comes back empty: copy it from your Neon dashboard instead.",
+      message: "DATABASE_URL is empty. Set it to your board's database.",
       ok: false,
       target: null,
     };

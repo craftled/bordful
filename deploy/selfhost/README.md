@@ -1,19 +1,18 @@
-# Self-hosted deploy (Dokploy on a VPS)
+# Host setup
 
-Bordful also runs from the `Dockerfile` at the repo root. Vercel does not use it.
+Start with the [Compose guide](../../docs/deploy.md). The instructions below also work with a standalone Docker container on a Linux server, including Dokploy.
 
-- Build args: `NEXT_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_LOGO_DEV_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_REPLAY`, `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE`, `BORDFUL_MARKETING`. Set `BORDFUL_DOCS_REF` (the branch, tag or commit being built, for example `main`) to show docs dates; forks also set `BORDFUL_REPO`. Without a ref the docs pages show no date.
-- Runtime env: `DATABASE_URL`, `PAYLOAD_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `BORDFUL_MARKETING`, Sentry and Resend keys as needed.
-- Mount a volume at `/app/media`. With no Vercel Blob variables, uploads are stored there.
-- Behind Cloudflare, with the origin open only to Cloudflare, set `TRUST_CLOUDFLARE_IP=1` so the alerts rate limit reads `cf-connecting-ip`.
-- Vercel Cron does not run here. Install the units in this folder on the host:
+For a separate image build, pass `NEXT_PUBLIC_SERVER_URL` as a build argument and runtime variable. Supply `DATABASE_URL`, `PAYLOAD_SECRET` and `CRON_SECRET` at runtime. Mount persistent storage at `/app/media` writable by the image's `app` user. The Dockerfile lists optional public build settings. To display docs dates, pass `BORDFUL_DOCS_REF` and, on a fork, `BORDFUL_REPO`.
+
+## Scheduled jobs
+
+Run these commands as root from this directory on a systemd host with Docker. The helper uses the default Compose container prefix `bordful-web`. For another project name, set `Environment=BORDFUL_CONTAINER=yourproject-web` in a systemd service override for each timer's service.
 
 ```sh
 install -m 0755 bordful-cron.sh /usr/local/bin/bordful-cron.sh
 install -m 0644 bordful-cron-*.service bordful-cron-*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now bordful-cron-expire.timer bordful-cron-bordfeed.timer bordful-cron-alerts.timer
+systemctl enable --now bordful-cron-expire.timer
 ```
 
-The script reads `CRON_SECRET` from the running container, so no secret is written to disk. It looks for a container whose name starts with `bordful-web`; set `BORDFUL_CONTAINER` in a systemd drop-in for another name.
-Run each cron in one place only: turn off the Vercel crons before enabling these timers.
+Enable `bordful-cron-alerts.timer` for email digests and `bordful-cron-bordfeed.timer` for feed or sample imports. Each timer specifies its UTC schedule. Disable any other scheduler for that route before enabling a timer. The helper reads `CRON_SECRET` inside the running container. It refuses to choose between multiple matching containers during a rollout.

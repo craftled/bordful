@@ -11,32 +11,7 @@ function headers(values: Record<string, string>) {
   return { get: (name: string) => list.get(name) };
 }
 
-test("clientIp prefers the Vercel edge address over a spoofed forwarded header", () => {
-  expect(
-    clientIp(
-      headers({
-        "x-forwarded-for": "198.51.100.9",
-        "x-real-ip": "198.51.100.8",
-        "x-vercel-forwarded-for": "203.0.113.10, 198.51.100.1",
-      }),
-      true
-    )
-  ).toBe("203.0.113.10");
-});
-
-test("clientIp ignores x-vercel-forwarded-for off Vercel", () => {
-  expect(
-    clientIp(
-      headers({
-        "x-real-ip": "203.0.113.40",
-        "x-vercel-forwarded-for": "198.51.100.66",
-      }),
-      false
-    )
-  ).toBe("203.0.113.40");
-});
-
-test("clientIp uses x-real-ip when the Vercel header is absent", () => {
+test("clientIp prefers x-real-ip when both common headers are present", () => {
   expect(
     clientIp(
       headers({
@@ -99,6 +74,6 @@ test("clientIp reads cf-connecting-ip only when Cloudflare is trusted", () => {
     "x-forwarded-for": "198.51.100.9",
     "x-real-ip": "198.51.100.8",
   });
-  expect(clientIp(list, false, true)).toBe("203.0.113.50");
-  expect(clientIp(list, false, false)).toBe("198.51.100.8");
+  expect(clientIp(list, true)).toBe("203.0.113.50");
+  expect(clientIp(list, false)).toBe("198.51.100.8");
 });

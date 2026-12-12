@@ -100,11 +100,8 @@ export async function SiteFooter({
 }: {
   bordfulMark?: boolean;
   columns: FooterColumn[];
-  // Accepted for compatibility with BoardShell. The Post a Job band is gone.
-  durationDays?: number;
   logoUrl: string | null;
   name: string;
-  priceLabel?: string;
   showAttribution: boolean;
   showCta: boolean;
   social: SocialProfiles;

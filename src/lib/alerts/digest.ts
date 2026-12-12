@@ -13,7 +13,7 @@ import type { AlertSubscriber } from "@/payload-types";
 import { alertsReady } from "./config";
 import { formatFromAddress } from "./from-address";
 import { oneClickUnsubscribeUrl, unsubscribePageUrl } from "./links";
-import { matchesAlertQuery as jobMatchesQuery } from "./match";
+import { matchesAlertQuery } from "./match";
 import { mapWithConcurrency } from "./pool";
 import { parseAlertQueryFromUnknown } from "./query";
 import type { AlertSender, OutgoingEmail } from "./sender";
@@ -159,13 +159,11 @@ export function selectDigestJobs(
       (job) =>
         job.indexable &&
         inDigestWindow(job, after, now) &&
-        jobMatchesQuery(job, query)
+        matchesAlertQuery(job, query)
     )
     .sort(byNewest)
     .slice(0, DIGEST_LIMIT);
 }
-
-export const matchesAlertQuery = jobMatchesQuery;
 
 interface DueSubscriber {
   confirmedAt: string | null;
