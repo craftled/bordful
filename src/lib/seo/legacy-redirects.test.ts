@@ -67,16 +67,33 @@ test("hostRedirects sends demo and www hosts to bordful.com, marketing only", ()
   expect(hostRedirects({ BORDFUL_MARKETING: "true" })).toEqual([
     {
       destination: "https://bordful.com/jobs",
-      has: [{ type: "host", value: "demo.bordful.com" }],
+      has: [{ type: "host", value: "demo\\.bordful\\.com" }],
       permanent: true,
       source: "/:path*",
     },
     {
       destination: "https://bordful.com/:path*",
-      has: [{ type: "host", value: "www.bordful.com" }],
+      has: [{ type: "host", value: "www\\.bordful\\.com" }],
       permanent: true,
       source: "/:path*",
     },
   ]);
   expect(hostRedirects({})).toEqual([]);
+});
+
+test("hostRedirects patterns match only the exact hosts", () => {
+  const patterns = hostRedirects({ BORDFUL_MARKETING: "true" }).map(
+    (redirect) => new RegExp(`^${redirect.has[0]?.value}$`, "u")
+  );
+  const hosts = ["demo.bordful.com", "www.bordful.com"];
+  for (const [index, pattern] of patterns.entries()) {
+    expect(pattern.test(hosts[index] ?? "")).toBe(true);
+  }
+  for (const host of [
+    "demo-bordful.com",
+    "www-bordful.com",
+    "wwwxbordful.com",
+  ]) {
+    expect(patterns.some((pattern) => pattern.test(host))).toBe(false);
+  }
 });

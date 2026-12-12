@@ -14,6 +14,6 @@ if [ "$(printf '%s\n' "$C" | grep -c .)" -gt 1 ]; then sleep 20; C=$(find_contai
 [ -n "$C" ] || { echo "no running container named ${PREFIX}*" >&2; exit 1; }
 [ "$(printf '%s\n' "$C" | grep -c .)" -eq 1 ] || { echo "more than one container matches ${PREFIX}*" >&2; exit 1; }
 docker exec -e CRON_NAME="$NAME" "$C" node -e '
-fetch("http://127.0.0.1:3000/api/cron/" + process.env.CRON_NAME, {headers: {Authorization: "Bearer " + process.env.CRON_SECRET}, signal: AbortSignal.timeout(280000)})
+fetch("http://127.0.0.1:3000/api/cron/" + process.env.CRON_NAME, {headers: {Authorization: "Bearer " + process.env.CRON_SECRET}, signal: AbortSignal.timeout(330000)})
  .then(async r => { console.log(process.env.CRON_NAME + " http=" + r.status, (await r.text()).slice(0, 300)); process.exit(r.ok ? 0 : 1); })
  .catch(e => { console.error(String(e)); process.exit(1); })'

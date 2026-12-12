@@ -6,5 +6,5 @@ After=network-online.target docker.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/bordful-cron.sh expire
-TimeoutStartSec=300
+TimeoutStartSec=400
 SyslogIdentifier=bordful-cron-expire
