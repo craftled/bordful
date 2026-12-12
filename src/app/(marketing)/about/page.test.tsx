@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { GITHUB_URL } from "@/components/marketing/site";
+import { BORDFEED_ABOUT_URL, GITHUB_URL } from "@/components/marketing/site";
 
 import AboutPage from "./page";
 
@@ -53,9 +53,8 @@ test("about states the Bordful and Bordfeed facts with official links", async ()
   expect(linkHrefs).toContain(GITHUB_URL);
   expect(linkHrefs).toContain("https://craftled.com");
   expect(linkHrefs).toContain("https://opensource.org/license/mit");
-  expect(
-    linkHrefs.some((href) => href?.startsWith("https://bordfeed.com"))
-  ).toBe(true);
+  expect(new URL(BORDFEED_ABOUT_URL).origin).toBe("https://bordfeed.com");
+  expect(linkHrefs).toContain(BORDFEED_ABOUT_URL);
 });
 
 test("about emits safe Bordful SoftwareApplication JSON-LD with the nonce", async () => {
