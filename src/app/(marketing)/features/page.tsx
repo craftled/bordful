@@ -12,6 +12,8 @@ import { DEPLOY_URL } from "@/components/marketing/links";
 import { MarketingCta } from "@/components/marketing/marketing-cta";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { Section } from "@/components/marketing/section";
+import { SectionHeader } from "@/components/marketing/section-header";
+import { ThemedImage } from "@/components/marketing/shots";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
 import { markdownPathFor } from "@/lib/docs/agent-docs-paths";
 import { agentPageDescription } from "@/lib/docs/agent-pages";
@@ -29,18 +31,18 @@ function FeaturesStats() {
   return (
     <section
       aria-label="Bordful at a glance"
-      className="border-line border-b px-4 py-6 md:px-0 md:py-0"
+      className="border-line mx-6 border-y md:mx-10"
     >
-      <dl className="flex flex-col md:flex-row">
+      <dl className="grid grid-cols-3">
         {STATS.map((stat) => (
           <div
-            className="border-line flex flex-col gap-0.5 border-b py-4 last:border-b-0 md:flex-1 md:gap-1.5 md:border-b-0 md:border-l md:px-8 md:py-9 md:first:border-l-0"
+            className="border-line flex flex-col gap-2 border-l px-2 py-6 first:border-0 first:pl-0 last:pr-0 md:px-10 md:py-10"
             key={stat.value}
           >
-            <dt className="text-muted-foreground order-2 text-[14px] leading-[18px] md:leading-[21px]">
+            <dt className="text-muted-foreground order-2 text-xs leading-4 md:text-sm">
               {stat.label}
             </dt>
-            <dd className="text-foreground order-1 text-[30px] leading-9 font-medium tracking-[-0.03em] md:text-[40px] md:leading-[44px]">
+            <dd className="text-foreground order-1 text-xl leading-7 font-medium tracking-[-0.02em] md:text-4xl">
               {stat.value}
             </dd>
           </div>
@@ -55,48 +57,48 @@ export default function FeaturesPage() {
 
   return (
     <>
-      <Section className="md:py-14">
-        <Container className="flex flex-col gap-5 md:items-center md:gap-[18px] md:text-center">
-          <p className="bg-card ring-line-strong text-muted-foreground md:text-foreground self-start rounded-full px-2.5 py-0.5 text-[12px] leading-4 font-medium ring-1 md:self-center md:bg-transparent md:px-0 md:py-0 md:text-[13px] md:leading-[19px] md:ring-0">
-            {FEATURES_PAGE_HERO.eyebrow}
-          </p>
-          <h1 className="flex flex-col text-[32px] leading-10 font-medium tracking-[-0.035em] text-balance md:text-[48px] md:leading-[54px]">
-            <span className="text-foreground">
-              {FEATURES_PAGE_HERO.heading[0]}
-            </span>{" "}
-            <span className="text-subtle">{FEATURES_PAGE_HERO.heading[1]}</span>
-          </h1>
-          <p className="text-muted-foreground max-w-[560px] text-[16px] leading-6 md:leading-[25px] md:text-balance">
-            {FEATURES_PAGE_HERO.lede}
-          </p>
-          <div className="flex flex-col gap-2 self-stretch md:flex-row md:self-auto">
-            <Link className={marketingButton()} href={DEPLOY_URL}>
-              {FEATURES_PAGE_HERO.links.deploy}
-            </Link>{" "}
-            <Link className={marketingButton("outline")} href="/jobs">
-              {FEATURES_PAGE_HERO.links.demo}
-            </Link>
+      <Section className="border-b-0" padding="hero">
+        <Container className="grid items-center gap-8 px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+          <div className="flex flex-col gap-6">
+            <SectionHeader
+              description={FEATURES_PAGE_HERO.lede}
+              eyebrow={FEATURES_PAGE_HERO.eyebrow}
+              headingLevel="h1"
+              title={FEATURES_PAGE_HERO.heading[0]}
+              titleMuted={FEATURES_PAGE_HERO.heading[1]}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Link className={marketingButton()} href={DEPLOY_URL}>
+                {FEATURES_PAGE_HERO.links.deploy}
+              </Link>{" "}
+              <Link className={marketingButton("outline")} href="/jobs">
+                {FEATURES_PAGE_HERO.links.demo}
+              </Link>
+            </div>
+          </div>
+          <div className="bg-muted ring-line relative aspect-[1.55] overflow-hidden rounded-lg ring-1 ring-inset">
+            <ThemedImage
+              alt="A job listing with company details and an apply button"
+              className="ring-line absolute top-[10%] left-[8%] w-[123%] max-w-none rounded-md shadow-(--shadow-panel) ring-1"
+              name="jobLight"
+            />
           </div>
         </Container>
       </Section>
       <FeaturesStats />
       <FeaturesPageGrid />
-      {/* Paper's features CTA sits on the page color, not the tinted band
-          MarketingCta draws elsewhere. */}
-      <div className="[&>section]:bg-transparent">
-        <MarketingCta
-          actions={[
-            {
-              href: DEPLOY_URL,
-              label: FEATURES_PAGE_HERO.links.deploy,
-            },
-            { href: "/jobs", label: FEATURES_PAGE_HERO.links.demo },
-          ]}
-          description={FEATURES_PAGE_CTA.description}
-          title={FEATURES_PAGE_CTA.heading[0]}
-          titleMuted={FEATURES_PAGE_CTA.heading[1]}
-        />
-      </div>
+      <MarketingCta
+        actions={[
+          {
+            href: DEPLOY_URL,
+            label: FEATURES_PAGE_HERO.links.deploy,
+          },
+          { href: "/jobs", label: FEATURES_PAGE_HERO.links.demo },
+        ]}
+        description={FEATURES_PAGE_CTA.description}
+        title={FEATURES_PAGE_CTA.heading[0]}
+        titleMuted={FEATURES_PAGE_CTA.heading[1]}
+      />
     </>
   );
 }

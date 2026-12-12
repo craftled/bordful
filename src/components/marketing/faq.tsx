@@ -71,7 +71,7 @@ export const questions: {
   },
 ];
 
-// The category tabs. Exported so the agent markdown version of /faq renders
+// The question groups. Exported so the agent markdown version of /faq renders
 // the same grouping.
 export const FAQ_CATEGORIES = [
   { label: "General", questions: ["What is Bordful?", "Is it free?"] },
@@ -83,7 +83,7 @@ export const FAQ_CATEGORIES = [
 // The /faq page heading and lede, and its closing CTA. Exported so the page
 // and the agent markdown version (src/lib/docs/agent-pages.ts) render the
 // same strings.
-export const FAQ_PAGE_TABS_HEADER = {
+export const FAQ_GROUPS_HEADER = {
   heading: ["Frequently asked", "questions."],
   lede: "Short answers about the template, Bordfeed, and posting your own jobs.",
 } as const;

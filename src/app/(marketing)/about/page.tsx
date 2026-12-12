@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import type { ReactNode } from "react";
 import { Container } from "@/components/marketing/container";
 import { JsonLd } from "@/components/marketing/json-ld";
-import type { LegalPart } from "@/components/marketing/legal-content";
 import { ABOUT_CONTENT } from "@/components/marketing/legal-content";
+import { MarketingImage } from "@/components/marketing/marketing-image";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
-import { Section } from "@/components/marketing/section";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { GITHUB_URL } from "@/components/marketing/site";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
@@ -56,38 +54,33 @@ function aboutSoftwareJsonLd(siteUrl: string) {
   };
 }
 
-function AboutCard({ card }: { card: (typeof cards)[number] }) {
+function BrandDrawing() {
   return (
-    <section
-      className="bg-card ring-line flex flex-col gap-2 rounded-xl p-[22px] ring-1"
-      key={card.title}
+    <div
+      aria-hidden="true"
+      className="brand-drawing bg-muted relative grid aspect-[2/1] place-items-center overflow-hidden rounded-lg lg:aspect-[1.4]"
     >
-      <h2 className="text-foreground text-[16px] leading-5 font-medium">
-        {card.title}
-      </h2>
-      {card.title === "Elsewhere" ? (
-        <ul className="flex flex-wrap gap-x-4 gap-y-2 text-[14px] leading-[18px]">
-          {card.links?.map((link) => (
-            <li key={link.href}>
-              <a
-                className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
-                href={link.href}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-muted-foreground text-[14px] leading-[18px]">
-          <LegalParts parts={card.parts as readonly LegalPart[]} />
-        </p>
-      )}
-    </section>
+      <div className="border-foreground/25 absolute grid aspect-square h-[52%] place-items-center border border-dashed">
+        <div className="border-foreground/20 absolute size-[141.42%] rounded-full border" />
+        <div className="border-foreground/20 absolute w-[600%] -rotate-45 border-t" />
+        <div className="border-foreground/20 absolute h-[300%] border-l" />
+        <div className="border-foreground/20 absolute w-[500%] border-t" />
+        <MarketingImage
+          alt=""
+          className="marketing-mono absolute size-full"
+          height={400}
+          src="/marketing/logos/bordful.svg"
+          width={400}
+        />
+      </div>
+    </div>
   );
 }
+
+const row =
+  "border-line grid gap-5 border-t py-8 md:grid-cols-[1fr_2fr] md:gap-16 md:py-12 lg:gap-20";
+const label =
+  "text-2xl leading-8 font-medium tracking-[-0.01em] md:text-[28px] md:leading-9";
 
 export default async function AboutPage() {
   assertMarketingEnabled();
@@ -96,19 +89,19 @@ export default async function AboutPage() {
   return (
     <>
       <JsonLd data={aboutSoftwareJsonLd(resolveServerUrl())} nonce={nonce} />
-      <Section className="md:py-14">
-        <Container>
+      <Container className="px-6 pb-8 md:pb-16">
+        <header className="grid items-center gap-8 py-10 md:py-16 lg:grid-cols-[1.6fr_1fr] lg:gap-10 xl:gap-14">
           <SectionHeader
             eyebrow={eyebrow}
             headingLevel="h1"
             title={heading[0]}
             titleMuted={heading[1]}
           />
-        </Container>
-      </Section>
-      <Section className="md:py-14">
-        <Container className="flex flex-col gap-8 md:px-10">
-          <div className="text-muted-foreground max-w-2xl space-y-4 text-[14px] leading-[22px]">
+          <BrandDrawing />
+        </header>
+        <section className={row}>
+          <h2 className={label}>Bordful</h2>
+          <div className="flex max-w-[660px] flex-col gap-4 text-[15px] leading-6">
             {paragraphs.map((paragraph) => (
               <p
                 key={paragraph
@@ -119,15 +112,33 @@ export default async function AboutPage() {
               </p>
             ))}
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {cards.map(
-              (card): ReactNode => (
-                <AboutCard card={card} key={card.title} />
-              )
+        </section>
+        {cards.map((card) => (
+          <section className={row} key={card.title}>
+            <h2 className={label}>{card.title}</h2>
+            {card.links ? (
+              <ul className="flex flex-wrap gap-x-6 gap-y-3">
+                {card.links.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      className="text-[15px] underline-offset-4 hover:underline"
+                      href={link.href}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {link.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="max-w-[660px] text-[15px] leading-6">
+                <LegalParts parts={card.parts ?? []} />
+              </p>
             )}
-          </div>
-        </Container>
-      </Section>
+          </section>
+        ))}
+      </Container>
     </>
   );
 }

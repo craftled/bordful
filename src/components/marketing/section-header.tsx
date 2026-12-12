@@ -2,9 +2,6 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-// h1 is a page header: centered on desktop, left-aligned on mobile, with a
-// plain eyebrow. h2 is a section header: left-aligned with a tag eyebrow.
-// titleMuted is the second, lighter line of Paper's two-tone headings.
 export function SectionHeader({
   className,
   description,
@@ -33,7 +30,7 @@ export function SectionHeader({
     <div
       className={cn(
         "flex flex-col",
-        page && "gap-5 md:items-center md:text-center",
+        page && "gap-5",
         !page && (uppercase ? "gap-5 md:gap-3.5" : "gap-3.5"),
         className
       )}
@@ -42,8 +39,7 @@ export function SectionHeader({
         <p
           className={cn(
             "self-start text-[12px] leading-4 font-medium",
-            page &&
-              "bg-card ring-line-strong text-foreground rounded-full px-2.5 py-0.5 ring-1 md:self-center md:bg-transparent md:px-0 md:py-0 md:text-[13px] md:leading-[19px] md:ring-0",
+            page && "text-muted-foreground text-[13px] leading-5",
             !page &&
               "bg-tag text-muted-foreground flex h-5 items-center rounded-sm px-[7px] text-[11px] leading-[14px]",
             uppercase &&
@@ -57,16 +53,16 @@ export function SectionHeader({
         className={cn(
           "text-foreground flex flex-col text-balance",
           page
-            ? "text-4xl leading-none font-[550] tracking-[-0.02em] lg:text-[3.5rem]"
+            ? "text-4xl leading-none font-[550] tracking-[-0.02em] md:text-5xl xl:text-[3.5rem]"
             : "text-[28px] leading-9 font-medium tracking-[-0.01em]"
         )}
         id={id}
       >
-        <span>{title}</span>
+        <span className={page ? "text-pretty" : undefined}>{title}</span>
         {titleMuted ? (
           <span
             className={cn(
-              page && "text-subtle",
+              page && "text-foreground/60",
               !page && "text-(--text-faint)",
               uppercase && "text-subtle md:text-(--text-faint)"
             )}
@@ -77,7 +73,12 @@ export function SectionHeader({
         ) : null}
       </Heading>
       {description ? (
-        <p className="text-muted-foreground max-w-[560px] text-[15px] leading-6">
+        <p
+          className={cn(
+            "text-muted-foreground text-[15px] leading-6",
+            page ? "max-w-[620px]" : "max-w-[560px]"
+          )}
+        >
           {description}
         </p>
       ) : null}

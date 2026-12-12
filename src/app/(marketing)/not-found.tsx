@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { AppLink as Link } from "@/components/app-link";
 
+import { marketingButton } from "@/components/marketing/button-styles";
 import { isMarketingEnabled } from "@/config/flags";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,8 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Paper's phone 404 lists the places most visitors were heading.
-const PHONE_LINKS = [
+const LINKS = [
   {
     description: "Set up and configure your board.",
     href: "/docs",
@@ -44,92 +44,51 @@ export function MarketingNotFound({ enabled }: { enabled: boolean }) {
     );
   }
 
-  const year = new Date().getFullYear();
-
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col items-center px-4 pt-16 pb-12 text-center md:justify-center md:gap-7 md:py-16">
-        <div className="flex flex-col items-center gap-3 md:gap-2">
-          <p className="text-subtle text-[0.6875rem] leading-[1.4] font-semibold tracking-[0.06em] uppercase">
-            Error 404
-          </p>
-          <div className="flex flex-col items-center gap-3 md:gap-0">
-            <h1 className="text-foreground text-[72px] leading-[88px] font-medium tracking-[-0.045em] md:text-[88px] md:leading-[92px]">
-              404
-            </h1>
-            <p className="text-subtle/80 text-[24px] leading-[30px] font-medium tracking-[-0.03em] md:text-[32px] md:leading-[38px]">
-              Page not found.
-            </p>
-            <p className="text-muted-foreground text-[14px] leading-[18px] md:hidden">
-              The page moved or never existed.
-            </p>
-          </div>
-        </div>
-        <p className="text-muted-foreground hidden max-w-[420px] text-[15px] leading-[23px] md:block">
+    <div className="grid gap-12 px-6 py-16 md:grid-cols-2 md:items-center md:gap-20 md:px-10 md:py-28">
+      <div className="flex flex-col gap-5">
+        <h1 className="text-[13px] font-medium">404</h1>
+        <p className="text-4xl leading-none font-[550] tracking-[-0.02em] lg:text-[3.5rem]">
+          Page not found.
+        </p>
+        <p className="text-muted-foreground text-[15px] leading-6">
           Sorry, we couldn&apos;t find the page you&apos;re looking for.
         </p>
         <div className="hidden gap-2 md:flex">
-          <Link
-            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-[14px] leading-5 font-medium"
-            href="/"
-          >
+          <Link className={marketingButton()} href="/">
             Go Home
           </Link>
-          <Link
-            className="bg-card text-foreground ring-line-strong hover:bg-surface-sub inline-flex h-9 items-center justify-center rounded-md px-4 text-[14px] leading-5 font-medium ring-1"
-            href="/docs"
-          >
+          <Link className={marketingButton("outline")} href="/docs">
             Read the docs
           </Link>
         </div>
-        <div className="mt-8 flex w-full flex-col gap-3 text-left md:hidden">
-          <Link
-            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-11 w-full items-center justify-center rounded-md px-3.5 text-[15px] leading-[18px] font-medium"
-            href="/"
-          >
-            Go to the homepage
-          </Link>
-          <ul className="bg-card ring-line flex flex-col overflow-hidden rounded-xl ring-1">
-            {PHONE_LINKS.map((link) => (
-              <li
-                className="border-line border-b last:border-b-0"
-                key={link.href}
-              >
-                <Link
-                  className="hover:bg-surface-sub flex items-center gap-3 px-4 py-3.5"
-                  href={link.href}
-                >
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-foreground text-[15px] leading-[18px] font-medium">
-                      {link.label}
-                    </span>
-                    <span className="text-muted-foreground text-[13px] leading-4">
-                      {link.description}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="text-subtle size-3.5 shrink-0"
-                    strokeWidth={1.8}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <footer
-        className="border-line hidden items-center justify-between border-t px-6 py-5 text-[12px] leading-[17px] md:flex"
-        data-slim-footer=""
-      >
-        <p className="text-subtle">&copy; {year} Craftled · MIT License</p>
-        <a
-          className="text-muted-foreground hover:text-foreground rounded-sm font-medium"
-          href="https://bordful.com"
+        <Link
+          className={marketingButton("default", "self-start md:hidden")}
+          href="/"
         >
-          bordful.com
-        </a>
-      </footer>
+          Go to the homepage
+        </Link>
+      </div>
+      <ul className="border-line divide-line divide-y border-y">
+        {LINKS.map((link) => (
+          <li key={link.href}>
+            <Link
+              className="group flex items-center justify-between gap-4 py-6"
+              href={link.href}
+            >
+              <span className="flex flex-col gap-1">
+                <span className="font-medium underline-offset-4 group-hover:underline">
+                  {link.label}
+                </span>
+                <span className="text-muted-foreground text-[15px] leading-6">
+                  {link.description}
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

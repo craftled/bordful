@@ -71,16 +71,15 @@ function ClaimText({ claim, page }: { claim: Claim; page: Alternative }) {
 
 function Hero({ page }: { page: Alternative }) {
   return (
-    <Section className="md:py-14">
-      <Container className="flex flex-col gap-5 md:items-center md:gap-[18px] md:text-center">
+    <Section className="border-b-0 md:py-14">
+      <Container className="flex flex-col gap-6 px-6">
         <SectionHeader
           description={<ClaimText claim={page.lede} page={page} />}
-          eyebrow="Alternatives"
           headingLevel="h1"
           title={page.heading.title}
           titleMuted={page.heading.titleMuted}
         />
-        <div className="flex flex-col gap-2 self-stretch md:flex-row md:self-auto">
+        <div className="flex flex-wrap gap-2">
           <Link className={marketingButton()} href={DEPLOY_URL}>
             Self-hosting guide
           </Link>{" "}
@@ -106,7 +105,7 @@ function ClaimList({
   page: Alternative;
 }) {
   return (
-    <ul className="text-muted-foreground marker:text-subtle flex list-disc flex-col gap-3 pl-5 text-[14px] leading-[21px]">
+    <ul className="text-muted-foreground marker:text-subtle flex list-disc flex-col gap-3 pl-5 text-[15px] leading-6">
       {claims.map((claim) => (
         <li key={claim.text}>
           <ClaimText claim={claim} page={page} />
@@ -118,15 +117,15 @@ function ClaimList({
 
 function Verdict({ page }: { page: Alternative }) {
   return (
-    <Section>
-      <Container className="flex flex-col gap-8">
-        <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+    <Section className="pt-0 md:pt-0">
+      <Container className="flex flex-col gap-10 px-6">
+        <div className="border-line grid gap-8 border-t pt-10 md:grid-cols-2 md:gap-12">
           <section
             aria-labelledby="stay-heading"
             className="flex flex-col gap-4"
           >
             <h2
-              className="text-foreground text-[20px] leading-7 font-medium tracking-[-0.02em]"
+              className="text-foreground text-2xl leading-8 font-medium tracking-[-0.01em]"
               id="stay-heading"
             >
               {ALTERNATIVES_PAGE_LABELS.stayPrefix} {page.name}{" "}
@@ -139,7 +138,7 @@ function Verdict({ page }: { page: Alternative }) {
             className="flex flex-col gap-4"
           >
             <h2
-              className="text-foreground text-[20px] leading-7 font-medium tracking-[-0.02em]"
+              className="text-foreground text-2xl leading-8 font-medium tracking-[-0.01em]"
               id="switch-heading"
             >
               {ALTERNATIVES_PAGE_LABELS.switch}
@@ -149,7 +148,7 @@ function Verdict({ page }: { page: Alternative }) {
         </div>
         <section
           aria-labelledby="limits-heading"
-          className="bg-secondary flex flex-col gap-4 rounded-xl p-5 md:p-6"
+          className="border-line flex flex-col gap-4 border-t pt-8"
         >
           <h2
             className="text-foreground text-[18px] leading-6 font-medium"
@@ -177,13 +176,13 @@ function ComparisonTable({
     <section className="border-line max-w-full rounded-lg border">
       <table
         aria-label={caption}
-        className="w-full border-collapse text-left text-[13px] leading-5"
+        className="w-full border-collapse text-left text-sm leading-6"
         // biome-ignore lint/a11y/noRedundantRoles: Explicit roles preserve table semantics when CSS changes native table displays.
         role="table"
       >
         <caption className="sr-only">{caption}</caption>
         <thead
-          className="bg-secondary max-md:sr-only"
+          className="bg-muted max-md:sr-only"
           // biome-ignore lint/a11y/noRedundantRoles: Explicit roles preserve table semantics when CSS changes native table displays.
           role="rowgroup"
         >
@@ -275,7 +274,7 @@ function ComparisonTable({
 function Migration({ page }: { page: Alternative }) {
   return (
     <Section>
-      <Container className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-8 px-6">
         <SectionHeader
           description={page.migration.intro}
           title={`Moving from ${page.name}`}
@@ -314,7 +313,7 @@ function Migration({ page }: { page: Alternative }) {
           >
             {ALTERNATIVES_PAGE_LABELS.path}
           </h3>
-          <ol className="text-muted-foreground marker:text-subtle flex list-decimal flex-col gap-3 pl-5 text-[14px] leading-[21px]">
+          <ol className="text-muted-foreground marker:text-subtle flex list-decimal flex-col gap-3 pl-5 text-[15px] leading-6">
             {page.migration.steps.map((step) => (
               <li key={typeof step === "string" ? step : step.text}>
                 {typeof step === "string" ? (
@@ -340,7 +339,7 @@ function Sources({
 }) {
   return (
     <Section>
-      <Container className="flex flex-col gap-5">
+      <Container className="flex flex-col gap-5 px-6">
         <SectionHeader title={ALTERNATIVES_PAGE_LABELS.sources} />
         <p className="text-subtle text-[12px] leading-[18px]">
           {ALTERNATIVES_PAGE_LABELS.factsChecked} {checkedOn}
@@ -391,7 +390,7 @@ export function AlternativeView({ page }: { page: Alternative }) {
       <Hero page={page} />
       <Verdict page={page} />
       <Section>
-        <Container className="flex flex-col gap-5">
+        <Container className="flex flex-col gap-5 px-6">
           <SectionHeader
             title={`${page.name} and Bordful`}
             titleMuted={ALTERNATIVES_PAGE_LABELS.compared}
@@ -407,7 +406,7 @@ export function AlternativeView({ page }: { page: Alternative }) {
         </Container>
       </Section>
       <Section>
-        <Container className="flex flex-col gap-5">
+        <Container className="flex flex-col gap-5 px-6">
           <SectionHeader
             title="Pricing"
             titleMuted={ALTERNATIVES_PAGE_LABELS.compared}
@@ -424,7 +423,7 @@ export function AlternativeView({ page }: { page: Alternative }) {
       </Section>
       <Migration page={page} />
       <Section>
-        <Container className="flex flex-col gap-5">
+        <Container className="flex flex-col gap-5 px-6">
           <SectionHeader
             description={ALTERNATIVES_PAGE_LABELS.faqDescription}
             title={ALTERNATIVES_PAGE_LABELS.faqTitle}
