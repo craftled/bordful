@@ -155,6 +155,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+test("sample mode offers manual publishing without assuming jobs exist", () => {
+  render(<ConnectCardClient view={view({ state: "sample" })} />);
+  const card = screen.getByTestId("bordfeed-connect-card");
+  expect(card.textContent).toContain(
+    "Publish listings in Jobs without a Bordfeed account"
+  );
+  expect(card.textContent).not.toContain("shows sample jobs");
+});
+
 test("a disconnect message is not replayed after the card moves on", async () => {
   vi.mocked(resetAction).mockResolvedValueOnce({
     message: RESET_MESSAGE,
@@ -248,14 +257,14 @@ test("the disconnect warning names the imported jobs it deletes", () => {
     <ConnectCardClient view={view({ importedJobs: 312, jobsPerSync: 50 })} />
   );
   expect(screen.getByTestId("bordfeed-reset-warning").textContent).toBe(
-    "Disconnecting deletes the 312 imported jobs and the saved key, and shows sample jobs again. Reconnecting imports the newest 50."
+    "Disconnecting deletes 312 imported jobs and the saved key. The board switches to sample mode. Reconnecting starts with the newest jobs (up to 50)."
   );
 });
 
 test("the disconnect warning stays short with no imported jobs", () => {
   render(<ConnectCardClient view={view({ importedJobs: 0 })} />);
   expect(screen.getByTestId("bordfeed-reset-warning").textContent).toBe(
-    "Disconnecting removes the saved key and shows sample jobs again."
+    "Disconnecting removes the saved key and switches to sample mode."
   );
 });
 

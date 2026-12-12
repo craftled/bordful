@@ -243,8 +243,8 @@ function RegisterForm({
     <form action={action} className={styles.form}>
       {intro ? (
         <p className={styles.hint}>
-          The board shows sample jobs from the template. Connecting creates a
-          free Bordfeed account.
+          Publish listings in Jobs without a Bordfeed account. To import jobs,
+          sign in to Bordfeed or create a free account.
         </p>
       ) : null}
       <TextInput

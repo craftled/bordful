@@ -1,10 +1,12 @@
 # Bordfeed
 
-A new board starts in sample mode. Compose leaves it empty unless you opt into samples. A connected feed replaces samples once it supplies jobs.
+Sample mode means there is no connected feed. A new Compose board starts empty.
 
 ## Sample mode
 
-With startup samples enabled, Bordful loads up to 20 jobs from the template in `board.defaultTemplateId` (default `fully-remote`). That template id is stored on first boot, so a board that upgrades keeps its earlier template. Compose disables startup samples by default. To enable them, set `BORDFUL_SEED_SAMPLES=true` and recreate the web container. Scheduling the optional Bordfeed job also fetches samples on an unconnected board. See [Deploy](deploy.md).
+With startup samples enabled, Bordful loads up to 20 jobs from the template in `board.defaultTemplateId` (default `fully-remote`). That template id is stored on first boot, so a board that upgrades keeps its earlier template.
+
+To try samples without an account, add `BORDFUL_SEED_SAMPLES=true` to `.env` and run `docker compose up -d web`. The app checks for samples on startup until it records a sync. The optional [Bordfeed timer](deploy.md#crons) can also fetch samples even when startup imports are off.
 
 Sample jobs use origin `bordfeed_sample`. They are `noindex`. They are left out of the sitemap, the RSS, Atom and JSON feeds, and JobPosting JSON-LD. They are never included in alert emails.
 
@@ -47,7 +49,7 @@ bun run bordful sync
 bun run bordful status
 ```
 
-`connect` uses the same email, code, and workspace steps as the admin. `utm_medium` is `cli` instead of `admin`. `sample` disconnects and returns the board to sample jobs, like Disconnect in the admin. `sync` runs a sync now. `status` prints the state, the key hint, the feed id, and the last sync. It never prints the API key.
+`connect` uses the same email, code, and workspace steps as the admin. `utm_medium` is `cli` instead of `admin`. `sample` disconnects and returns the board to sample mode, like Disconnect in the admin. `sync` runs a sync now. `status` prints the state, the key hint, the feed id, and the last sync. It never prints the API key.
 
 `connect` needs `--board-name` together with `--email`. Other options: `--code <code>` (without it, `connect` asks for the code, or reads it from stdin when stdin is not a terminal), `--workspace <slug>` (needed when the email belongs to several workspaces and there is no terminal; the command prints the slugs and exits 1), `--key <key>`, and `--json` for one JSON result on stdout. `connect` exits 0 when connected, 1 when it fails, and 2 when it is waiting for a code. `sync` exits 1 when the sync ends in an error and 0 otherwise. `sample` exits 1 when it cannot disconnect, for example while a sync is running. `BORDFEED_API_KEY` is used only when `--key` and `--email` are both absent, so passing `--email` always starts the email-code flow. `--database-host` belongs to `reset-password`.
 
@@ -91,8 +93,10 @@ Install the [Bordfeed timer](deploy.md#crons) to run `/api/cron/bordfeed` at 06:
 - Checks run one request at a time, about two a second, to stay inside Bordfeed's rate limit. A sync with 200 checks takes about 100 seconds, and checks stop after 120 seconds so the rest of the sync fits in the cron's time limit. A failed check never holds back new jobs.
 - An unpublished job stays down unless Bordfeed sends it again, which later syncs rarely do, so the sync guards against a Bordfeed incident. If at least 10 jobs were checked and 80% or more came back gone (or at least 5 and all of them), it unpublishes nothing and the admin shows: "Bordfeed reported most of the checked jobs as gone, so the board kept them published for now." The same slice must come back that way on two later syncs, at least 12 hours apart. The board still keeps those jobs until `BORDFEED_ALLOW_MASS_UNPUBLISH=1`. With that set, one sync unpublishes at most 10 of the held jobs and leaves the rest for a later sync. Normal churn stays well under that line and is unpublished as usual, with no cap from this guard.
 - A job whose lookup keeps failing with an unexpected answer is skipped, so it cannot stop later checks. New jobs are read for at most 210 seconds of the sync, so the board write still fits in the cron's time limit.
-- Sample jobs are replaced when you connect, not unpublished one by one. A sample job you unpublish stays unpublished.
-- Disconnecting deletes every imported Bordfeed job, published or draft, and shows sample jobs again. The confirm step says how many. Companies stay, so a logo you uploaded is still there after you reconnect; a company with no jobs has no public page. Reconnecting makes a new feed and imports its newest `jobsPerSync` jobs. Disconnect takes the same lock as a sync. While a sync is running it asks you to try again in a minute, and a cron sync that starts during a Disconnect reports that another sync is running. If a job cannot be deleted, it is turned into a draft so it does not stay live. If fetching the sample jobs fails afterwards, the board is on sample mode with no jobs until the next sync, which runs daily.
+- A sample job you unpublish stays unpublished.
+- Disconnect removes the saved key and deletes imported Bordfeed jobs, including drafts. The confirmation shows the count. If deletion fails for a published job, Bordful tries to unpublish it. Manually posted jobs, companies and their logos stay. Reconnecting starts with the newest `jobsPerSync` jobs.
+- Disconnect and sync cannot run together. If a sync is running, try Disconnect again when it finishes.
+- Disconnect switches to sample mode and tries to load samples immediately. If the request fails, run [the CLI sync command](#cli) or wait for the next scheduled sync if you installed the timer.
 
 ## Import blocklist
 

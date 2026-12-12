@@ -45,6 +45,9 @@ export default buildConfig({
         "/admin/components/update-notice#UpdateNotice",
       ],
       views: {
+        createFirstUser: {
+          Component: "/admin/components/create-first-user#CreateFirstUser",
+        },
         forgot: {
           Component: "/admin/components/forgot-password#ForgotPassword",
         },

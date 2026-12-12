@@ -233,7 +233,7 @@ describe.skipIf(!enabled)("disconnect benchmark", () => {
       expect(elapsedMs).toBeGreaterThan(0);
       expect(reset.state).toBe("sample");
       expect(reset.message).toBe(
-        `Disconnected. Deleted ${count} imported jobs. The board shows sample jobs again.`
+        `Disconnected. Deleted ${count} imported jobs. The board is in sample mode.`
       );
       expect(await importedCount(payload)).toBe(0);
 

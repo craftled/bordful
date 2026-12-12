@@ -4,24 +4,34 @@ Run Bordful on one server with Docker Compose. The stack includes PostgreSQL 17 
 
 ## Quick start
 
-Install Docker with Compose, Git and OpenSSL. Clone the repository or your fork.
+Install Git, OpenSSL and Docker. Run `docker info` to check the engine and `docker compose version` to check Compose. If Docker reports an unknown `compose` command, install the Compose plugin before continuing.
 
 ```sh
-git clone https://github.com/craftled/bordful.git
-cd bordful
-(umask 077; set -C; for key in POSTGRES_PASSWORD PAYLOAD_SECRET CRON_SECRET; do
-  echo "$key=$(openssl rand -hex 32)"
-done > .env)
-docker compose up -d --build
+(
+  set -eC
+  umask 077
+  git clone https://github.com/craftled/bordful.git
+  cd bordful
+  for key in POSTGRES_PASSWORD PAYLOAD_SECRET CRON_SECRET; do
+    value=$(openssl rand -hex 32)
+    echo "$key=$value"
+  done > .env
+  docker compose up -d --build
+)
 ```
 
-Generate credentials once. The command protects any existing `.env`. Keep it private and backed up. Replacing the PostgreSQL password in this file will not change the password of an initialized database.
+Run the remaining commands inside `bordful`. Back up `.env` privately. To restart, run `docker compose up -d` without regenerating credentials. Changing `POSTGRES_PASSWORD` in the file won't change an initialized database's password.
 
-Open [the admin](http://localhost:3000/admin) and create the first administrator while the app is private. On a remote host use an SSH tunnel, for example `ssh -L 3000:127.0.0.1:3000 user@your-server`. Publish a job manually or enable [Bordfeed](bordfeed.md). The default Compose board starts empty. Compose does not install [scheduled jobs](#crons). Install the expiry timer before going live.
+### First sign-in
+
+1. Keep the board private until you create the first administrator. On a remote host, run `ssh -N -L 3000:127.0.0.1:3000 user@your-server` from your computer and leave it running.
+2. Open [the admin](http://localhost:3000/admin) and create your account. The first user automatically becomes an administrator. If the page isn't ready, check `docker compose ps` and `docker compose logs web`.
+3. Open **Jobs → Create New**, enter a title and company name, then select **Publish changes**. Check [the board](http://localhost:3000/) for your listing. An empty board before your first post is expected. [Sample jobs](bordfeed.md#sample-mode) are optional.
+4. Before going live, [schedule expiry](#crons) on the host. Compose runs the app and database only.
 
 ## Custom domain
 
-Point your domain at the server. Set `NEXT_PUBLIC_SERVER_URL=https://jobs.example.org` in `.env` using your domain and rebuild with `docker compose up -d --build`. The app uses that origin for links, admin requests and metadata.
+Choose an unused hostname and point it at the server. If the name still fails to resolve, check the DNS record and allow time for cached lookups to expire. Set `NEXT_PUBLIC_SERVER_URL=https://jobs.example.org` in `.env` using your domain and rebuild with `docker compose up -d --build`. The app uses that origin for links, admin requests and metadata.
 
 Terminate HTTPS at your reverse proxy and forward to `127.0.0.1:3000`. Keep PostgreSQL private. Preserve the public Host and scheme and replace client-supplied IP headers with the real address. Apply request limits to search and signup routes. Only set `TRUST_CLOUDFLARE_IP=1` when the origin accepts traffic exclusively from Cloudflare.
 
@@ -42,7 +52,7 @@ Compose reads `.env` for the settings declared in `compose.yaml`. For a custom d
 | `PAYLOAD_SECRET` | Yes | You | At least 32 random characters. Keep the same secret across deployments. |
 | `CRON_SECRET` | Yes for Compose and scheduled jobs | You | Private bearer secret for cron routes. |
 | `NEXT_PUBLIC_SERVER_URL` | Public boards | You | Public origin without a trailing slash. Defaults to `http://localhost:3000`. Set at build and runtime. |
-| `BORDFUL_SEED_SAMPLES` | No | You | Compose defaults to `false`. Set to `true` for first-boot sample jobs. Outside Compose, an unset variable preserves automatic seeding. |
+| `BORDFUL_SEED_SAMPLES` | No | You | Compose defaults to `false`. See [Sample mode](bordfeed.md#sample-mode) to enable startup imports. Outside Compose, an unset variable preserves automatic seeding. |
 | `TRUST_CLOUDFLARE_IP` | No | You | Defaults to `0`. Use `1` only with a Cloudflare-only origin. See [Custom domain](#custom-domain). |
 | `APP_PORT` | No | You | Compose host port, default 3000. Update the public origin if needed. |
 | `BORDFUL_MARKETING` | No | You, only on bordful.com | `true` only for bordful.com. Leave unset or `false` on a fork. Marketing routes stay off unless this is `true`. |

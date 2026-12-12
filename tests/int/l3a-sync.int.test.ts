@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 
 import { ValidationError } from "payload";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { BordfeedClient, FeedPageQuery } from "@/lib/bordfeed/client";
 import {
   dispatchConnectionEvent,
@@ -212,6 +212,12 @@ describe("bordfeed sync", () => {
   beforeEach(async () => {
     await payload.db.migrateFresh({ forceAcceptWarning: true });
     previewCalls.length = 0;
+    // Exercise the default startup behavior even with a Compose .env.
+    vi.stubEnv("BORDFUL_SEED_SAMPLES", undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   test("sample sync publishes three jobs and two companies, then changes nothing", async () => {
@@ -252,13 +258,9 @@ describe("bordfeed sync", () => {
 
   test("a manual board skips the first-boot preview request", async () => {
     vi.stubEnv("BORDFUL_SEED_SAMPLES", "false");
-    try {
-      await ensureSampleJobs(payload);
-      expect(previewCalls).toHaveLength(0);
-      expect((await readConnection(payload)).lastSyncAt).toBeNull();
-    } finally {
-      vi.unstubAllEnvs();
-    }
+    await ensureSampleJobs(payload);
+    expect(previewCalls).toHaveLength(0);
+    expect((await readConnection(payload)).lastSyncAt).toBeNull();
   });
 
   test("ensureSampleJobs creates the sample once", async () => {

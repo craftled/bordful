@@ -65,9 +65,7 @@ describe("connect messages", () => {
   });
 
   test("reset", () => {
-    expect(RESET_MESSAGE).toBe(
-      "Disconnected. The board shows sample jobs again."
-    );
+    expect(RESET_MESSAGE).toBe("Disconnected. The board is in sample mode.");
   });
 
   test("attribution requires a connection", () => {

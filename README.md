@@ -1,8 +1,6 @@
 # Bordful
 
-[Bordful](https://bordful.com/about) is Craftled’s free, MIT-licensed job board software built with Next.js, Payload CMS and PostgreSQL. [Self-host it with Docker](deploy/selfhost/README.md) or try the [live board](https://bordful.com/jobs).
-
-[Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is Craftled's job data service: structured jobs from company hiring pages, kept current. You can load sample jobs without an account by setting `BORDFUL_SEED_SAMPLES=true`. Connect your own Bordfeed feed to fill the board with the roles you choose. See [Bordfeed](docs/bordfeed.md).
+[Bordful](https://bordful.com/about) is Craftled’s free, MIT-licensed job board software built with Next.js, Payload CMS and PostgreSQL. [Self-host it with Docker](docs/deploy.md) or try the [live board](https://bordful.com/jobs).
 
 Bordful 1.0 is a rebuild on Payload 4. The Airtable edition (0.x, latest 0.2.0) lives on the [airtable branch](https://github.com/craftled/bordful/tree/airtable).
 
@@ -10,19 +8,27 @@ The instructions below follow `main`. The [v1.0.0 archive](https://github.com/cr
 
 ## Run with Docker Compose
 
-From a fresh clone, generate private credentials once and start the board. The command refuses to overwrite an existing `.env`.
+You need Git, OpenSSL and Docker with the Compose plugin. Check that Docker is running and `docker compose version` works. For a new installation, run this once in a terminal.
 
 ```sh
-(umask 077; set -C; for key in POSTGRES_PASSWORD PAYLOAD_SECRET CRON_SECRET; do
-  echo "$key=$(openssl rand -hex 32)"
-done > .env) && docker compose up -d --build
+(
+  set -eC
+  umask 077
+  git clone https://github.com/craftled/bordful.git
+  cd bordful
+  for key in POSTGRES_PASSWORD PAYLOAD_SECRET CRON_SECRET; do
+    value=$(openssl rand -hex 32)
+    echo "$key=$value"
+  done > .env
+  docker compose up -d --build
+)
 ```
 
-Open [the admin](http://localhost:3000/admin) and create the first user before exposing the site. Compose binds to localhost, starts with no jobs and persists the database and media in named volumes. Install the [expiry timer](deploy/selfhost/README.md#scheduled-jobs) on the host. See [Deploy](docs/deploy.md) for domains, scheduled jobs and backups.
+Open [the admin](http://localhost:3000/admin) **before making the site public**. Create your first user, then open **Jobs → Create New** and publish a listing. The [board](http://localhost:3000/) starts empty. [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is optional. You can [try sample jobs](docs/bordfeed.md#sample-mode) without an account.
+
+Keep `bordful/.env` private. See [Deploy](docs/deploy.md) for restarts, remote access, HTTPS and the expiry schedule.
 
 ## Features
-
-Bordful includes the following features.
 
 - A board with search, filters, and taxonomy archives. Visit `/browse` for skills, USD salary bands and companies hiring by category
 - Job and company pages, with JobPosting JSON-LD on eligible job pages
@@ -82,7 +88,7 @@ Open `http://localhost:3000/admin` and create the first admin. That user gets th
 
 ## Verification
 
-Run `bun run check` for typechecking, lint, unit tests and the Payload access check. The database and browser suites run separately. Use disposable databases only. Integration tests reset the schema.
+Run `bun run check` for typechecking, lint, unit tests and the Payload access check. If you have no local `PAYLOAD_SECRET`, use `PAYLOAD_SECRET=$(openssl rand -hex 32) bun run check` for this command only. The database and browser suites run separately. Use disposable databases only. Integration tests reset the schema.
 
 CI runs four integration workers with separate PostgreSQL databases. Local `bun run test:int` uses one database by default. Set `DATABASE_URL_TEST` to a disposable database ending in `_int` or `_test`. The [workflow](.github/workflows/ci.yml) also builds once and runs accessibility tests and the remaining browser flows on separate copies of the migrated board. The large Disconnect benchmark is [opt-in](docs/bordfeed.md#disconnect-performance).
 
