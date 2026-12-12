@@ -13,8 +13,6 @@ export interface MarketingCtaAction {
   label: string;
 }
 
-// Paper's closing band on the inner marketing pages: a centered two-tone
-// heading, one line of copy, and a primary plus an optional outline button.
 export function MarketingCta({
   actions,
   description,
@@ -31,18 +29,20 @@ export function MarketingCta({
   const Heading = headingLevel;
 
   return (
-    <Section className="md:py-20" variant="secondary">
-      <Container className="flex flex-col items-center gap-5 text-center md:gap-[22px]">
-        <Heading className="flex flex-col text-[28px] leading-[34px] font-medium tracking-[-0.035em] text-balance md:text-[34px] md:leading-10">
-          <span className="text-foreground">{title}</span>
-          {titleMuted ? (
-            <span className="text-subtle"> {titleMuted}</span>
-          ) : null}
-        </Heading>
-        <p className="text-muted-foreground max-w-[520px] text-[15px] leading-[23px]">
-          {description}
-        </p>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+    <Section className="border-b-0">
+      <Container className="flex flex-col gap-6 px-6 md:flex-row md:items-center md:justify-between md:gap-10">
+        <div className="flex flex-col gap-3">
+          <Heading className="flex flex-col text-[28px] leading-9 font-medium tracking-[-0.02em] text-balance md:text-4xl md:leading-10">
+            <span className="text-foreground">{title}</span>
+            {titleMuted ? (
+              <span className="text-foreground/60"> {titleMuted}</span>
+            ) : null}
+          </Heading>
+          <p className="text-muted-foreground max-w-[520px] text-[15px] leading-6">
+            {description}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
           {actions.map((action, index) => {
             const className = marketingButton(
               index === 0 ? "default" : "outline"

@@ -1,7 +1,5 @@
-import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppLink as Link } from "@/components/app-link";
 
 import {
   DOCS_REPO_BASE,
@@ -20,6 +18,7 @@ import {
   extractHeadings,
 } from "@/components/marketing/docs-markdown";
 import { DocsPageActions } from "@/components/marketing/docs-page-actions";
+import { DocsPopover } from "@/components/marketing/docs-popover";
 import { marketingPageMetadata } from "@/components/marketing/metadata";
 import { GITHUB_URL } from "@/components/marketing/site";
 import { assertMarketingEnabled } from "@/config/marketing-guard";
@@ -76,27 +75,8 @@ export default async function DocPage({
       entries={entries}
       headings={extractHeadings(source)}
     >
-      <div className="flex flex-col gap-6 md:gap-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-[13px] leading-[19px]"
-        >
-          <Link
-            className="text-muted-foreground hover:text-foreground"
-            href="/docs"
-          >
-            Docs
-          </Link>
-          <ChevronRight
-            aria-hidden="true"
-            className="text-subtle size-3"
-            strokeWidth={1.4}
-          />
-          <span aria-current="page" className="text-foreground font-medium">
-            {title}
-          </span>
-        </nav>
-        <h1 className="text-foreground text-[30px] leading-9 font-medium tracking-[-0.03em] md:text-[34px] md:leading-10">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-[28px] leading-9 font-medium tracking-[-0.01em] md:text-4xl md:leading-[44px]">
           {title}
         </h1>
         <DocsLede repoBase={DOCS_REPO_BASE} source={source} />
@@ -109,12 +89,15 @@ export default async function DocPage({
           ) : (
             <span />
           )}
-          <DocsPageActions
-            mdPath={docsMarkdownPath(slug)}
-            mdUrl={`${resolveServerUrl()}${docsMarkdownPath(slug)}`}
-          />
+          <DocsPopover label="Page actions">
+            <DocsPageActions
+              compact
+              mdPath={docsMarkdownPath(slug)}
+              mdUrl={`${resolveServerUrl()}${docsMarkdownPath(slug)}`}
+            />
+          </DocsPopover>
         </div>
-      </div>
+      </header>
       <DocsMarkdown
         repoBase={DOCS_REPO_BASE}
         skipLede

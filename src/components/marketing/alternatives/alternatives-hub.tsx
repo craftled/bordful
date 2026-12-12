@@ -21,55 +21,56 @@ export function AlternativesHub() {
       <Breadcrumb
         items={[{ href: "/", label: "Home" }, { label: "Alternatives" }]}
       />
-      <Section className="md:py-14">
-        <Container className="flex flex-col gap-5 md:items-center md:gap-[18px] md:text-center">
+      <Section className="border-b-0 md:py-14">
+        <Container className="flex flex-col gap-6 px-6">
           <SectionHeader
             description={ALTERNATIVES_HUB.intro}
-            eyebrow="Alternatives"
             headingLevel="h1"
             title={ALTERNATIVES_HUB.heading.title}
             titleMuted={ALTERNATIVES_HUB.heading.titleMuted}
           />
         </Container>
       </Section>
-      <Section>
-        <Container className="grid gap-4 md:grid-cols-2">
+      <Section className="pt-0 md:pt-0">
+        <Container className="px-6">
           {ALTERNATIVES.map((page) => (
             <article
-              className="bg-card border-line flex flex-col items-start gap-4 rounded-xl border p-5 md:p-6"
+              className="border-line grid items-start gap-5 border-t pt-10 md:grid-cols-[1fr_2fr] md:gap-16 md:pt-12"
               key={page.slug}
             >
-              <h2 className="text-foreground text-[20px] leading-7 font-medium tracking-[-0.02em]">
+              <h2 className="text-foreground text-2xl leading-8 font-medium tracking-[-0.01em] md:text-[28px] md:leading-9">
                 {page.name}
               </h2>
-              <p className="text-muted-foreground text-[14px] leading-[21px]">
-                {page.hub.summary.text}
-              </p>
-              {page.sources
-                .filter((source) => source.id === page.hub.summary.sources[0])
-                .map((source) => (
-                  <p
-                    className="text-subtle text-[12px] leading-[18px]"
-                    key={source.id}
-                  >
-                    Source:{" "}
-                    <a
-                      className="hover:text-foreground underline underline-offset-2"
-                      href={source.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
+              <div className="flex flex-col items-start gap-4">
+                <p className="text-muted-foreground max-w-[640px] text-[15px] leading-6">
+                  {page.hub.summary.text}
+                </p>
+                {page.sources
+                  .filter((source) => source.id === page.hub.summary.sources[0])
+                  .map((source) => (
+                    <p
+                      className="text-subtle text-[12px] leading-[18px]"
+                      key={source.id}
                     >
-                      {source.title}
-                    </a>
-                    , checked {formatCheckedOn(source.checkedOn)}.
-                  </p>
-                ))}
-              <Link
-                className={marketingButton("outline")}
-                href={`/alternatives/${page.slug}`}
-              >
-                {page.hub.linkLabel}
-              </Link>
+                      Source:{" "}
+                      <a
+                        className="hover:text-foreground underline underline-offset-2"
+                        href={source.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {source.title}
+                      </a>
+                      , checked {formatCheckedOn(source.checkedOn)}.
+                    </p>
+                  ))}
+                <Link
+                  className={marketingButton("outline")}
+                  href={`/alternatives/${page.slug}`}
+                >
+                  {page.hub.linkLabel}
+                </Link>
+              </div>
             </article>
           ))}
         </Container>

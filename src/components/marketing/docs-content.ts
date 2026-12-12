@@ -52,7 +52,7 @@ export function docSummary(source: string): string {
   return text.replace(/`/gu, "").replace(/\[([^\]]+)\]\([^)]+\)/gu, "$1");
 }
 
-// The docs index shows a doc's opening sentence, so a long first paragraph
+// When a guide has no custom summary, use its opening sentence so the text
 // never ends mid-word. A lead-in that ends with a colon reads as a sentence.
 export function firstSentence(text: string): string {
   const trimmed = text.trim();
@@ -67,10 +67,26 @@ export interface DocsEntry {
   title: string;
 }
 
+// Keep the HTML and Markdown directories useful even when a guide opens
+// with a list or a note about defaults.
+const GUIDE_SUMMARIES: Record<string, string> = {
+  deploy: "Run Bordful on your own server with Docker Compose.",
+  configuration: "Choose what to set in code and what to manage in the admin.",
+  customization: "Add custom components and extend your board with slots.",
+  theming: "Change your board’s colors in the admin without redeploying.",
+  bordfeed: "Connect Bordfeed and choose which jobs to import.",
+  "post-a-job": "Accept employer submissions and charge for featured listings.",
+  alerts: "Send readers matching jobs by email with Resend.",
+};
+
 export function listDocs(): DocsEntry[] {
   return DOCS_SLUGS.map((slug) => {
     const source = readDoc(slug) ?? "";
-    return { slug, summary: docSummary(source), title: docTitle(source, slug) };
+    return {
+      slug,
+      summary: GUIDE_SUMMARIES[slug] ?? docSummary(source),
+      title: docTitle(source, slug),
+    };
   });
 }
 

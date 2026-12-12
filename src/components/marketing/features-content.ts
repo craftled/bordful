@@ -5,7 +5,7 @@
 export const FEATURES_PAGE_HERO = {
   eyebrow: "Features",
   heading: ["Everything you need", "to run a job board."],
-  lede: "An open-source job board with the pieces already wired together.",
+  lede: "Publish jobs, manage submissions and send email alerts from a board you host yourself.",
   links: {
     deploy: "Self-hosting guide",
     demo: "Live demo",
@@ -15,14 +15,14 @@ export const FEATURES_PAGE_HERO = {
 // The stats strip uses durable project facts, without promising setup time.
 export const FEATURES_PAGE_STATS = [
   { label: "Open source license", value: "MIT" },
-  { label: "Now on Payload and Postgres", value: "1.0" },
+  { label: "Content management", value: "Payload" },
   { label: "Self-hosting", value: "Docker" },
 ] as const;
 
 // The grid section heading, rendered above FEATURES_PAGE_ITEMS.
 export const FEATURES_GRID_HEADER = {
   heading: ["Built for", "job boards."],
-  lede: "Every part of the template, as it works in the app today.",
+  lede: "Explore the tools for job seekers, employers and editors.",
 } as const;
 
 // The closing CTA band on /features.

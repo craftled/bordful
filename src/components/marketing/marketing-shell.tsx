@@ -22,7 +22,7 @@ export function MarketingShell({
     <div
       className={cn(
         marketingFontVariables,
-        "group/shell bordful-marketing bg-background text-foreground flex min-h-screen flex-col antialiased",
+        "bordful-marketing bg-background text-foreground flex min-h-screen flex-col antialiased",
         className
       )}
       data-testid={testId}
@@ -30,18 +30,11 @@ export function MarketingShell({
       <SkipLink />
       <MarketingHeader />
       <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col">
-        {/* A page that brings Paper's slim desktop footer (docs, the 404)
-            marks it with data-slim-footer: the full footer then shows on
-            phones only, and main stretches so the slim one sits at the
-            bottom. */}
-        <main
-          className="flex-1 has-[[data-slim-footer]]:flex has-[[data-slim-footer]]:flex-col"
-          id={MAIN_CONTENT_ID}
-        >
+        <main className="flex-1" id={MAIN_CONTENT_ID}>
           {children}
         </main>
       </div>
-      <MarketingFooter className="md:group-has-[[data-slim-footer]]/shell:hidden" />
+      <MarketingFooter />
     </div>
   );
 }
