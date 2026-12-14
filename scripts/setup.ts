@@ -1,6 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  linkSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
@@ -93,7 +99,23 @@ export async function runSetup({ cwd, ask, checkConnection, run, log }: Setup) {
     /^(?<key>DATABASE_URL|PAYLOAD_SECRET|CRON_SECRET|BORDFUL_SEED_SAMPLES)=.*$/gmu,
     (_, key: string) => `${key}=${values[key]}`
   );
-  writeFileSync(path, content, { flag: "wx", mode: 0o600 });
+  // Publish only a complete file. An existing .env always wins, even if
+  // another setup finished while the user was answering the prompts.
+  const pending = join(cwd, `.env.setup-${randomBytes(16).toString("hex")}`);
+  writeFileSync(pending, content, { flag: "wx", mode: 0o600 });
+  try {
+    linkSync(pending, path);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "EEXIST") {
+      log(
+        "Another .env appeared during setup. Kept it unchanged and skipped migrations."
+      );
+      return;
+    }
+    throw error;
+  } finally {
+    unlinkSync(pending);
+  }
   run(["run", "payload", "migrate"]);
   log(
     "Run bun run dev, then create the first administrator at http://localhost:3000/admin before sharing the board. Preview it at http://localhost:3000/."

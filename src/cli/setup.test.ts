@@ -68,3 +68,14 @@ test.each([
 ])("rejects invalid URL %s", (input) => {
   expect(() => databaseUrl(input)).toThrow();
 });
+
+test("a concurrent setup cannot overwrite configuration or run migrations", async () => {
+  using setup = fixture();
+  setup.options.checkConnection.mockImplementationOnce(async () => {
+    writeFileSync(setup.path, "other setup");
+    await Promise.resolve();
+  });
+  await runSetup(setup.options);
+  expect(readFileSync(setup.path, "utf8")).toBe("other setup");
+  expect(setup.options.run).toHaveBeenCalledTimes(1);
+});
