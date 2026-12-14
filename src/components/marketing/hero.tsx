@@ -10,7 +10,7 @@ import { CursorIcon } from "./cursor-icon";
 import { HOME_HERO } from "./home-content";
 import { MarketingImage } from "./marketing-image";
 import { Section } from "./section";
-import { PhoneShot, ThemedBoardShot, ThemedImage } from "./shots";
+import { PhoneShot, ThemedImage } from "./shots";
 
 export function Hero() {
   const [brand, intro, license, description] = HOME_HERO.lede;
@@ -88,7 +88,7 @@ export function Hero() {
               alt="Sample jobs at Stripe, Vercel and Apple on a phone"
               className="block h-auto w-full"
               name="mobileListLight"
-              priority
+              priority="mobile"
             />
           </a>
         </Container>
@@ -109,9 +109,11 @@ export function Hero() {
               </span>
             </span>
           </div>
-          <ThemedBoardShot
+          <ThemedImage
             alt="Bordful preview with sample jobs at Stripe, Vercel, Apple and OpenAI"
-            className="h-auto w-full rounded-none shadow-none ring-0"
+            className="bg-card h-auto w-full"
+            name="boardLight"
+            priority="desktop"
           />
         </div>
         <PhoneShot

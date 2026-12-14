@@ -139,12 +139,12 @@ export function ThemedImage({
   alt,
   className,
   name,
-  priority = false,
+  priority,
 }: {
   alt: string;
   className?: string;
   name: ThemedShotName;
-  priority?: boolean;
+  priority?: "all" | "desktop" | "mobile";
 }) {
   const light = SHOTS[name];
   const dark = SHOTS[DARK_OF[name]];
@@ -153,11 +153,15 @@ export function ThemedImage({
     return (
       <>
         <picture className="theme-override:hidden">
-          {/* The hero is hidden from md up, so desktop needs no screenshot download. */}
-          <source
-            media="(width >= 48rem)"
-            srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-          />
+          {/* Match the homepage's md breakpoint so only the visible hero downloads. */}
+          {priority !== "all" && (
+            <source
+              media={
+                priority === "mobile" ? "(width >= 48rem)" : "(width < 48rem)"
+              }
+              srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            />
+          )}
           <source
             height={dark.height}
             media="(prefers-color-scheme: dark)"
@@ -175,11 +179,14 @@ export function ThemedImage({
             width={light.width}
           />
         </picture>
+        {/* A pinned theme can override the system. Lazy discovery keeps CSS-hidden
+            alternatives off the network while the visible one gets high priority. */}
         <span className="theme-override:contents hidden">
           <MarketingImage
             alt={alt}
             className={cn(className, "dark:hidden")}
             decoding="async"
+            fetchPriority="high"
             height={light.height}
             loading="lazy"
             src={light.src}
@@ -189,6 +196,7 @@ export function ThemedImage({
             alt={alt}
             className={cn(className, "hidden dark:block")}
             decoding="async"
+            fetchPriority="high"
             height={dark.height}
             loading="lazy"
             src={dark.src}
