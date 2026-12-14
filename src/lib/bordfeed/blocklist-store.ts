@@ -8,7 +8,7 @@ import {
   isEmptyBlocklist,
   parseBlocklist,
 } from "./blocklist";
-import { eachDoc, eachSerial } from "./each";
+import { eachSerial } from "./each";
 import type { MappedJob } from "./map-job";
 
 export async function readBlocklist(payload: Payload): Promise<Blocklist> {
@@ -63,33 +63,48 @@ export async function unpublishBlockedJobs(
     return 0;
   }
 
-  const jobs = await eachDoc((page) =>
-    payload.find({
+  let after = 0;
+  let count = 0;
+  while (true) {
+    // biome-ignore lint/performance/noAwaitInLoops: Advance past rows changed by the previous batch.
+    const { docs } = await payload.find({
       collection: "jobs",
       depth: 0,
       limit: 100,
+      pagination: false,
+      sort: "id",
       overrideAccess: true,
-      page,
       req,
       where: {
         and: [
+          { id: { greater_than: after } },
           { _status: { equals: "published" } },
           { origin: { in: ["bordfeed", "bordfeed_sample"] } },
         ],
       },
-    })
-  );
-  const blocked = jobs.filter((job) => isBlocked(blockableFromJob(job), list));
-  await eachSerial(blocked, async (job) => {
-    await payload.update({
-      collection: "jobs",
-      data: { _status: "draft" },
-      depth: 0,
-      id: job.id,
-      overrideAccess: true,
-      req,
     });
-  });
+    const last = docs.at(-1);
+    if (!last) {
+      return count;
+    }
+    after = last.id;
+    const blocked = docs.filter((job) =>
+      isBlocked(blockableFromJob(job), list)
+    );
+    await eachSerial(blocked, async (job) => {
+      await payload.update({
+        collection: "jobs",
+        data: { _status: "draft" },
+        depth: 0,
+        id: job.id,
+        overrideAccess: true,
+        req,
+      });
+    });
 
-  return blocked.length;
+    count += blocked.length;
+    if (docs.length < 100) {
+      return count;
+    }
+  }
 }

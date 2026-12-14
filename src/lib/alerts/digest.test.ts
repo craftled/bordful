@@ -292,3 +292,85 @@ test("a digest is not sent when its unsubscribe link cannot be stored", async ()
   expect(sends).toBe(0);
   expect(result).toMatchObject({ failed: 1, sent: 0 });
 });
+
+test("one shared job scan serves a batch without leaking across watermarks", async () => {
+  process.env.RESEND_API_KEY = "re_test_fake";
+  process.env.PAYLOAD_SECRET = SECRET;
+  let jobFinds = 0;
+  let subscriberReads = 0;
+  const sentTo: string[] = [];
+  const marked: number[] = [];
+  const mkSub = (id: number, email: string, watermark: string) => ({
+    confirmedAt: watermark,
+    email,
+    frequency: "weekly" as const,
+    id,
+    query: {},
+    status: "active" as const,
+    unsubscribeTokenHash: hashToken(unsubscribeTokenFor({ email, id }, SECRET)),
+    watermark,
+  });
+  const subs = [
+    mkSub(1, "early@example.com", "2026-10-01T00:00:00.000Z"),
+    mkSub(2, "late@example.com", "2026-10-21T00:00:00.000Z"),
+  ];
+  const payload = {
+    find: (args: { collection: string }) => {
+      if (args.collection === "jobs") {
+        jobFinds += 1;
+        return {
+          docs: [
+            {
+              companyName: "Example Co",
+              createdAt: "2026-10-20T09:00:00.000Z",
+              id: 7,
+              origin: "manual",
+              publishedAt: "2026-10-20T09:00:00.000Z",
+              slug: "mid-role",
+              title: "Mid Role",
+            },
+          ],
+          page: 1,
+          totalDocs: 1,
+          totalPages: 1,
+        };
+      }
+      subscriberReads += 1;
+      return subscriberReads === 1
+        ? { docs: subs, totalDocs: 2, totalPages: 1 }
+        : { docs: [], totalDocs: 0, totalPages: 0 };
+    },
+    findGlobal: () => ({
+      alerts: {
+        defaultFrequency: "weekly",
+        enabled: true,
+        fromEmail: "alerts@board.example",
+        fromName: "Example Board",
+        mailingAddress: "Example Board\n1 Main Street\nSpringfield",
+      },
+      name: "Example Board",
+    }),
+    logger: { error: () => undefined, fatal: () => undefined },
+    update: (args: { id: number; data: Record<string, unknown> }) => {
+      if (args.data.watermark) {
+        marked.push(args.id);
+      }
+      return Promise.resolve({});
+    },
+  } as unknown as Payload;
+  const sender: AlertSender = {
+    send(message) {
+      sentTo.push(message.to);
+      return Promise.resolve();
+    },
+  };
+  const result = await runAlertDigests(payload, {
+    now: new Date("2026-10-23T08:00:00.000Z"),
+    sender,
+  });
+  // Job listed 2026-10-20: inside early watermark only. One jobs query total.
+  expect(jobFinds).toBe(1);
+  expect(sentTo).toEqual(["early@example.com"]);
+  expect(marked).toEqual([1]);
+  expect(result).toEqual({ due: 1, empty: 0, failed: 0, sent: 1 }); // late sub not yet due -> skip
+});

@@ -11,7 +11,7 @@ import { bordfeedClientHeaders } from "./client-header";
 import type { ConnectionRecord } from "./connection-machine";
 import { holdsConnection } from "./connection-machine";
 import { dispatchConnectionEvent, readConnection } from "./connection-store";
-import { eachDoc, eachSerial } from "./each";
+import { eachSerial } from "./each";
 import {
   BordfeedApiError,
   MASS_REMOVAL_MESSAGE,
@@ -46,6 +46,13 @@ import {
   writeSyncState,
 } from "./sync-budget";
 import { SyncGuardError } from "./sync-guard-error";
+import {
+  conflictingSlugs,
+  hasPublishedFeed,
+  orphanSamples,
+  syncCompanies,
+  syncJobs,
+} from "./sync-scope";
 
 type JobWrite = Omit<
   Job,
@@ -122,31 +129,6 @@ function stringList(
 
   return value.flatMap((item) =>
     typeof item.value === "string" && item.value.length > 0 ? [item.value] : []
-  );
-}
-
-function loadJobs(payload: Payload): Promise<Job[]> {
-  return eachDoc((page) =>
-    payload.find({
-      collection: "jobs",
-      depth: 0,
-      draft: true,
-      limit: 100,
-      overrideAccess: true,
-      page,
-    })
-  );
-}
-
-function loadCompanies(payload: Payload): Promise<Company[]> {
-  return eachDoc((page) =>
-    payload.find({
-      collection: "companies",
-      depth: 0,
-      limit: 100,
-      overrideAccess: true,
-      page,
-    })
   );
 }
 
@@ -370,12 +352,33 @@ function indexCompanies(companies: Company[]): CompanyIndex {
   return index;
 }
 
-function uniqueSlug(index: CompanyIndex, company: MappedCompany): string {
+async function uniqueSlug(
+  payload: Payload,
+  index: CompanyIndex,
+  company: MappedCompany
+): Promise<string> {
   const { bordfeedCompanyId, name, slug: initial } = company;
   const suffix = (bordfeedCompanyId ?? name).slice(0, 8);
   let slug = initial;
   while (index.slugs.has(slug)) {
     slug = `${slug}-${suffix}`;
+    // Suffixes are rare and may themselves be reserved by another company.
+    if (!index.slugs.has(slug)) {
+      // biome-ignore lint/performance/noAwaitInLoops: Only a collision determines the next candidate.
+      const taken = await payload.find({
+        collection: "companies",
+        limit: 1,
+        depth: 0,
+        pagination: false,
+        overrideAccess: true,
+        select: { slug: true },
+        where: { slug: { equals: slug } },
+      });
+      if (!taken.docs.length) {
+        break;
+      }
+      index.slugs.add(slug);
+    }
   }
 
   index.slugs.add(slug);
@@ -645,7 +648,7 @@ async function ensureCompany(
       logoUrl: company.logoUrl,
       name: company.name,
       origin,
-      slug: uniqueSlug(index, company),
+      slug: await uniqueSlug(payload, index, company),
     },
     depth: 0,
     overrideAccess: true,
@@ -784,32 +787,13 @@ async function applyPlan(
   return done;
 }
 
-async function deleteOrphanCompanies(
-  payload: Payload,
-  origin: SyncOrigin
-): Promise<void> {
-  const companies = await payload.find({
-    collection: "companies",
-    depth: 0,
-    limit: 200,
-    overrideAccess: true,
-    where: { origin: { equals: origin } },
-  });
-
-  await eachSerial(companies.docs, async (company) => {
-    const jobs = await payload.count({
-      collection: "jobs",
-      overrideAccess: true,
-      where: { company: { equals: company.id } },
-    });
-    if (jobs.totalDocs > 0) {
-      return;
-    }
-
+async function deleteOrphanSamples(payload: Payload) {
+  const ids = await orphanSamples(payload);
+  await eachSerial(ids, async (id) => {
     await payload.delete({
       collection: "companies",
       depth: 0,
-      id: company.id,
+      id,
       overrideAccess: true,
     });
   });
@@ -869,7 +853,7 @@ function slugStillReserved(
     return false;
   }
 
-  return Boolean(job.bordfeedJobId && incomingIds.has(job.bordfeedJobId));
+  return incomingIds.has(job.bordfeedJobId ?? "");
 }
 
 function guardedSlugs(
@@ -905,6 +889,35 @@ function emptySampleWouldDelete(jobs: Job[], incomingCount: number): boolean {
   );
 }
 
+async function planWithSlugs(
+  payload: Payload,
+  input: Parameters<typeof planSync>[0]
+): Promise<SyncPlan> {
+  const checked = new Set(input.takenSlugs);
+  const ignored = input.existing.map((row) => Number(row.id));
+  while (true) {
+    const plan = planSync(input);
+    const candidates = [
+      ...plan.create,
+      ...plan.update.map((change) => change.data),
+    ].flatMap((job) => (job.slug && !checked.has(job.slug) ? [job.slug] : []));
+    if (!candidates.length) {
+      return plan;
+    }
+    // biome-ignore lint/performance/noAwaitInLoops: A reserved suffix can require a second allocation.
+    const collisions = await conflictingSlugs(payload, candidates, ignored);
+    if (!collisions.length) {
+      return plan;
+    }
+    for (const candidate of candidates) {
+      checked.add(candidate);
+    }
+    for (const slug of collisions) {
+      input.takenSlugs.add(slug);
+    }
+  }
+}
+
 async function runSync(
   payload: Payload,
   deps: SyncDeps | undefined,
@@ -919,8 +932,8 @@ async function runSync(
   const badIds = new Set<string>();
   const mapped = mapJobs(payload, incomingJobs, origin, badIds);
   const [existingJobs, companies, blocklist] = await Promise.all([
-    loadJobs(payload),
-    loadCompanies(payload),
+    syncJobs(payload, mapped, input.removedIds),
+    syncCompanies(payload, mapped),
     readBlocklist(payload),
   ]);
   // Blocked jobs are dropped before companies are upserted, so a blocked
@@ -943,7 +956,9 @@ async function runSync(
   if (
     (mode === "feed" &&
       !delta &&
-      emptyFeedWouldUnpublish(existingJobs, mapped.length)) ||
+      mapped.length === 0 &&
+      (emptyFeedWouldUnpublish(existingJobs, mapped.length) ||
+        (await hasPublishedFeed(payload)))) ||
     (mode === "sample" && emptySampleWouldDelete(existingJobs, mapped.length))
   ) {
     throw new SyncGuardError();
@@ -962,7 +977,7 @@ async function runSync(
 
   const incomingIds = new Set(jobs.map((job) => job.bordfeedJobId));
   const existing = rowsFromJobs(existingJobs);
-  const plan = planSync({
+  const plan = await planWithSlugs(payload, {
     blockedIds,
     companyIds,
     existing,
@@ -972,7 +987,7 @@ async function runSync(
     takenSlugs: guardedSlugs(existingJobs, mode, incomingIds),
   });
   const done = await applyPlan(payload, plan, companyIds, badIds);
-  await deleteOrphanCompanies(payload, "bordfeed_sample");
+  await deleteOrphanSamples(payload);
 
   const deletedSamples = plan.deleteIds.filter((id) =>
     existing.some((row) => row.id === id && row.origin === "bordfeed_sample")

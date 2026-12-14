@@ -1,4 +1,5 @@
 import { sql } from "@payloadcms/db-postgres";
+import { cache } from "react";
 import type { BoardFacets, BoardFacetValue } from "@/lib/board/filter";
 import type { TaxonomyKind } from "@/lib/board/paths";
 import {
@@ -202,6 +203,6 @@ async function readSummary() {
     })),
   };
 }
-export function boardSummary() {
+export const boardSummary = cache(function loadSummary() {
   return cachedRead(readSummary, ["board-summary-v1"], [READ_TAGS.jobs]);
-}
+});

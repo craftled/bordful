@@ -193,13 +193,38 @@ async function textHits(
       return recent;
     }
   }
-  return rows<Hit>(searchPage(q, where, offset, limit));
+  return rows<Hit>(searchPage(q, where, offset, limit, await skillClause(q)));
+}
+// Step between distinct labels in the covering index. Keep the general
+// trigram path for oversized labels, large vocabularies and broad matches.
+async function skillClause(q: BoardQuery) {
+  const pattern = patternFor(q);
+  const fallback = sql`j.id in (select _parent_id from jobs_skills where lower(value) like ${pattern})`;
+  const matches = await rows<{
+    v: string | null;
+  }>(sql`with recursive terms(v) as (
+ (select value collate "C" from jobs_skills where octet_length(value)<=1024 order by 1 limit 1)
+ union all select n.v from terms t cross join lateral
+ (select value collate "C" v from jobs_skills
+ where octet_length(value)<=1024 and value collate "C" > t.v order by 1 limit 1)n
+ ), bounded as materialized (select v from terms limit 16385)
+ select null::text as v where (select _parent_id from jobs_skills where octet_length(value)>1024 order by _parent_id limit 1) is not null
+ or (select count(*) from bounded)>16384
+ union all (select v from bounded where lower(v collate "default") like ${pattern} limit 65)`);
+  if (matches.length > 64 || matches.some((row) => row.v === null)) {
+    return fallback;
+  }
+  const labels = matches.flatMap(({ v }) => v ?? []);
+  return labels.length
+    ? sql`j.id in (select _parent_id from jobs_skills where octet_length(value)<=1024 and value collate "C" in (${choices(labels)}))`
+    : sql`false`;
 }
 function searchPage(
   q: BoardQuery,
   where: Statement,
   offset: number,
-  limit: number
+  limit: number,
+  skills: Statement
 ) {
   const pattern = patternFor(q);
   // Separate branches let a rare term use both trigram indexes and a common
@@ -209,7 +234,7 @@ function searchPage(
   ) => sql`(select ${columns} from jobs j where ${where} and ${term}
    order by ${order(q)} limit ${limit + offset})`;
   const text = sql`board_text(j.title,j.company_name,j.location_display,j.remote_region,j.summary) like ${pattern}`;
-  const skills = sql`j.id in (select _parent_id from jobs_skills where lower(value) like ${pattern})`;
+
   return sql`select * from (${branch(text)} union ${branch(skills)}) hits order by ${order(q, true)} limit ${limit} offset ${offset}`;
 }
 // A direct link near the end should read from the nearer end of the

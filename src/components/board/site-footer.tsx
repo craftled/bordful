@@ -5,14 +5,14 @@ import { isMarketingEnabled } from "@/config/flags";
 import type { FooterColumn } from "@/config/nav";
 import { boardHomePath } from "@/config/nav";
 import { companiesFromPool } from "@/lib/board/companies";
-import { BOARD_PREVIEW_SIZE } from "@/lib/board/constants";
 import { summaryFor } from "@/lib/board/data";
 import { buildBoardFacets } from "@/lib/board/filter";
 import { BOARD_SEARCH_PATH } from "@/lib/board/paths";
+import { loadBoardPool } from "@/lib/board/pool";
 import type { TaxonomyFacet } from "@/lib/board/taxonomy";
 import { countTaxonomy } from "@/lib/board/taxonomy";
 import { isLogoDevConfigured } from "@/lib/logo-dev";
-import { getSiteSettings, listPublishedJobs } from "@/lib/read";
+import { getSiteSettings } from "@/lib/read";
 
 const FACET_LIMIT = 5;
 
@@ -84,7 +84,7 @@ function facetColumn(
 async function loadFooterData() {
   try {
     const [pool, settings] = await Promise.all([
-      listPublishedJobs({ limit: BOARD_PREVIEW_SIZE, preview: true, page: 1 }),
+      loadBoardPool(),
       getSiteSettings(),
     ]);
     return { pool, settings };
@@ -113,7 +113,7 @@ export async function SiteFooter({
   tagline: string;
 }) {
   const data = await loadFooterData();
-  const items = data?.pool.items ?? [];
+  const items = data?.pool ?? [];
   const summary = await summaryFor(items);
   const taxonomy = summary?.taxonomy ?? countTaxonomy(items);
   const alertsEnabled = data?.settings.alerts.enabled ?? false;
@@ -175,7 +175,7 @@ export async function SiteFooter({
                   !summary && items.every((item) => item.companySlug)
                     ? companiesFromPool(items).length
                     : 0,
-                openRoles: summary?.total ?? data.pool.totalDocs,
+                openRoles: summary?.total ?? data.pool.length,
               }
             : null
         }

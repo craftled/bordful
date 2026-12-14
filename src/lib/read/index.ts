@@ -1,5 +1,6 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { cache } from "react";
 import { alertsReady } from "@/lib/alerts/config";
 import { cachedRead } from "@/lib/read/cache";
 
@@ -83,7 +84,7 @@ export function getCompanyBySlug(slug: string) {
   );
 }
 
-export async function getSiteSettings() {
+export const getSiteSettings = cache(async function readSettings() {
   const settings = await cachedRead(
     async () => {
       const payload = await getPayload({ config });
@@ -97,7 +98,7 @@ export async function getSiteSettings() {
     ...settings,
     alerts: { ...settings.alerts, enabled: alertsReady(settings).ready },
   };
-}
+});
 
 export function getBordfeedConnectionPublic() {
   return cachedRead(

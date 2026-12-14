@@ -13,6 +13,8 @@ import * as migration_20261212_183700_remove_last_sent_at from './20261212_18370
 
 import * as migration_20261214_190000_board_discovery from './20261214_190000_board_discovery';
 
+import * as syncCompanies from './20261214_200000_sync_companies';
+
 export const migrations = [
   {
     up: migration_20261023_084704_initial.up,
@@ -75,4 +77,5 @@ export const migrations = [
     name: '20261212_183700_remove_last_sent_at'
   },
   {up: migration_20261214_190000_board_discovery.up, down: migration_20261214_190000_board_discovery.down, name: '20261214_190000_board_discovery'},
+  {up: syncCompanies.up, down: syncCompanies.down, name: '20261214_200000_sync_companies'},
 ];
