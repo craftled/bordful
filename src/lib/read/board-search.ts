@@ -21,8 +21,8 @@ const choices = (values: string[]) =>
     values.map((v) => sql`${v}`),
     sql`,`
   );
-const hi = sql`greatest(j.salary_max_usd,j.salary_min_usd)`;
-const lo = sql`least(j.salary_max_usd,j.salary_min_usd)`;
+const hi = sql`coalesce(greatest(j.salary_max_usd,j.salary_min_usd),board_usd(greatest(j.salary_max,j.salary_min),j.salary_currency))`;
+const lo = sql`coalesce(least(j.salary_max_usd,j.salary_min_usd),board_usd(least(j.salary_max,j.salary_min),j.salary_currency))`;
 const salaryConditions = {
   "< $50K": sql`${hi}>=0 and ${lo}<50000`,
   "$50K - $100K": sql`${hi}>=50000 and ${lo}<=100000`,
@@ -134,10 +134,14 @@ async function pivot(q: BoardQuery, archive?: Archive, after?: string) {
 }
 function seek(q: BoardQuery, hit: Hit) {
   const date = hit.published;
-  const tie = sql`(j.slug,j.id)>(${hit.slug},${hit.id})`;
+  // slug ASC sorts NULLs last, so a NULL-slug row follows any non-NULL
+  // anchor with the same published_at; a row comparison against NULL
+  // would silently drop it.
+  const tie = sql`(j.slug is null or (j.slug,j.id)>(${hit.slug},${hit.id}))`;
   const dateOrder =
     q.sort === "oldest"
-      ? sql`j.published_at>${date}`
+      ? // published_at ASC sorts NULLs last: they follow every dated row.
+        sql`(j.published_at>${date} or j.published_at is null)`
       : sql`j.published_at<${date}`;
   const newer = sql`(${dateOrder} or (j.published_at=${date} and ${tie}))`;
   if (q.sort === "salary") {
@@ -149,7 +153,7 @@ function seek(q: BoardQuery, hit: Hit) {
   // A separate range constraint lets PostgreSQL seek directly to the date.
   const range =
     q.sort === "oldest"
-      ? sql`j.published_at>=${date}`
+      ? sql`(j.published_at>=${date} or j.published_at is null)`
       : sql`j.published_at<=${date}`;
   return sql`${range} and ${newer}`;
 }

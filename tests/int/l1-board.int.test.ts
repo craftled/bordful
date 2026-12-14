@@ -129,6 +129,35 @@ test("full board search, facets and cursor pages include jobs beyond the first t
       (await searchBoard(base, { kind: "language", value: "en" })).docs[0]?.slug
     ).toBe("example-senior-backend-engineer");
     await rows(
+      sql`update jobs set salary_min=120000,salary_currency='USD' where slug='scale-2'`
+    );
+    await rows(
+      sql`update jobs set salary_max=150000,salary_currency='EUR' where slug='scale-3'`
+    );
+    await rows(
+      sql`update jobs set salary_min=300000,salary_currency='USD',salary_max_usd=40000 where slug='scale-4'`
+    );
+    const paid = await searchBoard({
+      ...base,
+      q: "role",
+      salary: ["$100K - $200K"],
+      sort: "salary",
+    });
+    expect(paid.docs.map((d) => d.slug)).toEqual(["scale-3", "scale-2"]);
+    const bands = (await boardSummary()).facets.salary;
+    expect(bands[2]?.count).toBe((before.facets.salary[2]?.count ?? 0) + 2);
+    expect(bands[0]?.count).toBe((before.facets.salary[0]?.count ?? 0) + 1);
+    await rows(sql`update jobs set published_at=null where slug='scale-5'`);
+    const oldest = { ...base, sort: "oldest" as const };
+    const penultimate = await searchBoard({ ...oldest, page: 51 });
+    expect(penultimate.nextCursor).toBeTruthy();
+    const last = await searchBoard(
+      { ...oldest, page: 52 },
+      undefined,
+      penultimate.nextCursor
+    );
+    expect(last.docs.at(-1)?.slug).toBe("scale-5");
+    await rows(
       sql`update jobs set valid_through=now()-interval '1 day' where slug='scale-1'`
     );
     expect((await boardSummary()).total).toBe(1022);

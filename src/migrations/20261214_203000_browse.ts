@@ -2,17 +2,13 @@ import {type MigrateDownArgs,type MigrateUpArgs,sql} from "@payloadcms/db-postgr
 
 
 export async function up({db}:MigrateUpArgs){
- // Freeze the comparison rates into this function so the indexed expression
- // and the counts always use the same conversion. Rebuild both on rate changes.
- const rates=sql.raw(`'{"ADA":0.73,"ARS":0.0011,"AUD":0.69,"AVAX":19.22,"BCH":336,"BDT":0.0091,"BGN":0.56,"BHD":2.65,"BNB":604,"BRL":0.18,"BTC":83000,"CAD":0.75,"CHF":1.09,"CLP":0.0011,"CNY":0.14,"COP":0.00025,"CZK":0.044,"DKK":0.148,"DOGE":0.17,"DOT":4.29,"EGP":0.021,"ETH":1900,"EUR":1.1,"GBP":1.28,"HKD":0.13,"HUF":0.0029,"IDR":0.000067,"ILS":0.287,"INR":0.012,"ISK":0.0072,"JOD":1.41,"JPY":0.007,"KRW":0.00075,"KWD":3.26,"LTC":91.88,"MXN":0.051,"MYR":0.22,"NGN":0.00068,"NOK":0.102,"NZD":0.63,"OMR":2.6,"PEN":0.27,"PHP":0.018,"PKR":0.0036,"PLN":0.2459,"PYUSD":1,"QAR":0.27,"RON":0.22,"RUB":0.011,"SAR":0.27,"SEK":0.1,"SGD":0.738,"SHIB":0.00001301,"SOL":134,"THB":0.029,"TRX":0.21,"TRY":0.07,"TUSD":1,"UAH":0.025,"USD":1,"USDC":1,"USDS":1,"USDT":1,"VND":0.00004,"XLM":0.27,"XMR":213,"XRP":2.36,"ZAR":0.059}'::jsonb`);
  await db.execute(sql`
  LOCK TABLE jobs,jobs_skills,jobs_categories IN SHARE ROW EXCLUSIVE MODE;
  CREATE FUNCTION browse_band(lo numeric,hi numeric,raw_lo numeric,raw_hi numeric,currency text)
  RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
  WITH price AS (SELECT CASE WHEN lo IS NOT NULL OR hi IS NOT NULL
  THEN (coalesce(lo,hi)+coalesce(hi,lo))/2
- ELSE (round(coalesce(raw_lo,raw_hi)*rate)+round(coalesce(raw_hi,raw_lo)*rate))/2 END AS amount
- FROM (SELECT (${rates}->>upper(trim(currency)))::numeric AS rate) r)
+ ELSE (public.board_usd(coalesce(raw_lo,raw_hi),currency)+public.board_usd(coalesce(raw_hi,raw_lo),currency))/2 END AS amount)
  SELECT CASE WHEN amount>0 THEN CASE WHEN amount<50000 THEN 'Under $50k'
  WHEN amount<100000 THEN '$50k to under $100k' WHEN amount<150000 THEN '$100k to under $150k'
  WHEN amount<200000 THEN '$150k to under $200k' ELSE '$200k and up' END END FROM price
