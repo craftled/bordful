@@ -48,7 +48,7 @@ test("the FAQ page JSON-LD lists every question", () => {
 
   expect(data["@type"]).toBe("FAQPage");
   expect(data.url).toBe("https://bordful.com/faq");
-  expect(data.mainEntity).toHaveLength(5);
+  expect(data.mainEntity).toHaveLength(6);
   expect(
     data.mainEntity.every((item) => item.acceptedAnswer.text.length > 0)
   ).toBe(true);

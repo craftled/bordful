@@ -1,6 +1,7 @@
 import { AdminPreview } from "@/components/marketing/admin-preview";
 import { AgentReadiness } from "@/components/marketing/agent-readiness";
 import { Bento } from "@/components/marketing/bento";
+import { Customization } from "@/components/marketing/customization";
 import { Faq } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/hero";
@@ -20,6 +21,7 @@ export function MarketingHomeView() {
       <Timeline />
       <AdminPreview />
       <Bento />
+      <Customization />
       <AgentReadiness />
       <Faq />
       <FinalCta />

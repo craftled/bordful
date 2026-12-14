@@ -52,6 +52,11 @@ export const questions: {
     question: "Can I post my own jobs?",
   },
   {
+    question: "Who maintains my board?",
+    answer:
+      "You manage hosting, updates, backups and server security. An AI coding agent can help you make changes. Test them locally before deploying.",
+  },
+  {
     answer: (
       <>
         Run <code>bun run bordful:upgrade</code> in your fork. Migrations run on
@@ -77,7 +82,10 @@ export const FAQ_CATEGORIES = [
   { label: "General", questions: ["What is Bordful?", "Is it free?"] },
   { label: "Setup", questions: ["What is Bordfeed and do I need it?"] },
   { label: "Customizing", questions: ["Can I post my own jobs?"] },
-  { label: "Deploying", questions: ["How do I update a fork?"] },
+  {
+    label: "Deploying",
+    questions: ["Who maintains my board?", "How do I update a fork?"],
+  },
 ] as const;
 
 // The /faq page heading and lede, and its closing CTA. Exported so the page
