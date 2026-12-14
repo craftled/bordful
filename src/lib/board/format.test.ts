@@ -103,3 +103,26 @@ test("formats short dates, adding the year only when it differs", () => {
   expect(formatShortDate("2027-01-05T00:00:00.000Z", now)).toBe("Jan 5, 2027");
   expect(formatShortDate("nope", now)).toBe("");
 });
+
+test("reusing formatters keeps currency and UTC year choices independent", () => {
+  const salary = (salaryCurrency: string) =>
+    formatSalary({ salaryCurrency, salaryMin: 75_000 });
+  expect(["usd", "EUR", "?", "USD"].map(salary)).toEqual([
+    "$75k",
+    "€75k (EUR)",
+    "?75k",
+    "$75k",
+  ]);
+  const now = Date.parse("2025-01-01T00:00:00Z");
+  const dates = [
+    "2025-01-01T00:30:00+01:00",
+    "2024-12-31T23:30:00-01:00",
+  ] as const;
+  expect(dates.map((date) => formatShortDate(date, now))).toEqual([
+    "Dec 31, 2024",
+    "Jan 1",
+  ]);
+  expect(formatRelativePosted(dates[1], now + 40 * 86_400_000)).toBe(
+    "Jan 1, 2025"
+  );
+});

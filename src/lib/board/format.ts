@@ -53,7 +53,28 @@ function compactNumber(num: number, scale?: "k" | "M"): string {
   return num.toLocaleString("en");
 }
 
+const currencySymbols = new Map<string, string>();
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+const fullDate = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+export function formatUtcDate(timestamp: number, includeYear = true): string {
+  return (includeYear ? fullDate : shortDate).format(timestamp);
+}
+
 function currencySymbol(code: string): string {
+  const cached = currencySymbols.get(code);
+  if (cached !== undefined) {
+    return cached;
+  }
   try {
     const part = new Intl.NumberFormat("en", {
       currency: code,
@@ -62,7 +83,12 @@ function currencySymbol(code: string): string {
     })
       .formatToParts(0)
       .find((item) => item.type === "currency");
-    return part?.value ?? code;
+    const symbol = part?.value ?? code;
+    // A feed can supply arbitrary currency codes. Bound process-wide storage.
+    if (currencySymbols.size < 64) {
+      currencySymbols.set(code, symbol);
+    }
+    return symbol;
   } catch {
     return code;
   }
@@ -126,12 +152,7 @@ export function formatRelativePosted(iso: string, now = Date.now()): string {
     return pluralize(Math.floor(age / MS_PER_DAY), "day");
   }
 
-  return new Date(posted).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    year: "numeric",
-  });
+  return formatUtcDate(posted);
 }
 
 export function isNewJob(iso: string, now = Date.now()): boolean {
@@ -191,10 +212,5 @@ export function formatShortDate(iso: string, now = Date.now()): string {
 
   const date = new Date(value);
   const sameYear = date.getUTCFullYear() === new Date(now).getUTCFullYear();
-  return date.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    ...(sameYear ? {} : { year: "numeric" }),
-  });
+  return formatUtcDate(value, !sameYear);
 }

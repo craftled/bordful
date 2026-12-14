@@ -421,6 +421,34 @@ describe("bordfeed sync", () => {
     expect(afterSync.items.some((job) => job.slug === manual.slug)).toBe(true);
   });
 
+  test("bulk checks skip individual reads and apply closures", async () => {
+    await connectFeed();
+    await runFeedSync(payload, { client: feedClient(feedJobs(25)) });
+    const base = feedClient([]);
+    const checkJob = vi.fn(base.checkJob);
+    const checkJobs = vi.fn((ids: string[]) =>
+      Promise.resolve(
+        new Map(
+          ids.map((id, index) => [
+            id,
+            index === 0
+              ? { status: "gone" as const }
+              : { status: "active" as const, charged: 0 },
+          ])
+        )
+      )
+    );
+    const result = await runFeedSync(payload, {
+      client: { ...base, checkJob, checkJobs },
+    });
+    expect(checkJobs).toHaveBeenCalledTimes(1);
+    expect(checkJob).not.toHaveBeenCalled();
+    expect(result.checkedJobs).toBe(25);
+    expect(
+      (await queryPublishedJobs(payload, { limit: 50, page: 1 })).totalDocs
+    ).toBe(24);
+  });
+
   test("a billed check stops the checks and shrinks the feed read", async () => {
     await connectFeed();
     await runFeedSync(payload, { client: feedClient(feedJobs(25)) });
@@ -431,6 +459,7 @@ describe("bordfeed sync", () => {
     let checks = 0;
     const billed: BordfeedClient & { queries: FeedPageQuery[] } = {
       ...base,
+      checkJobs: () => Promise.resolve(new Map()),
       checkJob: () => {
         checks += 1;
         return Promise.resolve({ charged: 1, status: "active" as const });

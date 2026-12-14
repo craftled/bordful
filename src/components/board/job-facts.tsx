@@ -1,4 +1,8 @@
-import { formatLocation, formatSalary } from "@/lib/board/format";
+import {
+  formatLocation,
+  formatSalary,
+  formatUtcDate,
+} from "@/lib/board/format";
 import { languageLabel } from "@/lib/board/taxonomy";
 import {
   JOB_EMPLOYMENT_LABELS,
@@ -34,12 +38,7 @@ export function formatClosingDate(validThrough: string | null): string {
   if (Number.isNaN(parsed)) {
     return "";
   }
-  return new Date(parsed).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    year: "numeric",
-  });
+  return formatUtcDate(parsed);
 }
 
 function factValue(job: JobDetail, field: PublicDetailField): string {

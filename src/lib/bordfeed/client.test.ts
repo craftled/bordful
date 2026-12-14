@@ -572,3 +572,60 @@ test("requests never follow a redirect", async () => {
   }).fetchFeedPage(FEED, { limit: 1 });
   expect(modes).toEqual(["error"]);
 });
+
+test("one free status request covers 200 jobs and leaves unknown IDs to individual checks", async () => {
+  const ids = Array.from(
+    { length: 200 },
+    (_, i) => `11111111-1111-4111-8111-${String(i).padStart(12, "0")}`
+  );
+  let calls = 0;
+  const api = client({
+    ...clock(),
+    fetch: (input, init = {}) => {
+      calls += 1;
+      expect(String(input)).toBe("http://bf.test/api/v1/job-statuses");
+      expect(init.method).toBe("POST");
+      expect(init.body).toBe(JSON.stringify({ ids }));
+      return Promise.resolve(
+        jsonResponse({
+          jobs_charged: 0,
+          data: ids.map((id, i) => ({
+            id,
+            status: ["gone", "unknown"][i] ?? "active",
+          })),
+        })
+      );
+    },
+  });
+  const result = await api.checkJobs?.(ids);
+  expect(result?.size).toBe(199);
+  expect(result?.get(ids[0] ?? "")).toEqual({ status: "gone" });
+  expect(result?.has(ids[1] ?? "")).toBe(false);
+  expect(calls).toBe(1);
+});
+
+test("incomplete or misordered status batches cannot mark jobs gone", async () => {
+  const ids = [FEED, "22222222-1111-4111-8111-111111111111"];
+  await Promise.all(
+    [ids.slice(1), [...ids].reverse()].map(async (order) => {
+      const api = client({
+        ...clock(),
+        fetch: () =>
+          Promise.resolve(
+            jsonResponse({
+              jobs_charged: 0,
+              data: order.map((id) => ({ id, status: "gone" })),
+            })
+          ),
+      });
+      await expect(api.checkJobs?.(ids)).rejects.toMatchObject({
+        code: "invalid_response",
+      });
+    })
+  );
+  const older = client({
+    ...clock(),
+    fetch: () => Promise.resolve(jsonResponse({}, 404)),
+  });
+  expect(await older.checkJobs?.(ids)).toEqual(new Map());
+});
