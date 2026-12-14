@@ -4,7 +4,7 @@
 
 Bordful 1.0 is a rebuild on Payload 4. The Airtable edition (0.x, latest 0.2.0) lives on the [airtable branch](https://github.com/craftled/bordful/tree/airtable).
 
-The instructions below follow `main`. The [v1.0.0 archive](https://github.com/craftled/bordful/releases/tag/v1.0.0) predates Compose. Existing deployments should [move media and scheduling](UPGRADING.md#moving-to-local-storage) before switching.
+The [v1.0.0 release](https://github.com/craftled/bordful/releases/tag/v1.0.0) includes Docker Compose. If you installed the [November snapshot](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f), [move media and scheduling](UPGRADING.md#moving-to-local-storage) before switching.
 
 ## Run with Docker Compose
 
@@ -81,7 +81,7 @@ Open `http://localhost:3000/admin` and create the first admin. That user gets th
 - Payload 4 is still a beta upstream. Bordful pins it and bumps it by hand.
 - There are no admin password reset emails. See [Deploy](docs/deploy.md#admin-sign-in).
 - Production migrations run on the first database connection. Back up PostgreSQL and uploads before switching versions. Read the [rollback notes](UPGRADING.md#within-1x).
-- The admin update notice follows GitHub releases, so it stays quiet about fixes merged after the v1.0.0 tag. Run `bun run bordful:upgrade` to get them. See [Upgrading](UPGRADING.md#upgrade-command).
+- The admin checks for newer version numbers. If you installed 1.0.0 in November, follow the [upgrade guide](UPGRADING.md#within-1x) manually. The December release keeps the same version.
 - A new board's first sync can bring jobs from the last hour with only the employer name, because Bordfeed links companies after a job arrives. The sync joins a later job from the same employer to that company, but it does not fetch a job that is already on the board again, so a name-only company keeps its bare record until Bordfeed sends one of that employer's jobs again.
 - A third-party script needs `next/script`: current browsers ignore `csp.extraScriptOrigins` because of `'strict-dynamic'`. There is no option to allow images or iframes from other hosts. See [Configuration](docs/configuration.md#bordfulconfigts).
 - Disconnect removes imported jobs, including drafts, and keeps companies. [Local benchmarks](docs/bordfeed.md#disconnect-performance) cover 3,000 and 10,000 jobs. Large boards should test their own database and hosting time limits.

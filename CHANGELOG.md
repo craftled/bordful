@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-14
 
-These changes are on [main](https://github.com/craftled/bordful/compare/v1.0.0...main). The [1.0.0 archive](https://github.com/craftled/bordful/releases/tag/v1.0.0) predates them. Back up Postgres and read [Upgrading](UPGRADING.md#within-1x) before deploying.
+We republished [v1.0.0](https://github.com/craftled/bordful/releases/tag/v1.0.0) with the changes below. The source archives and checksums changed. Existing 1.0.0 boards receive no update notice. Back up PostgreSQL, media and secrets and read [Upgrading](UPGRADING.md#within-1x) before deploying.
 
 ### Added
 
@@ -98,9 +98,9 @@ These changes are on [main](https://github.com/craftled/bordful/compare/v1.0.0..
 - Unused code: the shadcn `badge`, `card`, `checkbox`, `select`, `separator` and `textarea` components (add one back with `bunx shadcn add <name>`), an old marketing features section, and index files nothing imported.
 - The `@payloadcms/email-resend` dependency. It was never configured; alerts send through `resend` directly.
 
-## [1.0.0] - 2026-11-03
+## Original Payload snapshot - 2026-11-03
 
-The first Payload and PostgreSQL edition replaced the Airtable and Google Sheets setup. The [tagged source](https://github.com/craftled/bordful/tree/v1.0.0) used Payload 4 beta.6 and Bun 1.4.2.
+The first Payload and PostgreSQL edition replaced the Airtable and Google Sheets setup. The [original source](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f) used Payload 4 beta.6 and Bun 1.4.2.
 
 ### Added
 
