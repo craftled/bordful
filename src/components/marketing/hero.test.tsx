@@ -56,7 +56,7 @@ test("admin preview shows the supplied 1280x840 screenshot with alt text", () =>
     screen.getByRole("heading", { name: "Your first steps in the dashboard" })
   ).toBeTruthy();
   const image = screen.getByAltText("Screenshot of the Bordful admin");
-  expect(image.getAttribute("src")).toContain("admin-preview.png");
+  expect(image.getAttribute("src")).toBe("/admin-preview.png");
   expect(image.getAttribute("width")).toBe("1280");
   expect(image.getAttribute("height")).toBe("840");
 });

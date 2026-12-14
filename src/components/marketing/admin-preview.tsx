@@ -1,7 +1,6 @@
-import Image from "next/image";
-
 import { Container } from "./container";
 import { HOME_ADMIN_PREVIEW } from "./home-content";
+import { MarketingImage } from "./marketing-image";
 import { Section } from "./section";
 
 export function AdminPreview() {
@@ -28,11 +27,11 @@ export function AdminPreview() {
             className="ring-line-strong overflow-hidden rounded-2xl shadow-(--shadow-panel) ring-1"
             href="/admin-preview.png"
           >
-            <Image
+            <MarketingImage
               alt={HOME_ADMIN_PREVIEW.alt}
               className="block h-auto w-full"
               height={840}
-              sizes="(max-width: 768px) 100vw, min(1100px, 90vw)"
+              loading="lazy"
               src="/admin-preview.png"
               width={1280}
             />

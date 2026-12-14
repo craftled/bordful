@@ -96,6 +96,9 @@ test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
         .getByTestId("marketing-footer")
         .getByRole("link", { name: "Self-host", exact: true })
     ).toHaveAttribute("href", "/docs/deploy");
+    const preview = page.getByAltText("Screenshot of the Bordful admin");
+    await preview.scrollIntoViewIfNeeded();
+    await preview.evaluate((image: HTMLImageElement) => image.decode());
     await page.goto(new URL("/jobs", marketing).href);
     await expect(page.getByTestId("job-list")).toBeVisible();
 
