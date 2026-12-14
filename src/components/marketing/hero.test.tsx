@@ -35,14 +35,14 @@ test("homepage hero orders Get started, Live demo, then Copy AI setup prompt", (
   expect(demo.className).toContain("border");
 });
 
-test("hero reassures about accounts, sources, costs and upkeep early", () => {
+test("hero reassures about accounts, sources, costs and customization early", () => {
   render(<Hero />);
 
   for (const text of [
     "No Bordful account to start",
     "Where jobs come from",
     "Hosting is the main cost",
-    "You own the upkeep",
+    "Make it your own",
   ]) {
     expect(screen.getByText(text)).toBeTruthy();
   }

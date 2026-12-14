@@ -14,6 +14,7 @@ import {
   getAlternative,
 } from "@/components/marketing/alternatives/registry";
 import { Bento } from "@/components/marketing/bento";
+import { Customization } from "@/components/marketing/customization";
 import { DOCS_SLUGS } from "@/components/marketing/docs-content";
 import { FAQ_PAGE_CTA, Faq, questions } from "@/components/marketing/faq";
 import { FaqGroups } from "@/components/marketing/faq-groups";
@@ -278,6 +279,7 @@ test("the home markdown matches the rendered sections", () => {
     render(<Timeline />).container.innerHTML,
     render(<AdminPreview />).container.innerHTML,
     render(<Bento />).container.innerHTML,
+    render(<Customization />).container.innerHTML,
     render(<AgentReadiness />).container.innerHTML,
     render(<Faq />).container.innerHTML,
     render(<FinalCta />).container.innerHTML,

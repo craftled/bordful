@@ -42,6 +42,7 @@ import {
 } from "@/components/marketing/features-content";
 import { FEATURES_PAGE_ITEMS } from "@/components/marketing/features-page-grid";
 import {
+  HOME_CUSTOMIZATION as customization,
   HOME_ADMIN_PREVIEW,
   HOME_BENTO,
   HOME_BENTO_EXAMPLE,
@@ -182,6 +183,19 @@ function homeMarkdown(siteUrl: string): string {
     "```json",
     ...HOME_JOB_POSTING_CODE.split("\n"),
     "```",
+    "",
+    customization.eyebrow,
+    `## ${customization.title}`,
+    "",
+    customization.description,
+    "",
+    ...customization.items.flatMap(({ title, body }) => [
+      `### ${title}`,
+      "",
+      body,
+      "",
+    ]),
+    link(customization.request, customization.href),
     "",
     `## ${readiness.title}`,
     "",

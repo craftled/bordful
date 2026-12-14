@@ -32,10 +32,36 @@ export const HOME_REASSURANCE = {
       body: "You pay your host for the app and database. Stripe and Resend are optional for paid listings and email alerts.",
     },
     {
-      title: "You own the upkeep",
-      body: "You manage updates, backups and server security. The deployment guide walks you through setup.",
+      title: "Make it your own",
+      body: "Ask your AI coding agent to add a feature, or ask the community for help on GitHub.",
     },
   ],
+} as const;
+
+export const HOME_CUSTOMIZATION = {
+  eyebrow: "Customization",
+  title: "Built to be built on",
+  description:
+    "Start with a working job board. Tell your AI coding agent what your audience needs, then try the changes on your own board.",
+  items: [
+    {
+      id: "design",
+      title: "Customize the design",
+      body: "Set your logo, colors and fonts in the admin. Ask your agent to change the layout of a job listing.",
+    },
+    {
+      id: "features",
+      title: "Add a feature",
+      body: "Building a board for nurses? Ask your agent to add a shift filter so people can find night jobs.",
+    },
+    {
+      id: "community",
+      title: "Shape the roadmap",
+      body: "Share a feature request on GitHub, discuss it with the community or contribute your own changes.",
+    },
+  ],
+  request: "Request a feature",
+  href: `${GITHUB_URL}/issues/new?title=Feature%20request%3A%20&body=${encodeURIComponent("Who would use this feature?\n\nWhat are they trying to do?\n\nHow would you like it to work?\n")}`,
 } as const;
 
 export const HOME_ADMIN_PREVIEW = {

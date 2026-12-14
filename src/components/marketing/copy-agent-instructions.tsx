@@ -7,17 +7,22 @@ import { Button } from "@/components/ui/button";
 import { MARKETING_BUTTON } from "./button-styles";
 import { GITHUB_URL } from "./site";
 
-const instructions = `Help me set up and customize a self-hosted job board with Bordful (${GITHUB_URL}). Read https://bordful.com/docs/deploy.md and use https://bordful.com/llms.txt to find the configuration and theming guides. Check my existing setup first. Ask about any missing hosting and branding details, then help me run the board locally and verify it works. Ask before deploying publicly.`;
+const setup = `Help me set up and customize a self-hosted job board with Bordful (${GITHUB_URL}). Read https://bordful.com/docs/deploy.md and use https://bordful.com/llms.txt to find the configuration and theming guides. Check my existing setup first. Ask about any missing hosting and branding details, then help me run the board locally and verify it works. Ask before deploying publicly.`;
+
+const customize = `Help me customize my Bordful job board (${GITHUB_URL}). Ask what I want to change, who it helps and how we will know it works. Inspect my project and read https://bordful.com/docs/customization.md first. Prefer Site settings, bordful.config.ts or src/custom when possible. Explain any changes needed outside them. Implement the smallest working change, test it locally on desktop and mobile, and show me how to verify it. Ask before deploying or changing production data.`;
 
 function selectInstructions(event: FocusEvent<HTMLTextAreaElement>) {
   event.currentTarget.select();
 }
 
 export function CopyAgentInstructions({
+  purpose = "setup",
   tertiary = false,
 }: {
+  purpose?: "setup" | "customize";
   tertiary?: boolean;
 }) {
+  const instructions = purpose === "customize" ? customize : setup;
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -32,7 +37,7 @@ export function CopyAgentInstructions({
     } catch {
       setStatus("failed");
     }
-  }, []);
+  }, [instructions]);
 
   return (
     <div data-markdown-ignore>
@@ -57,7 +62,9 @@ export function CopyAgentInstructions({
               fillRule="evenodd"
             />
           </svg>
-          Copy AI setup prompt
+          {purpose === "customize"
+            ? "Copy customization prompt"
+            : "Copy AI setup prompt"}
         </Button>
         <span
           className={`text-muted-foreground absolute left-1/2 -translate-x-1/2 text-xs whitespace-nowrap ${status === "copied" ? "bottom-full mb-1" : "top-full mt-1"}`}
