@@ -195,26 +195,21 @@ async function textHits(
   }
   return rows<Hit>(searchPage(q, where, offset, limit, await skillClause(q)));
 }
-// Step between distinct labels in the covering index. Keep the general
-// trigram path for oversized labels, large vocabularies and broad matches.
+// The public browse counts double as the skill vocabulary. A sample board
+// also searches demo listings, which are intentionally absent from browse.
 async function skillClause(q: BoardQuery) {
   const pattern = patternFor(q);
   const fallback = sql`j.id in (select _parent_id from jobs_skills where lower(value) like ${pattern})`;
-  const matches = await rows<{
-    v: string | null;
-  }>(sql`with recursive terms(v) as (
- (select value collate "C" from jobs_skills where octet_length(value)<=1024 order by 1 limit 1)
- union all select n.v from terms t cross join lateral
- (select value collate "C" v from jobs_skills
- where octet_length(value)<=1024 and value collate "C" > t.v order by 1 limit 1)n
- ), bounded as materialized (select v from terms limit 16385)
- select null::text as v where (select _parent_id from jobs_skills where octet_length(value)>1024 order by _parent_id limit 1) is not null
- or (select count(*) from bounded)>16384
- union all (select v from bounded where lower(v collate "default") like ${pattern} limit 65)`);
-  if (matches.length > 64 || matches.some((row) => row.v === null)) {
+  const matches = await rows<{ label: string | null }>(sql`
+  select null::text as label where exists(select 1 from jobs j where j.origin='bordfeed_sample' and ${visible})
+  union all (select distinct label from browse_counts where kind='skill' and lower(label) like ${pattern} limit 65)`);
+  if (
+    matches.length > 64 ||
+    matches.some(({ label }) => !label || Buffer.byteLength(label) > 1024)
+  ) {
     return fallback;
   }
-  const labels = matches.flatMap(({ v }) => v ?? []);
+  const labels = matches.flatMap(({ label }) => label ?? []);
   return labels.length
     ? sql`j.id in (select _parent_id from jobs_skills where octet_length(value)<=1024 and value collate "C" in (${choices(labels)}))`
     : sql`false`;

@@ -140,3 +140,58 @@ test("full board search, facets and cursor pages include jobs beyond the first t
   }
   expect(await boardSummary()).toEqual(before);
 });
+
+test("browse counts and pages track repeated labels, company grouping, currency, expiry and removals", async () => {
+  const { sql } = await import("@payloadcms/db-postgres");
+  const { rows } = await import("@/lib/read/board-db");
+  const { getBrowseGroups, browsePage } = await import("@/lib/read/browse");
+  const find = async (slug: string) =>
+    (await getBrowseGroups()).find((g) => g.slug === slug);
+  await rows(sql`insert into jobs (title,slug,company_name,company_slug,origin,published_at,_status,salary_min,salary_currency)
+ select 'Role '||i,'browse-test-'||i,'Acme','acme','manual',now()+interval '1 day','published',25000,'USD' from generate_series(1,4) i`);
+  try {
+    await rows(
+      sql`insert into jobs_skills (_order,_parent_id,value) select i,j.id,(array['Café+','Café+','café+'])[i] from jobs j cross join generate_series(1,3)i where j.slug like 'browse-test-%'`
+    );
+    await rows(
+      sql`insert into jobs_categories (_order,_parent_id,value) select 1,id,'Unique Demo' from jobs where slug like 'browse-test-%'`
+    );
+    const skill = await find("café-plus");
+    const hiring = await find("unique-demo");
+    const salary = await find("under-50k");
+    if (!(skill && hiring && salary)) {
+      throw new Error("Missing browse group");
+    }
+    expect(skill.count).toBe(4);
+    expect((await browsePage(skill, 2, 2))?.jobs.map((j) => j.slug)).toEqual([
+      "browse-test-2",
+      "browse-test-1",
+    ]);
+    expect(await browsePage(skill, 3, 2)).toBeNull();
+    expect((await browsePage(hiring, 1, 2))?.companies).toMatchObject([
+      { slug: "acme", count: 4 },
+    ]);
+    expect((await browsePage(salary, 1, 2))?.jobs[0]?.slug).toBe(
+      "browse-test-4"
+    );
+    await rows(
+      sql`update jobs set valid_through=now()-interval '1 hour' where slug='browse-test-1'`
+    );
+    await rows(
+      sql`update jobs set origin='bordfeed_sample' where slug='browse-test-2'`
+    );
+    await rows(sql`update jobs set _status='draft' where slug='browse-test-3'`);
+    expect(await find("café-plus")).toMatchObject({
+      count: 1,
+      indexable: false,
+    });
+    await rows(
+      sql`delete from jobs_skills where _parent_id=(select id from jobs where slug='browse-test-4') and _order<>1`
+    );
+    expect((await find("café-plus"))?.count).toBe(1);
+  } finally {
+    await rows(sql`delete from jobs where slug like 'browse-test-%'`);
+  }
+  expect(await find("café-plus")).toBeUndefined();
+  expect(await find("unique-demo")).toBeUndefined();
+});

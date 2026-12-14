@@ -6,6 +6,12 @@ const { rows, sections } = vi.hoisted(() => ({
   sections: vi.fn(),
 }));
 vi.mock("@/lib/read/board-db", () => ({ rows, visible: true }));
+vi.mock("@/lib/read/browse", () => ({
+  getBrowseGroups: () => [
+    { kind: "skill", slug: "java", indexable: true },
+    { kind: "skill", slug: "thin", indexable: false },
+  ],
+}));
 vi.mock("./section-sitemap", () => ({ default: sections }));
 vi.mock("@/config/server-url", () => ({
   resolveServerUrl: () => "https://example.org",
@@ -25,8 +31,12 @@ test("a large sitemap lists every ID window without fetching job records", async
   rows.mockResolvedValueOnce([{ jobs: 10_000_001, companies: 50_000 }]);
   const response = await sitemapIndex();
   const body = await response.text();
-  expect(body.split("<sitemap>")).toHaveLength(204);
+  expect(body.split("<sitemap>")).toHaveLength(205);
   expect(body).toContain("/sitemap/sections.xml");
+  expect(body).toContain("/sitemap/browse-0.xml");
+  const browse = await (await sitemapFile("browse-0.xml")).text();
+  expect(browse).toContain("/browse/skill/java");
+  expect(browse).not.toContain("thin");
   expect(body).toContain("/sitemap/jobs-200.xml");
   expect(body).not.toContain("/sitemap/jobs-201.xml");
   expect(body).toContain("/sitemap/companies-0.xml");

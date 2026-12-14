@@ -1,4 +1,5 @@
 import { ListFilter, X } from "lucide-react";
+import { cache } from "react";
 import { AppLink as Link } from "@/components/app-link";
 import { MenuDetails } from "@/components/board/menu-details";
 import type { BoardFacets } from "@/lib/board/filter";
@@ -87,6 +88,18 @@ export function buildFilterGroups({
   options: BoardQueryOptions;
   query: BoardQuery;
 }): FacetGroup[] {
+  return sharedFilterGroups(facets, marketing, options, query);
+}
+
+// The listing, desktop toolbar and phone sheet share these inputs during
+// one render. Build their options and URL strings once per request.
+const sharedFilterGroups = cache(createFilterGroups);
+function createFilterGroups(
+  facets: BoardFacets,
+  marketing: boolean,
+  options: BoardQueryOptions,
+  query: BoardQuery
+): FacetGroup[] {
   const hrefFor = (next: BoardQuery) =>
     boardStateHref({ ...next, page: 1 }, options, marketing);
   const typeCounts = new Map(

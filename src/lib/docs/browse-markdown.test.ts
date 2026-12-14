@@ -8,8 +8,14 @@ import { BOARD_AGENT_PAGE_PATHS } from "./agent-docs-paths";
 const siteUrl = "http://localhost:3000";
 const { jobs } = vi.hoisted(() => ({ jobs: [] as JobListItem[] }));
 
-vi.mock("@/lib/seo/queries", () => ({
-  getSitemapJobs: vi.fn(async () => [...jobs]),
+vi.mock("@/lib/read/browse", () => ({
+  getBrowseGroups: async () => {
+    const { discoveryGroups } = await import("@/lib/board/discovery");
+    return discoveryGroups(jobs).map((group) => ({
+      ...group,
+      count: group.jobs.length,
+    }));
+  },
 }));
 function job(
   overrides: Partial<JobListItem> & { skills?: string[] }

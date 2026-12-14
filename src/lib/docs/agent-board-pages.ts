@@ -14,11 +14,7 @@ import {
   taxonomySubtitle,
 } from "@/components/board/taxonomy-index";
 import { loadCompanyDirectory } from "@/lib/board/companies";
-import {
-  discoveryGroups,
-  discoveryPath,
-  discoveryTitles,
-} from "@/lib/board/discovery";
+import { discoveryPath, discoveryTitles } from "@/lib/board/discovery";
 
 import { formatLocation, formatSalary } from "@/lib/board/format";
 import type { TaxonomyKind } from "@/lib/board/paths";
@@ -44,7 +40,7 @@ import {
   TYPE_DESCRIPTION,
 } from "@/lib/read/taxonomy-stats";
 import type { JobListItem } from "@/lib/read/types";
-import { getSitemapJobs } from "@/lib/seo/queries";
+
 import {
   AGENT_TAXONOMY_INDEX_PATHS,
   llmsTxtDirective,
@@ -349,7 +345,8 @@ async function taxonomyPageMarkdown(
 // -- /browse -----------------------------------------------------------------------
 
 async function browsePageMarkdown(siteUrl: string): Promise<string> {
-  const groups = discoveryGroups(await getSitemapJobs());
+  const { getBrowseGroups } = await import("@/lib/read/browse");
+  const groups = await getBrowseGroups();
   if (groups.length === 0) {
     return shell("Browse jobs", siteUrl, [
       "There are no jobs to browse by skill, salary or role yet.",
@@ -364,7 +361,7 @@ async function browsePageMarkdown(siteUrl: string): Promise<string> {
     lines.push(`## ${escapeInline(title)}`, "");
     for (const group of entries) {
       lines.push(
-        `- [${escapeInline(group.label)}](${siteUrl}${discoveryPath(group)}) ${group.jobs.length}`
+        `- [${escapeInline(group.label)}](${siteUrl}${discoveryPath(group)}) ${group.count}`
       );
     }
     lines.push("");

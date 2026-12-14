@@ -21,8 +21,12 @@ const LEADING_DOT = /^\./u;
 const EDGE_HYPHEN_RE = /^-+|-+$/gu;
 const SEPARATOR_RE = /[^\p{L}\p{N}\p{M}]+/gu;
 
-function slugifyDiscoveryValue(value: string): string {
+export function discoverySlug(value: string): string {
   return value
+    .trim()
+    .replaceAll("+", " plus ")
+    .replaceAll("#", " sharp ")
+    .replace(LEADING_DOT, "dot ")
     .normalize("NFC")
     .trim()
     .toLowerCase()
@@ -49,7 +53,7 @@ function salaryBand(job: JobListItem) {
   return salaryBands.find(([limit]) => amount < limit)?.[1];
 }
 
-export function discoveryPath(group: DiscoveryGroup) {
+export function discoveryPath(group: Pick<DiscoveryGroup, "kind" | "slug">) {
   // Percent-encode so non-ASCII slugs are valid URIs; ASCII slugs stay unchanged.
   return `/browse/${group.kind}/${encodeURIComponent(group.slug)}`;
 }
@@ -63,12 +67,7 @@ export function discoveryGroups(jobs: JobListItem[]): DiscoveryGroup[] {
     const seen = new Set<string>();
     function add(kind: DiscoveryGroup["kind"], raw: string) {
       const label = raw.trim();
-      const slug = slugifyDiscoveryValue(
-        label
-          .replaceAll("+", " plus ")
-          .replaceAll("#", " sharp ")
-          .replace(LEADING_DOT, "dot ")
-      );
+      const slug = discoverySlug(label);
       const key = `${kind}/${slug}`;
       if (!slug || seen.has(key)) {
         return;
