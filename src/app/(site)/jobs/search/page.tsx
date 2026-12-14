@@ -5,11 +5,11 @@ import { BoardListing } from "@/components/board/board-listing";
 import { BoardShell } from "@/components/board/board-shell";
 import { isMarketingEnabled } from "@/config/flags";
 import { canonicalSearchRedirect } from "@/lib/board/canonical";
+import { loadView, summaryFor, usesDatabase } from "@/lib/board/data";
 import { loadBoardPool } from "@/lib/board/pool";
 import type { BoardSearchParams } from "@/lib/board/query";
 import { parseBoardQuery, urlSearchParamsFromRecord } from "@/lib/board/query";
 import { withTextMatches } from "@/lib/board/text-search";
-import { buildBoardView } from "@/lib/board/view";
 import { getSiteSettings } from "@/lib/read";
 
 export const metadata: Metadata = {
@@ -25,14 +25,23 @@ export default async function SearchPage({
   const settings = await getSiteSettings();
   const options = { defaultPerPage: settings.board.jobsPerPage };
   const params = urlSearchParamsFromRecord(await searchParams);
+  const after = params.get("after") ?? undefined;
+  params.delete("after");
   const cards = await loadBoardPool();
-  const target = canonicalSearchRedirect(params, options, cards);
+  const target = canonicalSearchRedirect(
+    params,
+    options,
+    cards,
+    (await summaryFor(cards))?.taxonomy
+  );
   if (target) {
     redirect(target);
   }
 
-  const query = await withTextMatches(parseBoardQuery(params, options));
-  if (buildBoardView(cards, query).outOfRange) {
+  const parsed = parseBoardQuery(params, options);
+  const query = usesDatabase(cards) ? parsed : await withTextMatches(parsed);
+  const prepared = await loadView(cards, query, after);
+  if (prepared.outOfRange) {
     notFound();
   }
 
@@ -48,6 +57,7 @@ export default async function SearchPage({
         marketing={isMarketingEnabled()}
         options={options}
         postJob={settings.postJob.enabled ? settings.postJob : null}
+        prepared={prepared}
         query={query}
       />
     </BoardShell>

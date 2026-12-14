@@ -1,8 +1,13 @@
 import type { JobListItem } from "@/lib/read/types";
 import type { TaxonomyKind } from "./paths";
-import { BOARD_SEARCH_PATH, buildTaxonomyArchivePath } from "./paths";
+import {
+  BOARD_SEARCH_PATH,
+  buildTaxonomyArchivePath,
+  slugifyTaxonomyValue,
+} from "./paths";
 import type { BoardQuery, BoardQueryOptions } from "./query";
 import { parseBoardQuery, serializeBoardQuery } from "./query";
+import type { TaxonomyCounts } from "./taxonomy";
 import { filterByTaxonomy, SENIORITY_LEVEL } from "./taxonomy";
 
 interface FacetTarget {
@@ -65,13 +70,29 @@ function isArchiveCandidate(
 // stays on the search page and shows its empty result instead.
 function archivePath(
   query: BoardQuery,
-  cards: readonly JobListItem[]
+  cards: readonly JobListItem[],
+  taxonomy?: TaxonomyCounts
 ): string | null {
   const target = facetTarget(query);
   if (!target) {
     return null;
   }
 
+  if (taxonomy) {
+    const key = (
+      {
+        language: "languages",
+        location: "locations",
+        type: "types",
+        level: "levels",
+      } as const
+    )[target.kind];
+    return taxonomy[key].some(
+      (item) => item.slug === slugifyTaxonomyValue(target.value)
+    )
+      ? buildTaxonomyArchivePath(target.kind, target.value, query.page)
+      : null;
+  }
   const matched = filterByTaxonomy(cards, target.kind, target.value);
   if (!matched || matched.length === 0) {
     return null;
@@ -83,11 +104,12 @@ function archivePath(
 export function canonicalSearchRedirect(
   params: URLSearchParams,
   options: BoardQueryOptions,
-  cards: readonly JobListItem[]
+  cards: readonly JobListItem[],
+  taxonomy?: TaxonomyCounts
 ): string | null {
   const query = parseBoardQuery(params, options);
   if (isArchiveCandidate(query, options)) {
-    const archive = archivePath(query, cards);
+    const archive = archivePath(query, cards, taxonomy);
     if (archive) {
       return archive;
     }

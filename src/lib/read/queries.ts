@@ -36,10 +36,10 @@ function paginate<T>(
   };
 }
 
-// The fields toJobListItem reads. The board pool loads up to 1000 jobs, so
+// The fields toJobListItem reads. The board loads a bounded preview, so
 // leaving out the description, summary and the rest of the company keeps
 // each read (and Postgres network transfer) small.
-const JOB_LIST_SELECT = {
+export const JOB_LIST_SELECT = {
   applyEmail: true,
   applyUrl: true,
   careerLevel: true,
@@ -71,14 +71,14 @@ const JOB_LIST_SELECT = {
   workplaceType: true,
 } as const;
 
-const JOB_LIST_POPULATE = {
+export const JOB_LIST_POPULATE = {
   companies: { domain: true, logoUrl: true, website: true },
   media: { filename: true, url: true, variants: true },
 } as const;
 
 export async function queryPublishedJobs(
   payload: Payload,
-  input: { page: number; limit: number }
+  input: { page: number; limit: number; preview?: boolean }
 ): Promise<Paginated<JobListItem>> {
   const result = await payload.find({
     collection: "jobs",
@@ -87,6 +87,7 @@ export async function queryPublishedJobs(
     limit: input.limit,
     overrideAccess: false,
     page: input.page,
+    pagination: !input.preview,
     populate: JOB_LIST_POPULATE,
     select: JOB_LIST_SELECT,
     sort: ["-publishedAt", "-id"],
@@ -212,6 +213,7 @@ export async function queryBordfeedConnectionPublic(
       draft: false,
       limit: 1,
       overrideAccess: false,
+      pagination: false,
       select: { origin: true },
       where: { origin: { in: ["bordfeed", "bordfeed_sample"] } },
     }),

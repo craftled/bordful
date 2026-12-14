@@ -15,7 +15,7 @@ import {
 } from "@/components/board/company-profile";
 import { Crumbs, PageFrame } from "@/components/board/taxonomy-hub";
 import { resolveServerUrl } from "@/config/server-url";
-import { loadCompanyPage } from "@/lib/board/companies";
+import { loadCompanyPage, parseCompanyPageParam } from "@/lib/board/companies";
 import { buildCompanyPath } from "@/lib/board/paths";
 import { editorState } from "@/lib/board/plaintext";
 import { loadBoardPool } from "@/lib/board/pool";
@@ -48,14 +48,15 @@ export async function generateMetadata({
 // similar companies. Follow is left out: alerts cannot filter by company.
 export default async function CompanyPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const [loaded, pool] = await Promise.all([
-    loadCompanyPage(slug),
-    loadBoardPool(),
-  ]);
+  const page = parseCompanyPageParam((await searchParams)?.page);
+  const loaded = await loadCompanyPage(slug, page);
+  const pool = loaded?.scalable ? [] : await loadBoardPool();
   if (!loaded) {
     notFound();
   }
@@ -69,8 +70,8 @@ export default async function CompanyPage({
   const similar = similarCompanies(stats, slug);
   const facts = companyFacts(
     company,
-    stats.get(slug)?.location ?? null,
-    jobs.length
+    stats.get(slug)?.location ?? jobs[0]?.locationDisplay ?? null,
+    loaded.totalJobs
   );
 
   return (
@@ -122,7 +123,51 @@ export default async function CompanyPage({
         ) : null}
         <CompanyFactsStrip facts={facts} />
         <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_324px] lg:items-start lg:gap-8">
-          <CompanyRoles jobs={jobs} now={now} />
+          <div className="flex flex-col gap-3">
+            <CompanyRoles jobs={jobs} now={now} />
+            {loaded.totalPages > 1 ? (
+              <form
+                action={`/companies/${slug}`}
+                className="flex flex-wrap items-center gap-2 text-sm"
+                method="get"
+              >
+                <span>
+                  Page {loaded.page} of {loaded.totalPages} ({loaded.totalJobs}{" "}
+                  roles)
+                </span>
+                {loaded.page > 1 ? (
+                  <a
+                    className="underline"
+                    href={`/companies/${slug}?page=${loaded.page - 1}`}
+                  >
+                    Previous
+                  </a>
+                ) : null}
+                {loaded.page < loaded.totalPages ? (
+                  <a
+                    className="underline"
+                    href={`/companies/${slug}?page=${loaded.page + 1}`}
+                  >
+                    Next
+                  </a>
+                ) : null}
+                <label>
+                  Go to page{" "}
+                  <input
+                    className="w-16 rounded border px-2 py-1"
+                    defaultValue={loaded.page}
+                    max={loaded.totalPages}
+                    min={1}
+                    name="page"
+                    type="number"
+                  />
+                </label>
+                <button className="rounded border px-3 py-1" type="submit">
+                  Go
+                </button>
+              </form>
+            ) : null}
+          </div>
           {description || similar.length > 0 ? (
             <aside className="flex flex-col gap-4">
               {description ? (

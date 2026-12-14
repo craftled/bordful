@@ -6,7 +6,12 @@ import type { EmailBrand } from "@/emails/brand";
 import { emailBrand } from "@/emails/brand";
 import { renderDigestEmail } from "@/emails/digest";
 import type { AlertFrequency } from "@/lib/domain/job-vocab";
-import { queryPublishedJobs, querySiteSettings } from "@/lib/read/queries";
+import { toJobListItem } from "@/lib/read/mappers";
+import {
+  JOB_LIST_POPULATE,
+  JOB_LIST_SELECT,
+  querySiteSettings,
+} from "@/lib/read/queries";
 import type { JobListItem } from "@/lib/read/types";
 import type { AlertSubscriber } from "@/payload-types";
 
@@ -23,6 +28,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const DIGEST_LIMIT = 20;
 const PAGE_SIZE = 200;
+const JOB_PAGE_SIZE = 200;
 const SEND_CONCURRENCY = 8;
 
 const PERIOD_DAYS: Record<AlertFrequency, number> = {
@@ -262,12 +268,73 @@ async function markSent(
   });
 }
 
+// Paginated, bounded scan: the database applies the time cutoff on
+// publication OR arrival (listed = max(publishedAt, createdAt), so
+// listed > anchor iff either exceeds it, and listed <= now iff both do),
+// then each page is filtered by the exact existing matching. Only the
+// newest DIGEST_LIMIT matches are retained, so memory stays bounded no
+// matter how many jobs fall in the window or how old the eligible job is.
+async function fetchDigestJobs(
+  payload: Payload,
+  subscriber: DueSubscriber,
+  now: Date
+): Promise<JobListItem[]> {
+  const after = subscriber.watermark ?? subscriber.confirmedAt;
+  if (!after || Number.isNaN(new Date(after).getTime())) {
+    return [];
+  }
+  const nowIso = now.toISOString();
+  let matched: JobListItem[] = [];
+  let beforeId: number | undefined;
+  while (true) {
+    // biome-ignore lint/performance/noAwaitInLoops: Each batch depends on the preceding ID.
+    const result = await payload.find({
+      collection: "jobs",
+      depth: 1,
+      draft: false,
+      limit: JOB_PAGE_SIZE,
+      overrideAccess: false,
+      pagination: false,
+      select: JOB_LIST_SELECT,
+      populate: JOB_LIST_POPULATE,
+      sort: "-id",
+      where: {
+        and: [
+          ...(beforeId === undefined ? [] : [{ id: { less_than: beforeId } }]),
+          {
+            or: [
+              { publishedAt: { greater_than: after } },
+              { createdAt: { greater_than: after } },
+            ],
+          },
+          { publishedAt: { less_than_equal: nowIso } },
+          { createdAt: { less_than_equal: nowIso } },
+        ],
+      },
+    });
+    if (result.docs.length === 0) {
+      break;
+    }
+    const pageJobs = result.docs.map((doc) => toJobListItem(doc));
+    const pageMatched = selectDigestJobs(pageJobs, subscriber, now);
+    if (pageMatched.length > 0) {
+      matched = [...matched, ...pageMatched]
+        .sort(byNewest)
+        .slice(0, DIGEST_LIMIT);
+    }
+    if (result.docs.length < JOB_PAGE_SIZE) {
+      break;
+    }
+    beforeId = result.docs.at(-1)?.id;
+  }
+  return matched;
+}
+
 type Delivery = "empty" | "failed" | "sent" | "skip";
 
 async function deliverDigest(
   payload: Payload,
   subscriber: DueSubscriber,
-  jobs: readonly JobListItem[],
   now: Date,
   sender: AlertSender,
   context: {
@@ -281,7 +348,7 @@ async function deliverDigest(
     return "skip";
   }
 
-  const matched = selectDigestJobs(jobs, subscriber, now);
+  const matched = await fetchDigestJobs(payload, subscriber, now);
   if (matched.length === 0) {
     return "empty";
   }
@@ -366,7 +433,6 @@ export async function runAlertDigests(
     return { skipped: "not_ready" };
   }
 
-  const pool = await queryPublishedJobs(payload, { limit: 1000, page: 1 });
   const secret = process.env.PAYLOAD_SECRET ?? "";
   const context = {
     brand: emailBrand(settings, resolveServerUrl(), isMarketingEnabled()),
@@ -406,7 +472,6 @@ export async function runAlertDigests(
       const delivery = await deliverDigest(
         payload,
         toDueSubscriber(doc),
-        pool.items,
         deps.now,
         deps.sender,
         context

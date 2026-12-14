@@ -175,7 +175,7 @@ export function BoardWorkspace({
   openClassName: string;
   preview?: boolean;
   rail?: ReactNode;
-  total: number;
+  total: number | null;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);

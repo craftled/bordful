@@ -1,5 +1,6 @@
 import { BoardListing } from "@/components/board/board-listing";
 import { isMarketingEnabled } from "@/config/flags";
+import { loadView } from "@/lib/board/data";
 import { loadBoardPool } from "@/lib/board/pool";
 import { parseBoardQuery } from "@/lib/board/query";
 import { getSiteSettings } from "@/lib/read";
@@ -23,6 +24,7 @@ export async function BoardHome() {
       marketing={isMarketingEnabled()}
       options={options}
       postJob={settings.postJob.enabled ? settings.postJob : null}
+      prepared={await loadView(cards, query)}
       query={query}
     />
   );

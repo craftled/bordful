@@ -4,10 +4,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { BoardListing } from "@/components/board/board-listing";
 import { BoardShell } from "@/components/board/board-shell";
 import { isMarketingEnabled } from "@/config/flags";
+import { loadView } from "@/lib/board/data";
 import { buildBoardPagePath, parsePathPage } from "@/lib/board/paths";
 import { loadBoardPool } from "@/lib/board/pool";
 import { parseBoardQuery } from "@/lib/board/query";
-import { buildBoardView } from "@/lib/board/view";
 import { getSiteSettings } from "@/lib/read";
 
 export async function generateMetadata({
@@ -28,7 +28,9 @@ export async function generateMetadata({
 
 export default async function BoardPageNumber({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ after?: string }>;
   params: Promise<{ n: string }>;
 }) {
   const { n } = await params;
@@ -51,7 +53,9 @@ export default async function BoardPageNumber({
     ...parseBoardQuery(new URLSearchParams(""), options),
     page,
   };
-  if (buildBoardView(cards, query).outOfRange) {
+  const { after } = await searchParams;
+  const prepared = await loadView(cards, query, after);
+  if (prepared.outOfRange) {
     notFound();
   }
 
@@ -66,6 +70,7 @@ export default async function BoardPageNumber({
         marketing={marketing}
         options={options}
         postJob={settings.postJob.enabled ? settings.postJob : null}
+        prepared={prepared}
         query={query}
       />
     </BoardShell>

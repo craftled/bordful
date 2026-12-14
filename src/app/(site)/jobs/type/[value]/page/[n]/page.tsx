@@ -6,10 +6,10 @@ import {
   redirectTaxonomyAlias,
   TaxonomyArchive,
 } from "@/components/board/taxonomy-archive";
+import { taxonomyArchiveMetadata } from "@/lib/board/data";
 import { buildTaxonomyArchivePath, parsePathPage } from "@/lib/board/paths";
 import { loadBoardPool } from "@/lib/board/pool";
 import type { BoardSearchParams } from "@/lib/board/query";
-import { taxonomyArchiveMetadata } from "@/lib/board/taxonomy";
 
 export async function generateMetadata({
   params,

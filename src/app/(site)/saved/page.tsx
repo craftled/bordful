@@ -5,7 +5,6 @@ import { SavedJobsView } from "@/components/board/saved-jobs-view";
 import { Crumbs, PageFrame } from "@/components/board/taxonomy-hub";
 import { isMarketingEnabled } from "@/config/flags";
 import { boardHomePath } from "@/config/nav";
-import { loadBoardPool } from "@/lib/board/pool";
 import type { BoardSearchParams } from "@/lib/board/query";
 import { getSiteSettings } from "@/lib/read";
 
@@ -14,8 +13,8 @@ export const metadata: Metadata = {
   title: "Saved jobs",
 };
 
-// Saved and applied jobs live in the visitor's browser, so this page sends
-// the live pool and the client picks the rows by slug.
+// Saved and applied jobs live in the visitor's browser, so the client looks
+// up just those slugs after hydration.
 export default async function SavedPage({
   searchParams,
 }: {
@@ -23,10 +22,7 @@ export default async function SavedPage({
 }) {
   const { list } = await searchParams;
   const kind = list === "applied" ? "applied" : "saved";
-  const [settings, cards] = await Promise.all([
-    getSiteSettings(),
-    loadBoardPool(),
-  ]);
+  const settings = await getSiteSettings();
   const boardHref = boardHomePath(isMarketingEnabled());
 
   return (
@@ -44,7 +40,6 @@ export default async function SavedPage({
         <SavedJobsView
           alertsEnabled={settings.alerts.enabled}
           boardHref={boardHref}
-          cards={cards}
           kind={kind}
           now={Date.now()}
         />

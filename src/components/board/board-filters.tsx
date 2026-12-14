@@ -369,12 +369,14 @@ export function BoardFilters({
   options,
   query,
   total,
+  lowerBound,
 }: {
   facets: BoardFacets;
   marketing: boolean;
   options: BoardQueryOptions;
   query: BoardQuery;
   total?: number;
+  lowerBound?: boolean;
 }) {
   const groups = buildFilterGroups({ facets, marketing, options, query });
   const hasFilters = boardQueryHasFilters(query);
@@ -432,7 +434,7 @@ export function BoardFilters({
             popoverTargetAction="hide"
             type="button"
           >
-            {resultsLabel(total)}
+            {lowerBound ? "Show results" : resultsLabel(total)}
           </button>
         </div>
       )}
@@ -456,6 +458,7 @@ function Caret() {
 // What the popover footer needs: the current list URL and its size.
 export interface ChipMenuFooter {
   currentHref: string;
+  lowerBound?: boolean;
   total: number;
 }
 
@@ -568,7 +571,7 @@ function ChipMenu({
                 )}
                 href={footer.currentHref}
               >
-                {showLabel(footer.total)}
+                {footer.lowerBound ? "Show results" : showLabel(footer.total)}
               </Link>
             </div>
           ) : null}

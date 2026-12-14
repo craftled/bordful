@@ -1,10 +1,10 @@
 import { AppLink as Link } from "@/components/app-link";
-
 import { Crumbs, PageFrame, PageTitle } from "@/components/board/taxonomy-hub";
 import {
   TAXONOMY_INDEX_LABEL,
   TaxonomyTabs,
 } from "@/components/board/taxonomy-tabs";
+import { summaryFor } from "@/lib/board/data";
 import type { TaxonomyKind } from "@/lib/board/paths";
 import { loadBoardPool } from "@/lib/board/pool";
 import type { TaxonomyFacet } from "@/lib/board/taxonomy";
@@ -163,7 +163,8 @@ export async function TaxonomyIndex({ kind }: { kind: TaxonomyKind }) {
     getSiteSettings(),
     loadBoardPool(),
   ]);
-  const facets = countTaxonomy(cards)[
+  const summary = await summaryFor(cards);
+  const facets = (summary?.taxonomy ?? countTaxonomy(cards))[
     kind === "location"
       ? "locations"
       : (`${kind}s` as "languages" | "levels" | "types")
@@ -173,13 +174,16 @@ export async function TaxonomyIndex({ kind }: { kind: TaxonomyKind }) {
       kind === "type"
         ? (TYPE_DESCRIPTION[facet.slug as JobEmploymentType] ?? null)
         : formatMedianUsd(
-            medianSalaryUsd(filterByTaxonomy(cards, kind, facet.slug) ?? [])
+            summary
+              ? null
+              : medianSalaryUsd(filterByTaxonomy(cards, kind, facet.slug) ?? [])
           ),
     facet,
   }));
   const inlineDetail = popular.some((card) => card.detail === null);
   const rest = facets.slice(POPULAR_COUNT);
-  const workplaces = kind === "type" ? countWorkplaces(cards) : [];
+  const workplaces =
+    kind === "type" ? (summary?.workplaces ?? countWorkplaces(cards)) : [];
   const alert = ALERT_COPY[kind];
   // Paper's locations index keeps the roomier lines; the type, level and
   // language indexes (three artboards to one) are tighter.
@@ -202,7 +206,7 @@ export async function TaxonomyIndex({ kind }: { kind: TaxonomyKind }) {
         <PageTitle
           subtitle={subtitle(
             kind,
-            rolesWithTaxonomy(cards, kind),
+            summary?.coverage[kind] ?? rolesWithTaxonomy(cards, kind),
             facets.length
           )}
           tight={kind === "location"}

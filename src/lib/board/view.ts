@@ -13,7 +13,9 @@ export interface BoardView {
   docs: JobListItem[];
   facets: BoardFacets;
   hasFilters: boolean;
+  lowerBound?: boolean;
   matchCount: number;
+  nextCursor?: string;
   outOfRange: boolean;
   page: number;
   total: number;

@@ -11,6 +11,9 @@ We republished [v1.0.0](https://github.com/craftled/bordful/releases/tag/v1.0.0)
 
 ### In development
 
+- Search, filters and pagination now reach all live jobs. Larger boards use PostgreSQL indexes and cursor links. Filtered searches show a lower bound until the last page. Review the [database upgrade steps](UPGRADING.md#within-1x) before deploying.
+- Saved jobs load by slug, company pages paginate, and alerts scan the full delivery window in batches.
+
 - Run `bun run setup` with an empty PostgreSQL 17 database or follow the Docker quick start. The admin dashboard includes setup steps and a sample import button.
 - The job editor groups fields by task. Staff publishing a manual or paid listing need a description and application URL or email. Publishing links a company by name when none was selected.
 - Manual-only boards no longer show a Bordfeed credit. CLI sync reports the cache delay.
@@ -72,7 +75,7 @@ We republished [v1.0.0](https://github.com/craftled/bordful/releases/tag/v1.0.0)
 - First sign-ups sent at the same moment on an empty board no longer all become admin. One creates the admin and the rest are refused.
 - Links no longer prefetch. Pages render per request and have no loading boundary, so a prefetch only returned the route tree while costing one server invocation per link in view (about 40 on `/jobs`). Search prefetches also failed with a 429 behind the firewall bot challenge. Clicks navigate as before. Links use `AppLink` from `@/components/app-link`, and lint rejects a direct `next/link` import.
 - The `/jobs.md` markdown had an empty heading when the board title was blank. It now uses "Latest jobs", like the page. It also no longer leaves a blank paragraph for an empty description, and the company, location and type in job rows are spaced. Docs markdown no longer has a double blank line after the llms.txt note.
-- Docs now match the admin's field labels (Post Job, Payment Link Url, From Name and the rest), the contrast hint, the `sync` exit code, the digest's 1000-job look-back, and the Node.js and `DATABASE_URL` notes. Earlier: the Bordfeed board name rule, `NEXT_PUBLIC_SERVER_URL` fallbacks, the CLI options and exit codes, connect and alert limits, the digest size, and the sitemap rule.
+- Docs now match the admin's field labels (Post Job, Payment Link Url, From Name and the rest), the contrast hint, the `sync` exit code, the digest's delivery window, and the Node.js and `DATABASE_URL` notes. Earlier: the Bordfeed board name rule, `NEXT_PUBLIC_SERVER_URL` fallbacks, the CLI options and exit codes, connect and alert limits, the digest size, and the sitemap rule.
 - The FAQ answer "How do I update a fork?" told readers to pull code and run migrations by hand. It now points at `bun run bordful:upgrade` and says migrations run on deploy.
 - `csp.extraConnectOrigins` and `csp.extraScriptOrigins` in `bordful.config.ts` are now sent in the `Content-Security-Policy` header. They were validated but never applied. A bad origin now stops the build with `Invalid bordful.config.ts` instead of failing later. A plain `<script src>` tag is still blocked in current browsers, so load third-party scripts with `next/script`; see [docs/configuration.md](docs/configuration.md).
 - The Bordfeed connect card no longer keeps an old success message over a newer server state. If the board moved on after an action, for example to an error after the API key was revoked, the card now shows that error.

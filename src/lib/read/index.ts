@@ -15,6 +15,7 @@ import { revalidateReadTags } from "./revalidate";
 import { companyTag, jobTag, READ_TAGS } from "./tags";
 
 export async function listPublishedJobs(input: {
+  preview?: boolean;
   page: number;
   limit: number;
 }) {
@@ -24,7 +25,12 @@ export async function listPublishedJobs(input: {
   };
   const cached = await cachedRead(
     load,
-    ["listPublishedJobs", String(input.page), String(input.limit)],
+    [
+      "listPublishedJobs",
+      String(input.page),
+      String(input.limit),
+      String(input.preview),
+    ],
     [READ_TAGS.jobs]
   );
   if (cached.items.length > 0 || input.page !== 1) {

@@ -16,7 +16,11 @@ const LOCATION_FALLBACK = "Location not listed";
 
 async function loadLatestRoles(): Promise<JobListItem[]> {
   try {
-    const listed = await listPublishedJobs({ limit: LATEST_ROLES, page: 1 });
+    const listed = await listPublishedJobs({
+      limit: LATEST_ROLES,
+      preview: true,
+      page: 1,
+    });
     return listed.items.slice(0, LATEST_ROLES);
   } catch {
     return [];

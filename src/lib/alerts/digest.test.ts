@@ -204,6 +204,71 @@ test("a digest is not sent without a mailing address", async () => {
   expect(result).toEqual({ skipped: "not_ready" });
 });
 
+test("an older eligible job on a later page is included", async () => {
+  process.env.RESEND_API_KEY = "re_test_fake";
+  process.env.PAYLOAD_SECRET = SECRET;
+  const sent: OutgoingEmail[] = [];
+  const sender: AlertSender = {
+    send(message) {
+      sent.push(message);
+      return Promise.resolve();
+    },
+  };
+  const payload = readyPayload((() =>
+    Promise.resolve({})) as unknown as Payload["update"]);
+  const originalFind = payload.find.bind(payload);
+  const olderJob = {
+    companyName: "Older Co",
+    createdAt: "2026-10-05T09:00:00.000Z",
+    id: 199,
+    workplaceType: "remote",
+    origin: "manual",
+    publishedAt: "2026-10-05T09:00:00.000Z",
+    slug: "older-role",
+    title: "Older Role",
+  };
+  // biome-ignore lint/suspicious/noExplicitAny: test double reshapes pages
+  (payload as any).find = (args: any) => {
+    if (args.collection !== "jobs") {
+      return Promise.resolve(originalFind(args)).then((response) => ({
+        ...response,
+        docs: response.docs.map((doc) => ({ ...doc, query: { remote: true } })),
+      }));
+    }
+    expect(args.overrideAccess).toBe(false);
+    expect(JSON.stringify(args.where)).toContain("publishedAt");
+    expect(JSON.stringify(args.where)).toContain("createdAt");
+    expect(args.pagination).toBe(false);
+    if (args.where.and[0].id?.less_than === 200) {
+      return { docs: [olderJob], page: 2, totalDocs: 2, totalPages: 2 };
+    }
+    return {
+      docs: Array.from({ length: args.limit }, (_, i) => ({
+        companyName: "Example Co",
+        createdAt: "2026-10-20T09:00:00.000Z",
+        id: 399 - i,
+        workplaceType: i === 0 ? "remote" : "onsite",
+        origin: "manual",
+        publishedAt: "2026-10-20T09:00:00.000Z",
+        slug: "example-role",
+        title: "Example Role",
+      })),
+      page: 1,
+      totalDocs: 2,
+      totalPages: 2,
+    };
+  };
+
+  const result = await runAlertDigests(payload, {
+    now: new Date("2026-10-23T08:00:00.000Z"),
+    sender,
+  });
+
+  expect(result).toMatchObject({ sent: 1 });
+  expect(sent[0]?.text).toContain("Older Role");
+  expect(sent[0]?.text).toContain("Example Role");
+});
+
 test("a digest is not sent when its unsubscribe link cannot be stored", async () => {
   process.env.RESEND_API_KEY = "re_test_fake";
   process.env.PAYLOAD_SECRET = SECRET;

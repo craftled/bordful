@@ -11,6 +11,8 @@ import * as migration_20261212_171719_alerts_and_free_listings from './20261212_
 import * as migration_20261212_174417_pending_consent from './20261212_174417_pending_consent';
 import * as migration_20261212_183700_remove_last_sent_at from './20261212_183700_remove_last_sent_at';
 
+import * as migration_20261214_190000_board_discovery from './20261214_190000_board_discovery';
+
 export const migrations = [
   {
     up: migration_20261023_084704_initial.up,
@@ -72,4 +74,5 @@ export const migrations = [
     down: migration_20261212_183700_remove_last_sent_at.down,
     name: '20261212_183700_remove_last_sent_at'
   },
+  {up: migration_20261214_190000_board_discovery.up, down: migration_20261214_190000_board_discovery.down, name: '20261214_190000_board_discovery'},
 ];

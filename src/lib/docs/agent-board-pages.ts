@@ -1,3 +1,4 @@
+import { loadView, summaryFor } from "@/lib/board/data";
 // Markdown builders for the board index pages: /jobs, /companies and the
 // four taxonomy indexes. Async because they call the same read functions and
 // paging constants the HTML pages use, so the markdown and the HTML list the
@@ -5,20 +6,20 @@
 // on demand so `next build` never opens the database.
 
 import { DEFAULT_BOARD_TITLE, heroStats } from "@/components/board/board-hero";
-import { listStats } from "@/components/board/board-listing";
+
 import { resultsLabel } from "@/components/board/board-toolbar";
 import {
   TAXONOMY_INDEX_HEADING,
   TAXONOMY_POPULAR_COUNT,
   taxonomySubtitle,
 } from "@/components/board/taxonomy-index";
-import { companiesFromPool } from "@/lib/board/companies";
+import { loadCompanyDirectory } from "@/lib/board/companies";
 import {
   discoveryGroups,
   discoveryPath,
   discoveryTitles,
 } from "@/lib/board/discovery";
-import { filterBoard } from "@/lib/board/filter";
+
 import { formatLocation, formatSalary } from "@/lib/board/format";
 import type { TaxonomyKind } from "@/lib/board/paths";
 import {
@@ -29,14 +30,12 @@ import {
 import { loadBoardPool } from "@/lib/board/pool";
 import { parseBoardQuery } from "@/lib/board/query";
 import { countTaxonomy, filterByTaxonomy } from "@/lib/board/taxonomy";
-import { buildBoardView } from "@/lib/board/view";
 import type { JobEmploymentType } from "@/lib/domain/job-vocab";
 import {
   JOB_EMPLOYMENT_LABELS,
   JOB_WORKPLACE_LABELS,
 } from "@/lib/domain/job-vocab";
 import { getSiteSettings } from "@/lib/read";
-import { companyStatsFromPool } from "@/lib/read/company-stats";
 import {
   countWorkplaces,
   formatMedianUsd,
@@ -139,8 +138,7 @@ async function jobsPageMarkdown(siteUrl: string): Promise<string> {
   const options = { defaultPerPage: settings.board.jobsPerPage };
   const query = parseBoardQuery(new URLSearchParams(""), options);
   const now = Date.now();
-  const view = buildBoardView(cards, query, now);
-  const stats = listStats(filterBoard(cards, query), now);
+  const view = await loadView(cards, query);
   const updated = heroStats(cards, now).lastUpdated;
 
   // An empty description renders nothing in the HTML header, so it adds no
@@ -156,7 +154,7 @@ async function jobsPageMarkdown(siteUrl: string): Promise<string> {
   if (settings.alerts.enabled) {
     lines.push(
       `- New jobs, by email. ${
-        stats.total === 1 ? "1 role" : `${stats.total} roles`
+        view.matchCount === 1 ? "1 role" : `${view.matchCount} roles`
       }. Get new matches in your inbox. Create an alert at ${siteUrl}/alerts`,
       ""
     );
@@ -206,27 +204,14 @@ async function jobsPageMarkdown(siteUrl: string): Promise<string> {
 // -- /companies --------------------------------------------------------------------
 
 async function companiesPageMarkdown(siteUrl: string): Promise<string> {
-  const pool = await loadBoardPool();
-  const stats = companyStatsFromPool(pool, Date.now());
-  const all = companiesFromPool(pool);
-  const rows = all.map((row) => {
-    const facts = stats.get(row.slug);
-    return {
-      ...row,
-      location: facts?.location ?? null,
-    };
-  });
-
-  const subtitle = `${all.length} ${
-    all.length === 1 ? "company" : "companies"
-  }, ${pool.length} open ${pool.length === 1 ? "role" : "roles"}.`;
-
+  const { rows, totalRoles } = await loadCompanyDirectory();
+  const subtitle = `${rows.length} ${rows.length === 1 ? "company" : "companies"}, ${totalRoles} open ${totalRoles === 1 ? "role" : "roles"}.`;
   // The HTML directory serves the first COMPANY_PAGE_SIZE cards and folds
   // the rest behind a client-side "Show all" button a non-JavaScript agent
   // cannot press, so the markdown lists every company: the honest complete
   // list, not a link back to /companies that would only loop the same
   // truncated markdown again.
-  if (all.length === 0) {
+  if (rows.length === 0) {
     return shell(
       "Companies hiring",
       siteUrl,
@@ -315,22 +300,24 @@ async function taxonomyPageMarkdown(
   siteUrl: string
 ): Promise<string> {
   const cards = await loadBoardPool();
-  const facets = countTaxonomy(cards)[
+  const summary = await summaryFor(cards);
+  const facets = (summary?.taxonomy ?? countTaxonomy(cards))[
     kind === "location"
       ? "locations"
       : (`${kind}s` as "languages" | "levels" | "types")
   ].filter((facet) => facet.count > 0);
   const popular = facets.slice(0, TAXONOMY_POPULAR_COUNT).map((facet) => ({
-    detail: facetDetail(kind, cards, facet),
+    detail: summary && kind !== "type" ? null : facetDetail(kind, cards, facet),
     facet,
   }));
   const inlineDetail = popular.some((card) => card.detail === null);
   const rest = facets.slice(TAXONOMY_POPULAR_COUNT);
-  const workplaces = kind === "type" ? countWorkplaces(cards) : [];
+  const workplaces =
+    kind === "type" ? (summary?.workplaces ?? countWorkplaces(cards)) : [];
 
   const subtitle = taxonomySubtitle(
     kind,
-    rolesWithTaxonomy(cards, kind),
+    summary?.coverage[kind] ?? rolesWithTaxonomy(cards, kind),
     facets.length
   );
   const lines: string[] = [];

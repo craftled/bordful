@@ -31,6 +31,7 @@ function pageHref(
 export function BoardPagination({
   archiveKind,
   archiveSearch = "",
+  nextCursor,
   archiveValue,
   marketing,
   options,
@@ -41,6 +42,7 @@ export function BoardPagination({
   archiveKind?: TaxonomyKind;
   // An archive's refining filters (its chips), kept across its pages.
   archiveSearch?: string;
+  nextCursor?: string;
   archiveValue?: string;
   marketing: boolean;
   options: BoardQueryOptions;
@@ -49,7 +51,7 @@ export function BoardPagination({
   totalPages: number;
 }) {
   function hrefOf(target: number) {
-    return pageHref(
+    const path = pageHref(
       target,
       query,
       options,
@@ -57,6 +59,15 @@ export function BoardPagination({
       archiveKind,
       archiveValue,
       archiveSearch
+    );
+    if (target !== page + 1 || !nextCursor) {
+      return path;
+    }
+    return (
+      path +
+      (path.includes("?") ? "&" : "?") +
+      "after=" +
+      encodeURIComponent(nextCursor)
     );
   }
 

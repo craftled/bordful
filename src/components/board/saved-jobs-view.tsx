@@ -242,16 +242,44 @@ function AlertCard() {
 // The saved (or applied) list from the live board pool, by the slugs this
 // browser keeps. Jobs that have left the board stay listed as closed, with
 // the details last seen for them, until they are removed or cleared.
+const EMPTY_CARDS: JobListItem[] = [];
+const BATCH_SIZE = 100;
+
+async function fetchJobsBatch(
+  slugs: readonly string[],
+  signal: AbortSignal
+): Promise<JobListItem[]> {
+  const jobs: JobListItem[] = [];
+  for (let i = 0; i < slugs.length; i += BATCH_SIZE) {
+    const chunk = slugs.slice(i, i + BATCH_SIZE);
+    // biome-ignore lint/performance/noAwaitInLoops: Limit concurrent requests for large saved lists.
+    const res = await fetch(
+      `/api/saved-jobs?slugs=${encodeURIComponent(chunk.join(","))}`,
+      { signal }
+    );
+    if (!res.ok) {
+      throw new Error(`saved-jobs lookup failed: ${res.status}`);
+    }
+    const body = (await res.json()) as { jobs?: JobListItem[] };
+    if (Array.isArray(body.jobs)) {
+      jobs.push(...body.jobs);
+    }
+  }
+  return jobs;
+}
+
 export function SavedJobsView({
   alertsEnabled,
   boardHref,
-  cards,
+  cards = EMPTY_CARDS,
   kind,
   now,
 }: {
   alertsEnabled: boolean;
   boardHref: string;
-  cards: JobListItem[];
+  // Optional seed (tests / small pools); normally empty and the live
+  // cards are batch-fetched by slug below.
+  cards?: JobListItem[];
   kind: JobListKind;
   now: number;
 }) {
@@ -259,10 +287,66 @@ export function SavedJobsView({
   const list = useJobList(kind);
   const { meta, remember } = useJobListMeta(kind);
   const [tab, setTab] = useState<SavedTab>("all");
-  const bySlug = useMemo(
+  const [fetched, setFetched] = useState<ReadonlyMap<string, JobListItem>>(
+    new Map()
+  );
+  const [resolvedSlugs, setResolvedSlugs] = useState<ReadonlySet<string>>(
+    new Set()
+  );
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const retryLookup = useCallback(() => {
+    setLookupFailed(false);
+    setResolvedSlugs(new Set());
+  }, []);
+  const seed = useMemo(
     () => new Map(cards.map((card) => [card.slug, card])),
     [cards]
   );
+  const bySlug = useMemo(() => {
+    const merged = new Map(seed);
+    for (const [slug, card] of fetched) {
+      merged.set(slug, card);
+    }
+    return merged;
+  }, [fetched, seed]);
+  const slugsKey = list.slugs.join(",");
+  useEffect(() => {
+    if (!hydrated || slugsKey.length === 0) {
+      return;
+    }
+    const current = slugsKey.split(",");
+    const missing = current.filter(
+      (slug) => !(seed.has(slug) || resolvedSlugs.has(slug))
+    );
+    if (missing.length === 0) {
+      return;
+    }
+    const controller = new AbortController();
+    fetchJobsBatch(missing, controller.signal)
+      .then((jobs) => {
+        setLookupFailed(false);
+        setFetched((prev) => {
+          const next = new Map(prev);
+          for (const job of jobs) {
+            next.set(job.slug, job);
+          }
+          return next;
+        });
+        setResolvedSlugs((prev) => new Set([...prev, ...missing]));
+      })
+      .catch(() => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        setLookupFailed(true);
+        setResolvedSlugs((prev) => new Set([...prev, ...missing]));
+      });
+    return () => controller.abort();
+  }, [hydrated, resolvedSlugs, seed, slugsKey]);
+  const pending =
+    cards.length === 0 &&
+    hydrated &&
+    list.slugs.some((slug) => !(bySlug.has(slug) || resolvedSlugs.has(slug)));
   const entries = useMemo(
     () => savedEntries(list.slugs, bySlug, meta),
     [bySlug, list.slugs, meta]
@@ -280,7 +364,10 @@ export function SavedJobsView({
   }, [entries, remember]);
 
   const open = entries.filter((entry) => entry.card !== null);
-  const closed = entries.filter((entry) => entry.card === null);
+  const closed = entries.filter(
+    (entry) =>
+      entry.card === null && (!pending || resolvedSlugs.has(entry.slug))
+  );
   const counts: Record<SavedTab, number> = {
     all: entries.length,
     closed: closed.length,
@@ -333,6 +420,29 @@ export function SavedJobsView({
                   <Tabs counts={counts} onChange={setTab} tab={tab} />
                   <div className="md:hidden">{clearButton}</div>
                 </div>
+                {pending ? (
+                  <p
+                    className="text-muted-foreground text-[13px] leading-4"
+                    role="status"
+                  >
+                    Loading your jobs…
+                  </p>
+                ) : null}
+                {lookupFailed ? (
+                  <p
+                    className="text-muted-foreground text-[13px] leading-4"
+                    role="alert"
+                  >
+                    Couldn’t refresh live details — showing last saved details.{" "}
+                    <button
+                      className="underline underline-offset-4"
+                      onClick={retryLookup}
+                      type="button"
+                    >
+                      Retry
+                    </button>
+                  </p>
+                ) : null}
                 <SavedList
                   addedLabel={copy.added}
                   now={now}
