@@ -81,7 +81,7 @@ export default function FeaturesPage() {
               alt="A job listing with company details and an apply button"
               className="ring-line absolute top-[10%] left-[8%] w-[123%] max-w-none rounded-md shadow-(--shadow-panel) ring-1"
               name="jobLight"
-              priority="all"
+              priority
             />
           </div>
         </Container>

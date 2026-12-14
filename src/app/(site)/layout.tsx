@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { LlmsTxtPointer } from "@/components/llms-txt-pointer";
+import { HeroPreload } from "@/components/marketing/hero-preload";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { isMarketingEnabled } from "@/config/flags";
 import { resolveServerUrl } from "@/config/server-url";
@@ -39,6 +40,7 @@ export default async function SiteLayout({
     <html className={FONT_VARIABLE_CLASSES} lang="en" suppressHydrationWarning>
       <head>
         <ThemeScript nonce={nonce} />
+        {isMarketingEnabled() ? <HeroPreload nonce={nonce} /> : null}
         <style nonce={nonce}>{`:root{${css}}`}</style>
       </head>
       <body className="antialiased">

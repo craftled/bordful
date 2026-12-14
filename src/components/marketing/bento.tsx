@@ -111,7 +111,7 @@ export function Bento() {
             />
           </div>
         </Card>
-        <Card className="h-[440px]" {...CARDS.brand}>
+        <Card className="h-[440px] [content-visibility:auto]" {...CARDS.brand}>
           <Shot
             alt="The board in the light theme"
             className="relative left-0 mt-7 h-[273px] w-[480px] rounded-lg md:h-[319px] md:w-[560px]"

@@ -88,7 +88,7 @@ export function Hero() {
               alt="Sample jobs at Stripe, Vercel and Apple on a phone"
               className="block h-auto w-full"
               name="mobileListLight"
-              priority="mobile"
+              priority
             />
           </a>
         </Container>
@@ -113,7 +113,7 @@ export function Hero() {
             alt="Bordful preview with sample jobs at Stripe, Vercel, Apple and OpenAI"
             className="bg-card h-auto w-full"
             name="boardLight"
-            priority="desktop"
+            priority
           />
         </div>
         <PhoneShot

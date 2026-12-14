@@ -26,6 +26,40 @@ async function expectOneHeading(page: Page, url: string): Promise<void> {
 }
 
 test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
+  for (const [path, width, shot] of [
+    ["/", 375, "mobile-rows"],
+    ["/", 1360, "board"],
+    ["/features", 1360, "job"],
+    ["/showcase", 375, "board"],
+  ] as const) {
+    test(`only preloads the saved hero theme on ${path} at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.addInitScript(() =>
+        localStorage.setItem("bordful:theme", "dark")
+      );
+      const prefix = `/marketing/shots/${shot}-`;
+      const requests: string[] = [];
+      page.on("request", (request) => {
+        const { pathname } = new URL(request.url());
+        if (pathname.startsWith(prefix)) {
+          requests.push(pathname);
+        }
+      });
+      await page.goto(new URL(path, marketingBase()).href);
+      const expected = `${prefix}dark.webp`;
+      const hero = page.locator('main img[fetchpriority="high"]:visible');
+      await expect(hero).toHaveAttribute("src", expected);
+      await hero.evaluate((image: HTMLImageElement) => image.decode());
+      await expect(
+        page.locator(`link[rel="preload"][as="image"][href$="${expected}"]`)
+      ).toHaveAttribute("fetchpriority", "high");
+      expect(requests).toEqual([expected]);
+    });
+  }
+
   test("fork serves the board and marketing serves the site", async ({
     page,
     request,
