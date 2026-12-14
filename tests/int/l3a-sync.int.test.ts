@@ -220,6 +220,41 @@ describe("bordfeed sync", () => {
     vi.unstubAllEnvs();
   });
 
+  test("reserves manual slugs and occupied suffixes across repeated imports", async () => {
+    const base = "sample-platform-engineer-01";
+    const suffix = "-samplejo";
+    const createManual = (slug: string) =>
+      payload.create({
+        collection: "jobs",
+        overrideAccess: true,
+        draft: false,
+        data: {
+          _status: "published",
+          origin: "manual",
+          companyName: "Manual",
+          title: "Manual role",
+          slug,
+          applyMethod: "url",
+          applyUrl: "https://manual.example/apply",
+        },
+      });
+    await createManual(base);
+    await createManual(base + suffix);
+    const client = sampleClient(sampleJobs().slice(0, 1));
+    expect((await runSampleSync(payload, { client })).created).toBe(1);
+    expect((await runSampleSync(payload, { client })).created).toBe(0);
+    const jobs = await payload.find({
+      collection: "jobs",
+      overrideAccess: true,
+      depth: 0,
+    });
+    expect(jobs.docs.map((job) => job.slug).sort()).toEqual([
+      base,
+      base + suffix,
+      base + suffix + suffix,
+    ]);
+  });
+
   test("sample sync publishes three jobs and two companies, then changes nothing", async () => {
     const first = await runSampleSync(payload, { client: sampleClient() });
     const jobs = await payload.count({

@@ -2,7 +2,7 @@
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { useCallback } from "react";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { JobListItem } from "@/lib/read/types";
 
@@ -200,4 +200,38 @@ test("an empty list keeps the empty state", () => {
     "No saved jobs yet"
   );
   expect(screen.getByText("Create alert")).toBeTruthy();
+});
+
+test("batch-fetches live cards by slug when not seeded (beyond any capped pool)", async () => {
+  const fetchMock = vi.fn(async (url: string) => ({
+    ok: true,
+    json: async () => ({ jobs: url.includes("far") ? [card("far")] : [] }),
+  }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    render(
+      <SavedJobsView
+        alertsEnabled={false}
+        boardHref="/jobs"
+        kind="saved"
+        now={NOW}
+      />
+    );
+    act(() => {
+      window.localStorage.setItem(
+        "bordful:saved-jobs",
+        JSON.stringify(["far", "gone"])
+      );
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "bordful:saved-jobs" })
+      );
+    });
+    await screen.findByText("Role far");
+    expect(fetchMock).toHaveBeenCalled();
+    const url = String(fetchMock.mock.calls[0]?.[0]);
+    expect(url).toContain("/api/saved-jobs?slugs=");
+    expect(url).toContain("far");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

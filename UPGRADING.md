@@ -10,6 +10,8 @@ Stay on the [airtable branch](https://github.com/craftled/bordful/tree/airtable)
 
 Back up Postgres before the first production connection. Check the [one-way Payload row-ID migration](#payload-beta14-migration) before planning a rollback.
 
+**Full-board search.** Migration `20261214_190000_board_discovery` needs PostgreSQL's `pg_trgm` extension. If the migration role cannot install extensions, have the database administrator enable it first. Allow space for new indexes and temporary files. Rehearse on a copy of the database to estimate the maintenance window. Index creation blocks writes to the affected tables. Pause imports and writes, run `bun run payload migrate` once with the new code, then start the app replicas. Verify that search finds a known older listing. The previous app can run with these additional indexes and counters in place. The down migration removes the search objects and leaves the shared extension installed.
+
 **Rollback across the alert timestamp removal.** Back up the database before applying `20261212_183700_remove_last_sent_at`. An older build whose subscriber collection still declares `lastSentAt` can start successfully but fail when it reads subscribers. Prefer a build that omits that field. If you must return to the older mapping, stop writes and reverse the removal migration in isolation first. Its down migration restores a nullable column. Recover any required historical values from the backup. Verify a subscriber list query before resuming alerts.
 
 After upgrading, set **Site settings → Alerts → Mailing Address**. A blank postal address pauses signups and digests. Existing confirmation and unsubscribe links remain available.

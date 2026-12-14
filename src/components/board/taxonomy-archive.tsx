@@ -11,6 +11,7 @@ import {
   TAXONOMY_INDEX_PATH,
 } from "@/components/board/taxonomy-tabs";
 import { isMarketingEnabled } from "@/config/flags";
+import { loadView, summaryFor } from "@/lib/board/data";
 import { buildBoardFacets, filterBoard } from "@/lib/board/filter";
 import { formatRelativePosted, SENIORITY_LABELS } from "@/lib/board/format";
 import {
@@ -184,6 +185,7 @@ interface PickerOption {
 // Paper's "Type: Any" chip. <details> keeps it working without JS; each
 // option is a link to the archive with that one value.
 function PickerPill({
+  hideCounts,
   label,
   options,
   showAny = false,
@@ -192,6 +194,7 @@ function PickerPill({
 }: {
   label: string;
   options: PickerOption[];
+  hideCounts?: boolean;
   // Paper spells out "Type: Any" on desktop; the salary chip stays "Salary".
   showAny?: boolean;
   testId: string;
@@ -226,7 +229,7 @@ function PickerPill({
             >
               {option.label}
               <span className="text-subtle text-[12px] leading-4 tabular-nums">
-                {option.count}
+                {hideCounts ? null : option.count}
               </span>
             </Link>
           </li>
@@ -237,6 +240,7 @@ function PickerPill({
 }
 
 function FilterPills({
+  boardFacets,
   cards,
   kind,
   options,
@@ -244,6 +248,7 @@ function FilterPills({
   refine,
   slug,
 }: {
+  boardFacets?: ReturnType<typeof buildBoardFacets>;
   cards: Parameters<typeof buildBoardFacets>[0];
   kind: TaxonomyKind;
   options: BoardQueryOptions;
@@ -252,7 +257,7 @@ function FilterPills({
   slug: string;
 }) {
   const hrefFor = (next: ArchiveRefine) => refineHref(path, next, options);
-  const facets = buildBoardFacets(cards);
+  const facets = boardFacets ?? buildBoardFacets(cards);
   const picker = pickerFor(kind);
 
   const pickerOptions: PickerOption[] =
@@ -307,6 +312,7 @@ function FilterPills({
     <nav aria-label="Narrow these jobs" className="flex flex-wrap gap-2">
       {pickerOptions.length > 0 || pickerValue ? (
         <PickerPill
+          hideCounts={Boolean(boardFacets)}
           label={picker === "type" ? "Type" : "Level"}
           options={[pickerAny, ...pickerOptions]}
           showAny
@@ -326,6 +332,7 @@ function FilterPills({
       ) : null}
       {salaryOptions.length > 0 || refine.salary.length > 0 ? (
         <PickerPill
+          hideCounts={Boolean(boardFacets)}
           label="Salary"
           options={[
             {
@@ -478,6 +485,56 @@ function RelatedCard({
   );
 }
 
+async function archiveScope(
+  cards: Awaited<ReturnType<typeof loadBoardPool>>,
+  kind: TaxonomyKind,
+  value: string
+) {
+  const summary = await summaryFor(cards);
+  const groups = summary?.taxonomy;
+  const siblings =
+    groups?.[
+      (
+        {
+          location: "locations",
+          type: "types",
+          language: "languages",
+          level: "levels",
+        } as const
+      )[kind]
+    ];
+  const filtered = filterByTaxonomy(cards, kind, value) ?? [];
+  if (
+    siblings
+      ? !siblings.some((f) => f.slug === slugifyTaxonomyValue(value))
+      : !filtered.length
+  ) {
+    notFound();
+  }
+
+  return { summary, siblings, filtered };
+}
+function archiveUpdated(
+  filtered: Awaited<ReturnType<typeof loadBoardPool>>,
+  now: number
+) {
+  const newest = filtered
+    .map((card) => card.publishedAt)
+    .filter((iso): iso is string => Boolean(iso))
+    .sort()
+    .at(-1);
+  return newest ? formatRelativePosted(newest, now) : "";
+}
+function relatedLinks(
+  filtered: Awaited<ReturnType<typeof loadBoardPool>>,
+  kind: TaxonomyKind,
+  slug: string,
+  siblings: ReturnType<typeof relatedTaxonomy> | undefined
+) {
+  return siblings
+    ? siblings.filter((f) => f.slug !== slug).slice(0, 5)
+    : relatedTaxonomy(filtered, kind, slug);
+}
 export async function TaxonomyArchive({
   kind,
   page,
@@ -495,11 +552,11 @@ export async function TaxonomyArchive({
     getSiteSettings(),
     loadBoardPool(),
   ]);
-  const filtered = filterByTaxonomy(cards, kind, value);
-  if (!filtered || filtered.length === 0) {
-    notFound();
-  }
-
+  const { summary, siblings, filtered } = await archiveScope(
+    cards,
+    kind,
+    value
+  );
   const marketing = isMarketingEnabled();
   const options = { defaultPerPage: settings.board.jobsPerPage };
   const base = parseBoardQuery(new URLSearchParams(""), options);
@@ -516,7 +573,14 @@ export async function TaxonomyArchive({
   const archiveCards = searchQuery ? filterBoard(cards, searchQuery) : filtered;
   const query = { ...(searchQuery ?? base), ...refine, page };
   const now = Date.now();
-  const view = buildBoardView(archiveCards, query, now);
+  const view = summary
+    ? await loadView(
+        cards,
+        { ...base, ...refine, page },
+        urlSearchParamsFromRecord(searchParams).get("after") ?? undefined,
+        { kind, value: slug }
+      )
+    : buildBoardView(archiveCards, query, now);
   if (view.outOfRange) {
     notFound();
   }
@@ -525,14 +589,9 @@ export async function TaxonomyArchive({
   const label = taxonomyLabel(kind, slug);
   const title = taxonomyTitle(kind, value);
   const roles = view.matchCount;
-  const stats = listStats(filtered, now);
-  const related = relatedTaxonomy(cards, kind, slug);
-  const newest = filtered
-    .map((card) => card.publishedAt)
-    .filter((iso): iso is string => Boolean(iso))
-    .sort()
-    .at(-1);
-  const updated = newest ? formatRelativePosted(newest, now) : "";
+  const stats = listStats(summary ? view.docs : filtered, now);
+  const related = relatedLinks(cards, kind, slug, siblings);
+  const updated = summary ? "" : archiveUpdated(filtered, now);
   // Levels and types read as common nouns ("senior roles"); places and
   // languages keep their capitals.
   const rolesLabel =
@@ -560,7 +619,7 @@ export async function TaxonomyArchive({
       />
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <PageTitle
-          subtitle={`${roles} open ${roles === 1 ? "role" : "roles"}.`}
+          subtitle={`${view.lowerBound ? "At least " : ""}${roles} open ${roles === 1 ? "role" : "roles"}.`}
           testId="taxonomy-heading"
           tight
         >
@@ -579,6 +638,7 @@ export async function TaxonomyArchive({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_324px] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5 lg:gap-4">
           <FilterPills
+            boardFacets={summary?.facets}
             cards={archiveCards}
             kind={kind}
             options={options}
@@ -617,6 +677,7 @@ export async function TaxonomyArchive({
             archiveSearch={refineSearch}
             archiveValue={value}
             marketing={marketing}
+            nextCursor={view.nextCursor}
             options={options}
             page={view.page}
             query={query}
@@ -638,7 +699,7 @@ export async function TaxonomyArchive({
           <StatsCard
             showRemote={!(kind === "location" && slug === "remote")}
             stats={stats}
-            title={statsTitle}
+            title={summary ? "On this page" : statsTitle}
           />
           {related.length > 0 ? (
             <RelatedCard items={related} title={RELATED_TITLE[kind]} />

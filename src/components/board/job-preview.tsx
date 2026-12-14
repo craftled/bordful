@@ -321,7 +321,7 @@ export function JobPreview({
   onNext: (() => void) | null;
   onPrev: (() => void) | null;
   onSelect?: (job: JobListItem) => void;
-  total: number;
+  total: number | null;
 }) {
   const titleId = useId();
   const saved = useJobList("saved");
@@ -357,7 +357,7 @@ export function JobPreview({
       <div className="border-line flex h-11 shrink-0 items-center justify-between border-b pr-4 pl-5">
         <div className="flex items-center gap-2.5">
           <p className="text-subtle text-[12px] leading-4 tabular-nums">
-            {index} of {total}
+            {total === null ? `Job ${index}` : `${index} of ${total}`}
           </p>
           <div className="flex gap-0.5">
             {onPrev ? (

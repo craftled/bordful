@@ -117,6 +117,7 @@ export function BoardToolbar({
   showControls,
   title = DEFAULT_TITLE,
   total,
+  lowerBound,
   updated,
 }: {
   className?: string;
@@ -129,6 +130,7 @@ export function BoardToolbar({
   showControls: boolean;
   title?: string;
   total: number;
+  lowerBound?: boolean;
   updated?: string | null;
 }) {
   const perPage = perPageChoices(options.defaultPerPage);
@@ -156,6 +158,7 @@ export function BoardToolbar({
                 marketing
               ),
               total,
+              lowerBound,
             }}
             groups={groups}
           />
@@ -193,7 +196,11 @@ export function BoardToolbar({
             aria-hidden="true"
             className="bg-new size-1.5 shrink-0 rounded-full"
           />
-          <span className="truncate">{resultsLabel(total, updated)}</span>
+          <span className="truncate">
+            {lowerBound
+              ? `More than ${total - 1} results`
+              : resultsLabel(total, updated)}
+          </span>
         </p>
         {showControls ? (
           <div className="flex shrink-0 items-center lg:pl-1.5">

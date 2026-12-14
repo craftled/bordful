@@ -5,13 +5,14 @@ import { isMarketingEnabled } from "@/config/flags";
 import type { FooterColumn } from "@/config/nav";
 import { boardHomePath } from "@/config/nav";
 import { companiesFromPool } from "@/lib/board/companies";
-import { BOARD_POOL_LIMIT } from "@/lib/board/constants";
+import { summaryFor } from "@/lib/board/data";
 import { buildBoardFacets } from "@/lib/board/filter";
 import { BOARD_SEARCH_PATH } from "@/lib/board/paths";
+import { loadBoardPool } from "@/lib/board/pool";
 import type { TaxonomyFacet } from "@/lib/board/taxonomy";
 import { countTaxonomy } from "@/lib/board/taxonomy";
 import { isLogoDevConfigured } from "@/lib/logo-dev";
-import { getSiteSettings, listPublishedJobs } from "@/lib/read";
+import { getSiteSettings } from "@/lib/read";
 
 const FACET_LIMIT = 5;
 
@@ -37,9 +38,13 @@ function mergeLegal(columns: FooterColumn[]): FooterColumn[] {
 
 // "Jobs by category" links into the board search.
 export function categoryColumn(
-  items: Parameters<typeof buildBoardFacets>[0]
+  items: Parameters<typeof buildBoardFacets>[0],
+  facets?: ReturnType<typeof buildBoardFacets>
 ): FooterColumn | null {
-  const categories = buildBoardFacets(items).categories.slice(0, FACET_LIMIT);
+  const categories = (facets ?? buildBoardFacets(items)).categories.slice(
+    0,
+    FACET_LIMIT
+  );
   if (categories.length === 0) {
     return null;
   }
@@ -79,7 +84,7 @@ function facetColumn(
 async function loadFooterData() {
   try {
     const [pool, settings] = await Promise.all([
-      listPublishedJobs({ limit: BOARD_POOL_LIMIT, page: 1 }),
+      loadBoardPool(),
       getSiteSettings(),
     ]);
     return { pool, settings };
@@ -108,8 +113,9 @@ export async function SiteFooter({
   tagline: string;
 }) {
   const data = await loadFooterData();
-  const items = data?.pool.items ?? [];
-  const taxonomy = countTaxonomy(items);
+  const items = data?.pool ?? [];
+  const summary = await summaryFor(items);
+  const taxonomy = summary?.taxonomy ?? countTaxonomy(items);
   const alertsEnabled = data?.settings.alerts.enabled ?? false;
 
   const employers: FooterColumn = {
@@ -117,14 +123,14 @@ export async function SiteFooter({
     items: [
       ...(showCta ? [{ href: "/post", id: "post", label: "Post a job" }] : []),
       { href: "/companies", id: "companies", label: "Companies" },
-      ...(items.some((job) => job.indexable)
+      ...((summary ? summary.indexable > 0 : items.some((job) => job.indexable))
         ? [{ href: "/browse", id: "browse", label: "Browse jobs" }]
         : []),
     ],
     title: "Employers",
   };
 
-  const categories = categoryColumn(items);
+  const categories = categoryColumn(items, summary?.facets);
   const footerColumns = [
     categories,
     facetColumn("location", "Jobs by location", taxonomy.locations, (facet) =>
@@ -165,10 +171,11 @@ export async function SiteFooter({
         stats={
           data
             ? {
-                companies: items.every((item) => item.companySlug)
-                  ? companiesFromPool(items).length
-                  : 0,
-                openRoles: data.pool.totalDocs,
+                companies:
+                  !summary && items.every((item) => item.companySlug)
+                    ? companiesFromPool(items).length
+                    : 0,
+                openRoles: summary?.total ?? data.pool.length,
               }
             : null
         }

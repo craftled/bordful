@@ -1,5 +1,4 @@
 import type { JSX, ReactNode } from "react";
-
 import {
   BoardSearchForm,
   searchHiddenFields,
@@ -11,6 +10,7 @@ import { bordfulConfig } from "@/config";
 import { isMarketingEnabled } from "@/config/flags";
 import { boardHomePath, getNav } from "@/config/nav";
 import { customSlots } from "@/custom";
+import { summaryFor } from "@/lib/board/data";
 import { buildTaxonomyArchivePath } from "@/lib/board/paths";
 import { loadBoardPool } from "@/lib/board/pool";
 import type { BoardQuery, BoardQueryOptions } from "@/lib/board/query";
@@ -44,9 +44,10 @@ export async function BoardShell({
   const HeaderSlot = customSlots.header;
   const FooterSlot = customSlots.footer;
   const { social } = bordfulConfig;
-  const remoteCount = pool.filter(
-    (card) => card.workplaceType === "remote"
-  ).length;
+  const summary = await summaryFor(pool);
+  const remoteCount =
+    summary?.facets.remote ??
+    pool.filter((card) => card.workplaceType === "remote").length;
 
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col">
@@ -63,7 +64,7 @@ export async function BoardShell({
           navItems={nav.header}
           search={
             <BoardSearchForm
-              count={pool.length}
+              count={summary?.total ?? pool.length}
               hidden={
                 search ? searchHiddenFields(search.query, search.options) : []
               }
@@ -73,7 +74,7 @@ export async function BoardShell({
           searchOnPhone={search !== undefined}
           social={social}
           views={{
-            allCount: pool.length,
+            allCount: summary?.total ?? pool.length,
             allHref: boardHomePath(marketing),
             remoteCount,
             remoteHref: buildTaxonomyArchivePath("location", "remote"),

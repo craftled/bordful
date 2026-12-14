@@ -1,5 +1,4 @@
 import { AppLink as Link } from "@/components/app-link";
-
 import {
   RailJobLists,
   RailSavedSearches,
@@ -10,6 +9,7 @@ import {
   RAIL_HEADING,
   railLinkClass,
 } from "@/components/board/rail-styles";
+import { summaryFor } from "@/lib/board/data";
 import { buildBoardFacets, filterBoard } from "@/lib/board/filter";
 import { boardStateHref } from "@/lib/board/links";
 import { loadBoardPool } from "@/lib/board/pool";
@@ -71,7 +71,8 @@ export async function BoardRail({
     getSiteSettings(),
     loadBoardPool(),
   ]);
-  const facets = buildBoardFacets(pool);
+  const summary = await summaryFor(pool);
+  const facets = summary?.facets ?? buildBoardFacets(pool);
   const base = clearBoardFilters({ ...query, sort: "newest" });
   const hrefFor = (next: BoardQuery) =>
     boardStateHref({ ...next, page: 1 }, options, marketing);
@@ -112,7 +113,7 @@ export async function BoardRail({
           href={hrefFor(base)}
         >
           <span className="truncate">Latest jobs</span>
-          <span className={RAIL_COUNT}>{pool.length}</span>
+          <span className={RAIL_COUNT}>{summary?.total ?? pool.length}</span>
         </Link>
         {facets.featured > 0 || query.featured ? (
           <Link
@@ -128,7 +129,9 @@ export async function BoardRail({
         <RailJobLists active={view} />
       </div>
       <RailSavedSearches
-        currentCount={view === null ? filterBoard(pool, query).length : null}
+        currentCount={
+          view === null && !summary ? filterBoard(pool, query).length : null
+        }
         currentHref={view === null ? currentHref : ""}
       />
       {categories.length > 0 ? (

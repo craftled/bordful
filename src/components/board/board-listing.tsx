@@ -11,6 +11,7 @@ import { BoardToolbar } from "@/components/board/board-toolbar";
 import { BoardWorkspace } from "@/components/board/board-workspace";
 import { PostJobCard } from "@/components/board/post-job-card";
 import { HINT_CLASS } from "@/components/board/rail-styles";
+import { usesDatabase } from "@/lib/board/data";
 import { filterBoard, usdBounds } from "@/lib/board/filter";
 import { boardStateHref } from "@/lib/board/links";
 import type { TaxonomyKind } from "@/lib/board/paths";
@@ -156,6 +157,7 @@ export function PickRoleCard() {
 }
 
 function OverviewPanel({
+  pageOnly,
   alerts,
   filterSummary,
   pickRole,
@@ -166,6 +168,7 @@ function OverviewPanel({
   filterSummary: string;
   pickRole: boolean;
   postJob: { durationDays: number; priceLabel: string } | null;
+  pageOnly?: boolean;
   stats: ListStats;
 }) {
   return (
@@ -184,8 +187,10 @@ function OverviewPanel({
           </h2>
           <p className="text-muted-foreground text-[12px] leading-[17px]">
             {filterSummary ? `${filterSummary} · ` : ""}
-            {stats.total === 1 ? "1 role" : `${stats.total} roles`}. Get new
-            matches in your inbox.
+            {pageOnly
+              ? null
+              : `${stats.total} ${stats.total === 1 ? "role" : "roles"}. `}
+            Get new matches in your inbox.
           </p>
           <div className="flex">
             <Link className={PRIMARY_BUTTON} href={alerts}>
@@ -203,7 +208,7 @@ function OverviewPanel({
             className="text-subtle text-[12px] leading-4 font-medium"
             id="board-stats-title"
           >
-            In this list
+            {pageOnly ? "On this page" : "In this list"}
           </h2>
           <dl className="flex flex-col gap-2">
             {stats.medianSalaryUsd === null ? null : (
@@ -264,11 +269,43 @@ function InlineAlert({ href, summary }: { href: string; summary: string }) {
   );
 }
 
+function describeFilters(groups: ReturnType<typeof buildFilterGroups>) {
+  return groups
+    .map((group) => {
+      const active = group.options.filter((option) => option.active);
+      if (active.length === 0) {
+        return "";
+      }
+      return group.toggle
+        ? group.chip
+        : active.map((option) => option.label).join(", ");
+    })
+    .filter((part) => part.length > 0)
+    .join(" · ");
+}
+function workspaceClass(app: boolean, showFilters: boolean) {
+  return cn(
+    "flex-1 lg:grid",
+    showFilters
+      ? "lg:grid-cols-[216px_minmax(0,1fr)]"
+      : "lg:grid-cols-[minmax(0,1fr)]",
+    app &&
+      (showFilters
+        ? "xl:grid-cols-[216px_minmax(0,1fr)_400px]"
+        : "xl:grid-cols-[minmax(0,1fr)_400px]")
+  );
+}
+function describeSearch(query: BoardQuery, filterSummary: string) {
+  return [query.q ? `“${query.q}”` : "", filterSummary]
+    .filter((part) => part.length > 0)
+    .join(" · ");
+}
 export function BoardListing({
   alertsEnabled = false,
   archiveKind,
   archiveValue,
   cards,
+  prepared,
   heading,
   headingLevel = "h1",
   headingTestId,
@@ -287,6 +324,7 @@ export function BoardListing({
   archiveKind?: TaxonomyKind;
   archiveValue?: string;
   cards: JobListItem[];
+  prepared?: ReturnType<typeof buildBoardView>;
   heading?: string;
   headingLevel?: "h1" | "h2";
   headingTestId?: string;
@@ -304,7 +342,7 @@ export function BoardListing({
   showHeading?: boolean;
 }) {
   const now = Date.now();
-  const view = buildBoardView(cards, query, now);
+  const view = prepared ?? buildBoardView(cards, query, now);
   const app = layout === "app";
   const updated = heroStats(cards, now).lastUpdated;
   const groups = buildFilterGroups({
@@ -313,24 +351,10 @@ export function BoardListing({
     options,
     query,
   });
-  const filterSummary = groups
-    .map((group) => {
-      const active = group.options.filter((option) => option.active);
-      if (active.length === 0) {
-        return "";
-      }
-      return group.toggle
-        ? group.chip
-        : active.map((option) => option.label).join(", ");
-    })
-    .filter((part) => part.length > 0)
-    .join(" · ");
+  const filterSummary = describeFilters(groups);
   const alerts = alertsEnabled ? alertsHref(query) : null;
 
-  const searchName = [query.q ? `“${query.q}”` : "", filterSummary]
-    .filter((part) => part.length > 0)
-    .join(" · ");
-
+  const searchName = describeSearch(query, filterSummary);
   // The phone filter sheet sits with the rail; it is a popover, so it takes
   // no room in the layout.
   const rail = showFilters ? (
@@ -338,6 +362,7 @@ export function BoardListing({
       <BoardRail marketing={marketing} options={options} query={query} />
       <BoardFilters
         facets={view.facets}
+        lowerBound={view.lowerBound}
         marketing={marketing}
         options={options}
         query={query}
@@ -397,6 +422,7 @@ export function BoardListing({
         archiveKind={archiveKind}
         archiveValue={archiveValue}
         marketing={marketing}
+        nextCursor={view.nextCursor}
         options={options}
         page={view.page}
         query={query}
@@ -413,6 +439,7 @@ export function BoardListing({
       <BoardToolbar
         className={cn(app && (showFilters ? "lg:pl-[232px]" : "lg:pl-4"))}
         facets={showFilters ? view.facets : undefined}
+        lowerBound={view.lowerBound}
         marketing={marketing}
         options={options}
         query={query}
@@ -436,22 +463,17 @@ export function BoardListing({
             <OverviewPanel
               alerts={alerts}
               filterSummary={filterSummary}
+              pageOnly={usesDatabase(cards)}
               pickRole={view.docs.length > 0}
               postJob={postJob}
-              stats={listStats(filterBoard(cards, query), now)}
+              stats={listStats(
+                usesDatabase(cards) ? view.docs : filterBoard(cards, query),
+                now
+              )}
             />
           ) : undefined
         }
-        className={cn(
-          "flex-1 lg:grid",
-          showFilters
-            ? "lg:grid-cols-[216px_minmax(0,1fr)]"
-            : "lg:grid-cols-[minmax(0,1fr)]",
-          app &&
-            (showFilters
-              ? "xl:grid-cols-[216px_minmax(0,1fr)_400px]"
-              : "xl:grid-cols-[minmax(0,1fr)_400px]")
-        )}
+        className={workspaceClass(app, showFilters)}
         jobs={view.docs}
         list={list}
         now={now}
@@ -463,7 +485,7 @@ export function BoardListing({
         }
         preview={app}
         rail={rail}
-        total={view.matchCount}
+        total={view.lowerBound ? null : view.matchCount}
       />
     </div>
   );

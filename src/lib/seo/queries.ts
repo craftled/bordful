@@ -27,6 +27,7 @@ export async function queryFeedJobs(
     collection: "jobs",
     depth: 1,
     draft: false,
+    pagination: false,
     limit,
     overrideAccess: false,
     sort: ["-publishedAt", "-id"],

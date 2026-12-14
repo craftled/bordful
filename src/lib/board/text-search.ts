@@ -1,6 +1,6 @@
 import { getJobTextIndex } from "@/lib/read";
 
-import { BOARD_POOL_LIMIT } from "./constants";
+import { BOARD_PREVIEW_SIZE } from "./constants";
 import type { BoardQuery } from "./query";
 import { matchTextIndex } from "./text-index";
 
@@ -10,7 +10,7 @@ export async function withTextMatches(query: BoardQuery): Promise<BoardQuery> {
     return query;
   }
 
-  const index = await getJobTextIndex({ limit: BOARD_POOL_LIMIT }).catch(
+  const index = await getJobTextIndex({ limit: BOARD_PREVIEW_SIZE }).catch(
     () => []
   );
 

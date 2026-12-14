@@ -1,10 +1,9 @@
+import type { ReactNode } from "react";
 import { AppLink as Link } from "@/components/app-link";
-
 import { CompanyLogoImage } from "@/components/board/company-logo-image";
 import { RowSaveButton } from "@/components/board/job-row-save";
 import { HINT_CLASS } from "@/components/board/rail-styles";
 import { RelativeTime } from "@/components/board/relative-time";
-import { customSlots } from "@/custom";
 import {
   formatLocation,
   formatRelativePosted,
@@ -213,16 +212,18 @@ const GROW_DOWN = "pb-[calc(24px-1lh)] -mb-[calc(24px-1lh)]";
 // The title link stretches over the whole row. Other links and slot content
 // sit above it (z-10) so they stay clickable; the focus ring sits on the row.
 export function JobRow({
+  extra,
   job,
   now,
   variant = "board",
 }: {
   job: JobListItem;
   now: number;
+  extra?: ReactNode;
   variant?: JobRowVariant;
 }) {
   const styles = ROW_STYLES[variant];
-  const Extra = customSlots["job-card-extra"];
+
   const salary = formatSalary(job);
   const location = formatLocation(job);
   const workplace = job.workplaceType
@@ -285,7 +286,7 @@ export function JobRow({
             {job.title}
           </Link>
         </h2>
-        {statuses.length > 0 || Extra ? (
+        {statuses.length > 0 || extra ? (
           <div
             className={cn(
               "flex min-w-0 items-center gap-1.5 [grid-area:badges] lg:mt-0 lg:self-end",
@@ -297,11 +298,7 @@ export function JobRow({
             {statuses.map((status) => (
               <StatusPill key={status} status={status} />
             ))}
-            {Extra ? (
-              <div className="relative z-10">
-                <Extra />
-              </div>
-            ) : null}
+            {extra ? <div className="relative z-10">{extra}</div> : null}
           </div>
         ) : null}
         <p

@@ -55,7 +55,7 @@ function splitCsv(value: string | null): string[] {
 
   return value
     .split(LIST_SEPARATOR)
-    .map((part) => part.trim())
+    .map((part) => part.replaceAll("\0", "").trim())
     .filter((part) => part.length > 0);
 }
 
@@ -135,7 +135,7 @@ export function parseBoardQuery(
     languages: parseLowerList(splitCsv(params.get("languages"))),
     page: parsePage(params.get("page")),
     perPage: parsePerPage(params.get("per_page"), options.defaultPerPage),
-    q: (params.get("q") ?? "").trim().slice(0, Q_MAX),
+    q: (params.get("q") ?? "").replaceAll("\0", "").trim().slice(0, Q_MAX),
     remote: params.get("remote") === "true",
     salary: parseEnum(splitCsv(params.get("salary")), SALARY_BAND_IDS),
     seniority: parseEnum(splitCsv(params.get("roles")), SENIORITIES),

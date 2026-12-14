@@ -20,6 +20,7 @@ export async function querySimilarJobs(
     collection: "jobs",
     depth: 1,
     draft: false,
+    pagination: false,
     limit: 50,
     overrideAccess: false,
     sort: ["-publishedAt", "-id"],

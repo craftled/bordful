@@ -5,19 +5,27 @@ vi.mock("@/lib/read", () => ({
   getSiteSettings: () => ({ board: { jobsPerPage: 5 } }),
 }));
 vi.mock("@/components/board/board-shell", () => ({ BoardShell: vi.fn() }));
-vi.mock("@/lib/seo/queries", () => ({
-  getSitemapJobs: () =>
-    Array.from({ length: 7 }, (_, i) => ({
-      id: String(i),
+vi.mock("@/lib/read/browse", () => ({
+  getBrowseGroups: () => [
+    {
+      kind: "skill",
+      slug: "日本語",
+      label: "日本語",
       indexable: true,
-      skills: ["日本語"],
-      categories: ["Engineering"],
-      companyName: "Acme",
-      companySlug: "acme",
-      salaryCurrency: null,
-      salaryMinUsd: null,
-      salaryMaxUsd: null,
-    })),
+      count: 7,
+    },
+    {
+      kind: "hiring",
+      slug: "engineering",
+      label: "Engineering",
+      indexable: true,
+      count: 7,
+    },
+  ],
+  browsePage: (group: { kind: string }) => ({
+    total: group.kind === "hiring" ? 1 : 7,
+    jobs: [],
+  }),
 }));
 function metadata(...path: string[]) {
   return generateMetadata({ params: Promise.resolve({ path }) });
@@ -44,3 +52,10 @@ test("company pages count unique companies before slicing", async () => {
     "404"
   );
 });
+
+test.each(["1", "2", "01", "invalid"])(
+  "rejects noncanonical or absent directory page %s",
+  async (page) => {
+    await expect(metadata("page", page)).rejects.toThrow("404");
+  }
+);

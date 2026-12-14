@@ -36,7 +36,7 @@ Install the [alerts timer](deploy.md#crons) to run `/api/cron/alerts` daily at 0
 
 A one-hour grace period keeps small changes in cron timing from delaying delivery by a day.
 
-Each run first selects up to 1,000 published jobs by posted date. Within that pool, it orders matches by the later of publication and arrival on the board. A late import outside the pool can be missed. After a successful send the watermark advances to the run time, so matches beyond the first 20 do not carry over. A failed send leaves the watermark unchanged.
+For each due subscriber, the run scans published jobs in bounded pages using a database cutoff on the later of publication and arrival on the board, then orders matches the same way and keeps only the newest 20. There is no fixed pool size, so an eligible older or late-imported job is not missed merely because many newer jobs exist. After a successful send the watermark advances to the run time, so matches beyond the first 20 do not carry over. A failed send leaves the watermark unchanged.
 
 Sample jobs are excluded. If both attempts to save the watermark fail after delivery, the next run can repeat a digest. Check the server logs for `Alert digest bookkeeping failed after the email was sent`.
 

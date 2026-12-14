@@ -1,13 +1,17 @@
+import { cache } from "react";
 import { listPublishedJobs } from "@/lib/read";
 import type { JobListItem } from "@/lib/read/types";
 
-import { BOARD_POOL_LIMIT } from "./constants";
+import { BOARD_PREVIEW_SIZE } from "./constants";
 
-export async function loadBoardPool(): Promise<JobListItem[]> {
+export const loadBoardPool = cache(async function readPool(): Promise<
+  JobListItem[]
+> {
   const listed = await listPublishedJobs({
-    limit: BOARD_POOL_LIMIT,
+    limit: BOARD_PREVIEW_SIZE,
+    preview: true,
     page: 1,
   });
 
   return listed.items;
-}
+});

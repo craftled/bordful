@@ -6,7 +6,12 @@ import type { EmailBrand } from "@/emails/brand";
 import { emailBrand } from "@/emails/brand";
 import { renderDigestEmail } from "@/emails/digest";
 import type { AlertFrequency } from "@/lib/domain/job-vocab";
-import { queryPublishedJobs, querySiteSettings } from "@/lib/read/queries";
+import { toJobListItem } from "@/lib/read/mappers";
+import {
+  JOB_LIST_POPULATE,
+  JOB_LIST_SELECT,
+  querySiteSettings,
+} from "@/lib/read/queries";
 import type { JobListItem } from "@/lib/read/types";
 import type { AlertSubscriber } from "@/payload-types";
 
@@ -23,6 +28,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const DIGEST_LIMIT = 20;
 const PAGE_SIZE = 200;
+const JOB_PAGE_SIZE = 200;
 const SEND_CONCURRENCY = 8;
 
 const PERIOD_DAYS: Record<AlertFrequency, number> = {
@@ -107,12 +113,21 @@ function publishedMillis(value: string | null): number | null {
 
 // An imported job can reach the board days after it was posted. Going by the
 // posted date alone would drop it from every digest sent in between.
+// Jobs are treated as immutable snapshots, so cache the parsed date instead
+// of re-parsing (and re-comparing) it for every subscriber/heap comparison.
+const listedCache = new WeakMap<JobListItem, number | null>();
 function listedMillis(job: JobListItem): number | null {
-  const published = publishedMillis(job.publishedAt);
-  if (published === null) {
-    return null;
+  const cached = listedCache.get(job);
+  if (cached !== undefined) {
+    return cached;
   }
-  return Math.max(published, publishedMillis(job.addedAt ?? null) ?? published);
+  const published = publishedMillis(job.publishedAt);
+  const listed =
+    published === null
+      ? null
+      : Math.max(published, publishedMillis(job.addedAt ?? null) ?? published);
+  listedCache.set(job, listed);
+  return listed;
 }
 
 function inDigestWindow(
@@ -262,26 +277,156 @@ async function markSent(
   });
 }
 
+// Paginated, bounded, shared scan: the database applies the widest (earliest
+// due watermark) time cutoff on publication OR arrival (listed =
+// max(publishedAt, createdAt), so listed > anchor iff either exceeds it, and
+// listed <= now iff both do), then each page is matched in memory against
+// every due subscriber in this batch. Subscribers sharing the same parsed
+// query and watermark share one match result. Only the newest DIGEST_LIMIT
+// matches per group are retained, so memory is bounded by batch size x limit,
+// not by the number of jobs (10M) or subscribers. Per-subscriber windows are
+// re-checked exactly (listed > own anchor), so no match is lost or leaked to
+// a subscriber whose watermark is after the job.
+interface DigestGroup {
+  anchorMs: number;
+  jobs: JobListItem[];
+  query: ReturnType<typeof parseAlertQueryFromUnknown>;
+  subscribers: DueSubscriber[];
+}
+
+function groupDueSubscribers(
+  subscribers: DueSubscriber[],
+  now: Date
+): DigestGroup[] {
+  const groups = new Map<string, DigestGroup>();
+  for (const subscriber of subscribers) {
+    if (!isDue(subscriber, now)) {
+      continue;
+    }
+    const after = subscriber.watermark ?? subscriber.confirmedAt;
+    const anchorMs = after ? new Date(after).getTime() : Number.NaN;
+    const query = parseAlertQueryFromUnknown(subscriber.query);
+    const key = `${anchorMs}|${JSON.stringify(query)}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.subscribers.push(subscriber);
+    } else {
+      groups.set(key, { anchorMs, jobs: [], query, subscribers: [subscriber] });
+    }
+  }
+  return [...groups.values()];
+}
+
+function offerTop(group: DigestGroup, job: JobListItem): void {
+  const { jobs } = group;
+  if (jobs.length >= DIGEST_LIMIT) {
+    const worst = jobs.at(-1);
+    if (worst && byNewest(job, worst) >= 0) {
+      return;
+    }
+  }
+  jobs.push(job);
+  jobs.sort(byNewest);
+  if (jobs.length > DIGEST_LIMIT) {
+    jobs.length = DIGEST_LIMIT;
+  }
+}
+
+function matchJobToGroups(
+  job: JobListItem,
+  groups: DigestGroup[],
+  nowMs: number
+): void {
+  if (!job.indexable) {
+    return;
+  }
+  const listed = listedMillis(job);
+  if (listed === null || listed > nowMs) {
+    return;
+  }
+  // Cheap window check per group before the exact query match.
+  for (const group of groups) {
+    if (listed > group.anchorMs && matchesAlertQuery(job, group.query)) {
+      offerTop(group, job);
+    }
+  }
+}
+
+async function fetchSharedDigestJobs(
+  payload: Payload,
+  groups: DigestGroup[],
+  now: Date
+): Promise<void> {
+  if (groups.length === 0) {
+    return;
+  }
+  const earliest = Math.min(...groups.map((g) => g.anchorMs));
+  if (!Number.isFinite(earliest)) {
+    return;
+  }
+  const after = new Date(earliest).toISOString();
+  const nowIso = now.toISOString();
+  const nowMs = now.getTime();
+  let beforeId: number | undefined;
+  while (true) {
+    // biome-ignore lint/performance/noAwaitInLoops: Each batch depends on the preceding ID.
+    const result = await payload.find({
+      collection: "jobs",
+      depth: 1,
+      draft: false,
+      limit: JOB_PAGE_SIZE,
+      overrideAccess: false,
+      pagination: false,
+      select: JOB_LIST_SELECT,
+      populate: JOB_LIST_POPULATE,
+      sort: "-id",
+      where: {
+        and: [
+          ...(beforeId === undefined ? [] : [{ id: { less_than: beforeId } }]),
+          {
+            or: [
+              { publishedAt: { greater_than: after } },
+              { createdAt: { greater_than: after } },
+            ],
+          },
+          { publishedAt: { less_than_equal: nowIso } },
+          { createdAt: { less_than_equal: nowIso } },
+        ],
+      },
+    });
+    if (result.docs.length === 0) {
+      break;
+    }
+    for (const doc of result.docs) {
+      matchJobToGroups(toJobListItem(doc), groups, nowMs);
+    }
+    if (result.docs.length < JOB_PAGE_SIZE) {
+      break;
+    }
+    beforeId = result.docs.at(-1)?.id;
+  }
+}
+
 type Delivery = "empty" | "failed" | "sent" | "skip";
 
 async function deliverDigest(
   payload: Payload,
   subscriber: DueSubscriber,
-  jobs: readonly JobListItem[],
-  now: Date,
+  matched: JobListItem[],
   sender: AlertSender,
   context: {
     brand: EmailBrand;
     from: string;
     mailingAddress: string;
     secret: string;
-  }
+  },
+  now: Date
 ): Promise<Delivery> {
+  // `matched` is non-empty here only for a due subscriber (grouped above);
+  // keep the due check for safety if called elsewhere.
   if (!isDue(subscriber, now)) {
     return "skip";
   }
-
-  const matched = selectDigestJobs(jobs, subscriber, now);
   if (matched.length === 0) {
     return "empty";
   }
@@ -366,7 +511,6 @@ export async function runAlertDigests(
     return { skipped: "not_ready" };
   }
 
-  const pool = await queryPublishedJobs(payload, { limit: 1000, page: 1 });
   const secret = process.env.PAYLOAD_SECRET ?? "";
   const context = {
     brand: emailBrand(settings, resolveServerUrl(), isMarketingEnabled()),
@@ -384,6 +528,7 @@ export async function runAlertDigests(
       collection: "alert-subscribers",
       depth: 0,
       limit: PAGE_SIZE,
+      pagination: false,
       overrideAccess: true,
       showHiddenFields: true,
       sort: "id",
@@ -402,17 +547,30 @@ export async function runAlertDigests(
       (highest, doc) => Math.max(doc.id, highest),
       lastId
     );
-    await mapWithConcurrency(result.docs, SEND_CONCURRENCY, async (doc) => {
-      const delivery = await deliverDigest(
-        payload,
-        toDueSubscriber(doc),
-        pool.items,
-        deps.now,
-        deps.sender,
-        context
-      );
-      countDelivery(counts, delivery);
-    });
+    const subscribers = result.docs.map(toDueSubscriber);
+    const groups = groupDueSubscribers(subscribers, deps.now);
+    await fetchSharedDigestJobs(payload, groups, deps.now);
+    const matchedById = new Map<number, JobListItem[]>();
+    for (const group of groups) {
+      for (const subscriber of group.subscribers) {
+        matchedById.set(subscriber.id, group.jobs);
+      }
+    }
+    await mapWithConcurrency(
+      subscribers,
+      SEND_CONCURRENCY,
+      async (subscriber) => {
+        const delivery = await deliverDigest(
+          payload,
+          subscriber,
+          matchedById.get(subscriber.id) ?? [],
+          deps.sender,
+          context,
+          deps.now
+        );
+        countDelivery(counts, delivery);
+      }
+    );
   }
 
   return counts;

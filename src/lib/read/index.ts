@@ -1,5 +1,6 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { cache } from "react";
 import { alertsReady } from "@/lib/alerts/config";
 import { cachedRead } from "@/lib/read/cache";
 
@@ -15,6 +16,7 @@ import { revalidateReadTags } from "./revalidate";
 import { companyTag, jobTag, READ_TAGS } from "./tags";
 
 export async function listPublishedJobs(input: {
+  preview?: boolean;
   page: number;
   limit: number;
 }) {
@@ -24,7 +26,12 @@ export async function listPublishedJobs(input: {
   };
   const cached = await cachedRead(
     load,
-    ["listPublishedJobs", String(input.page), String(input.limit)],
+    [
+      "listPublishedJobs",
+      String(input.page),
+      String(input.limit),
+      String(input.preview),
+    ],
     [READ_TAGS.jobs]
   );
   if (cached.items.length > 0 || input.page !== 1) {
@@ -77,7 +84,7 @@ export function getCompanyBySlug(slug: string) {
   );
 }
 
-export async function getSiteSettings() {
+export const getSiteSettings = cache(async function readSettings() {
   const settings = await cachedRead(
     async () => {
       const payload = await getPayload({ config });
@@ -91,7 +98,7 @@ export async function getSiteSettings() {
     ...settings,
     alerts: { ...settings.alerts, enabled: alertsReady(settings).ready },
   };
-}
+});
 
 export function getBordfeedConnectionPublic() {
   return cachedRead(

@@ -4,13 +4,7 @@ import { cache } from "react";
 import { AppLink as Link } from "@/components/app-link";
 import { renderPagination } from "@/components/board/board-pagination";
 import { BoardShell } from "@/components/board/board-shell";
-import { companiesFromPool } from "@/lib/board/companies";
-import type { DiscoveryGroup } from "@/lib/board/discovery";
-import {
-  discoveryGroups,
-  discoveryPath,
-  discoveryTitles,
-} from "@/lib/board/discovery";
+import { discoveryPath, discoveryTitles } from "@/lib/board/discovery";
 import {
   buildCompanyPath,
   buildJobPath,
@@ -18,29 +12,59 @@ import {
 } from "@/lib/board/paths";
 import { boardMarkdownAlternate } from "@/lib/docs/markdown-alternate";
 import { getSiteSettings } from "@/lib/read";
-import { getSitemapJobs } from "@/lib/seo/queries";
+import type { BrowseGroup } from "@/lib/read/browse";
+import { browsePage, getBrowseGroups } from "@/lib/read/browse";
 
 interface Props {
   params: Promise<{ path?: string[] }>;
 }
-const loadGroups = cache(async () => discoveryGroups(await getSitemapJobs()));
 
-function groupPath(group: DiscoveryGroup, page: number) {
+function groupPath(group: BrowseGroup, page: number) {
   const base = discoveryPath(group);
   return page === 1 ? base : `${base}/page/${page}`;
 }
 
+const GROUPS_PER_KIND = 100;
+function directoryHref(page: number) {
+  return page === 1 ? "/browse" : `/browse/page/${page}`;
+}
+
+function directory(groups: BrowseGroup[], page: number) {
+  const start = (page - 1) * GROUPS_PER_KIND;
+  let totalPages = 1;
+  const visible = Object.keys(discoveryTitles).flatMap((kind) => {
+    const entries = groups.filter((g) => g.kind === kind);
+    totalPages = Math.max(
+      totalPages,
+      Math.ceil(entries.length / GROUPS_PER_KIND)
+    );
+    return entries.slice(start, start + GROUPS_PER_KIND);
+  });
+  if (page > totalPages) {
+    notFound();
+  }
+  return {
+    groups: visible,
+    results: null,
+    pagination: { page, totalPages, hrefOf: directoryHref },
+    title: page === 1 ? "Browse jobs" : `Browse jobs – Page ${page}`,
+    canonical: directoryHref(page),
+    indexable: visible.some((g) => g.indexable),
+  };
+}
+
 const resolvePage = cache(async (params: Props["params"]) => {
   const { path = [] } = await params;
-  const groups = await loadGroups();
+  const groups = await getBrowseGroups();
   if (!path.length) {
-    return {
-      groups,
-      results: null,
-      title: "Browse jobs",
-      canonical: "/browse",
-      indexable: groups.some((g) => g.indexable),
-    };
+    return directory(groups, 1);
+  }
+  if (path[0] === "page") {
+    const current = parsePathPage(path[1] ?? "");
+    if (path.length !== 2 || !current || current === 1) {
+      notFound();
+    }
+    return directory(groups, current);
   }
   // Catch-all params can carry encoded segments on a production server.
   const slug = path[1] ?? "";
@@ -58,12 +82,11 @@ const resolvePage = cache(async (params: Props["params"]) => {
     notFound();
   }
   const { board } = await getSiteSettings();
-  const companies =
-    group.kind === "hiring" ? companiesFromPool(group.jobs) : null;
-  const count = companies?.length ?? group.jobs.length;
-  const totalPages = Math.ceil(count / board.jobsPerPage);
-  const start = (page - 1) * board.jobsPerPage;
-  const end = start + board.jobsPerPage;
+  const result = await browsePage(group, page, board.jobsPerPage);
+  if (!result) {
+    notFound();
+  }
+  const totalPages = Math.ceil(result.total / board.jobsPerPage);
   if (page > totalPages) {
     notFound();
   }
@@ -75,12 +98,13 @@ const resolvePage = cache(async (params: Props["params"]) => {
     results: {
       hrefOf: groupPath.bind(null, group),
       group,
-      companies: companies?.slice(start, end),
-      jobs: companies ? [] : group.jobs.slice(start, end),
+      companies: result.companies,
+      jobs: result.jobs,
       page,
       totalPages,
     },
-    groups,
+    groups: [],
+    pagination: null,
     title: page === 1 ? title : `${title} – Page ${page}`,
     canonical: groupPath(group, page),
     indexable: group.indexable,
@@ -102,7 +126,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const row =
   "flex items-center justify-between gap-4 border-b border-line py-3 text-sm hover:underline";
-function Directory({ groups }: { groups: DiscoveryGroup[] }) {
+function Directory({ groups }: { groups: BrowseGroup[] }) {
   if (!groups.length) {
     return <p>There are no jobs to browse by skill, salary or role yet.</p>;
   }
@@ -122,7 +146,7 @@ function Directory({ groups }: { groups: DiscoveryGroup[] }) {
                   <Link className={row} href={discoveryPath(g)}>
                     <span className="wrap-anywhere">{g.label}</span>
                     <span className="text-muted-foreground tabular-nums">
-                      {g.jobs.length}
+                      {g.count}
                     </span>
                   </Link>
                 </li>
@@ -179,7 +203,7 @@ function Results({ group, companies, jobs }: PageResults) {
 }
 
 export default async function BrowsePage({ params }: Props) {
-  const { results, groups, title } = await resolvePage(params);
+  const { results, groups, title, pagination } = await resolvePage(params);
   return (
     <BoardShell fullBleed>
       <article className="mx-auto w-full max-w-[1104px] space-y-6 px-4 py-8">
@@ -198,7 +222,10 @@ export default async function BrowsePage({ params }: Props) {
             {renderPagination(results)}
           </>
         ) : (
-          <Directory groups={groups} />
+          <>
+            <Directory groups={groups} />
+            {pagination ? renderPagination(pagination) : null}
+          </>
         )}
       </article>
     </BoardShell>

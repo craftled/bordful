@@ -38,8 +38,8 @@ vi.mock("@/lib/read", () => ({
   })),
 }));
 
-vi.mock("@/lib/seo/queries", () => ({
-  getSitemapJobs: async () => FIXTURE_JOBS,
+vi.mock("@/lib/read/browse", () => ({
+  getBrowseGroups: async () => [],
 }));
 
 const FIXTURE_JOBS = [
