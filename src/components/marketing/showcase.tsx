@@ -158,6 +158,7 @@ export function Showcase({
                 alt=""
                 className="ring-line absolute top-[12%] left-[7%] w-[142%] max-w-none rounded-md shadow-(--shadow-panel) ring-1 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 md:w-[86%]"
                 name="boardLight"
+                priority="all"
               />
             </div>
             <div className="flex items-center justify-between gap-4">
