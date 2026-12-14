@@ -230,7 +230,16 @@ function searchPage(
    order by ${order(q)} limit ${limit + offset})`;
   const text = sql`board_text(j.title,j.company_name,j.location_display,j.remote_region,j.summary) like ${pattern}`;
 
-  return sql`select * from (${branch(text)} union ${branch(skills)}) hits order by ${order(q, true)} limit ${limit} offset ${offset}`;
+  // Once the ordered probe fails, PostgreSQL can still choose a date scan
+  // for a skill whose text branch has no matches. OFFSET 0 isolates that
+  // branch from the outer LIMIT so it can use the trigram index. Keep the
+  // ordered plan available for deep pages and short terms.
+  const textPage =
+    offset + limit <= 256 && q.q.length >= 3
+      ? sql`(select * from (select ${columns} from jobs j where ${where} and ${text} offset 0) text_hits
+        order by ${order(q, true)} limit ${limit + offset})`
+      : branch(text);
+  return sql`select * from (${textPage} union ${branch(skills)}) hits order by ${order(q, true)} limit ${limit} offset ${offset}`;
 }
 // A direct link near the end should read from the nearer end of the
 // ordered index. Reverse every tie breaker, then restore display order.
