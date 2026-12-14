@@ -128,7 +128,9 @@ jobs:
       - name: Cache Next.js build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .next/cache
+          # Each run recreates PostgreSQL at the same URL. Restore compiler
+          # artifacts only, never cached job listings from a previous run.
+          path: .next/cache/turbopack
           key: nextjs-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('src/**', 'next.config.ts', 'docs/**', 'public/**') }}
           restore-keys: |
             nextjs-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
