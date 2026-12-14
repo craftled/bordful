@@ -19,16 +19,17 @@ export function changelogDateLabel(entry: ChangelogEntry): string {
 export const changelogEntries: readonly ChangelogEntry[] = [
   {
     paragraphs: [
-      "Bordful 1.0 runs on Payload 4, Postgres and Node.js 26 LTS. The original release included a Vercel deployment button and sample jobs from Bordfeed.",
-      "Connect your own Bordfeed feed or let employers pay to post through a Stripe payment link. You review each listing before it goes live.",
-      "Job seekers can subscribe to daily or weekly emails through Resend, or follow the board through RSS or JSON Feed. Eligible job pages include JobPosting structured data.",
+      "Run Bordful on one server with Docker Compose and PostgreSQL 17. Start with an empty board, publish your first job in the admin or import sample jobs from Bordfeed.",
+      "Accept free submissions, charge for listings or offer featured upgrades through Stripe payment links. You review each listing before it goes live.",
+      "Job seekers can browse by skill, salary or company, subscribe to daily or weekly email alerts, or follow the board through RSS, Atom or JSON Feed.",
+      "We republished 1.0.0 with Docker support. If you installed the November build, check the upgrade guide before switching. The version number stayed the same.",
     ],
     link: {
-      href: "https://github.com/craftled/bordful/blob/main/CHANGELOG.md",
-      label: "See changes since the release ↗",
+      href: "https://github.com/craftled/bordful/releases/tag/v1.0.0",
+      label: "Read the release notes ↗",
     },
     preview: true,
-    date: "2026-11-03",
+    date: "2026-12-14",
     title: "Bordful 1.0",
     version: "1.0.0",
   },

@@ -134,7 +134,9 @@ If you have not deployed yet and you plan to pull upgrades, fork `craftled/bordf
 
 Redeploy with the existing database and media volume.
 
-The admin update notice links here. It appears when GitHub has a newer release than the `version` in this board's `package.json`. Drafts and prereleases (such as `v1.1.0-beta.1`) are skipped, unless the board itself runs a prerelease. The notice follows release tags, while `bun run bordful:upgrade` always merges `main`, so the command can bring in changes that no release announces yet. Fixes merged after the v1.0.0 tag ship on `main` without a new release, so a 1.0.0 board shows no notice for them.
+The admin update notice links here. It appears when GitHub has a newer release than the `version` in this board's `package.json`. Drafts and prereleases (such as `v1.1.0-beta.1`) are skipped, unless the board itself runs a prerelease. The notice follows release tags, while `bun run bordful:upgrade` always merges `main`, so the command can bring in changes that no release announces yet.
+
+We republished `v1.0.0` on December 14, 2026. The [November 3 source](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f) has the same version, so those boards receive no update notice. The archive checksums changed. If you pinned the original tag locally, check which commit you have with `git rev-parse v1.0.0`. The original starts with `c0c3060`. Follow [Within 1.x](#within-1x) before updating.
 
 ## Self-hosting
 

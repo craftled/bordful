@@ -32,6 +32,6 @@ test("changelog starts at 1.0.0 and names Airtable only on the legacy title", ()
     throw new Error("changelog is missing the current or legacy entry");
   }
 
-  expect(changelogDateLabel(current)).toBe("November 3, 2026");
+  expect(changelogDateLabel(current)).toBe("December 14, 2026");
   expect(changelogDateLabel(legacy)).toBe("Legacy");
 });
