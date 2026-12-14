@@ -57,7 +57,7 @@ function PhoneCta() {
 
 function DesktopCta() {
   return (
-    <section className="marketing-dark text-foreground ring-line-strong relative mx-10 mb-6 hidden h-[320px] overflow-hidden rounded-3xl bg-(--band) ring-1 ring-inset md:block">
+    <section className="marketing-dark text-foreground ring-line-strong relative mx-10 mb-6 hidden h-[320px] overflow-hidden rounded-3xl bg-(--band) ring-1 [content-visibility:auto] ring-inset md:block">
       <div
         aria-hidden="true"
         className="marketing-cta-glow pointer-events-none absolute inset-0"

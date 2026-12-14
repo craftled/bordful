@@ -144,75 +144,20 @@ export function ThemedImage({
   alt: string;
   className?: string;
   name: ThemedShotName;
-  priority?: "all" | "desktop" | "mobile";
+  priority?: boolean;
 }) {
   const light = SHOTS[name];
   const dark = SHOTS[DARK_OF[name]];
 
-  if (priority) {
-    return (
-      <>
-        <picture className="theme-override:hidden">
-          {/* Match the homepage's md breakpoint so only the visible hero downloads. */}
-          {priority !== "all" && (
-            <source
-              media={
-                priority === "mobile" ? "(width >= 48rem)" : "(width < 48rem)"
-              }
-              srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-            />
-          )}
-          <source
-            height={dark.height}
-            media="(prefers-color-scheme: dark)"
-            srcSet={dark.src}
-            width={dark.width}
-          />
-          <MarketingImage
-            alt={alt}
-            className={className}
-            decoding="async"
-            fetchPriority="high"
-            height={light.height}
-            loading="eager"
-            src={light.src}
-            width={light.width}
-          />
-        </picture>
-        {/* A pinned theme can override the system. Lazy discovery keeps CSS-hidden
-            alternatives off the network while the visible one gets high priority. */}
-        <span className="theme-override:contents hidden">
-          <MarketingImage
-            alt={alt}
-            className={cn(className, "dark:hidden")}
-            decoding="async"
-            fetchPriority="high"
-            height={light.height}
-            loading="lazy"
-            src={light.src}
-            width={light.width}
-          />
-          <MarketingImage
-            alt={alt}
-            className={cn(className, "hidden dark:block")}
-            decoding="async"
-            fetchPriority="high"
-            height={dark.height}
-            loading="lazy"
-            src={dark.src}
-            width={dark.width}
-          />
-        </span>
-      </>
-    );
-  }
-
+  // HeroPreload starts the matching request in the head. Lazy discovery here
+  // keeps the other theme and the hidden homepage layout off the network.
   return (
     <>
       <MarketingImage
         alt={alt}
         className={cn(className, "dark:hidden")}
         decoding="async"
+        fetchPriority={priority ? "high" : undefined}
         height={light.height}
         loading="lazy"
         src={light.src}
@@ -222,6 +167,7 @@ export function ThemedImage({
         alt={alt}
         className={cn(className, "hidden dark:block")}
         decoding="async"
+        fetchPriority={priority ? "high" : undefined}
         height={dark.height}
         loading="lazy"
         src={dark.src}
