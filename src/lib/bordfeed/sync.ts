@@ -1246,8 +1246,45 @@ function skippable(error: unknown): boolean {
   );
 }
 
-async function checkEach(
+// Resolve already-paid jobs in one read. Walk the original order so a billed
+// lookup still ends the slice at exactly the same cursor as serial checking.
+async function checkSlice(
   client: BordfeedClient,
+  ids: string[],
+  run: CheckRun,
+  context: TimedContext
+): Promise<CheckRun> {
+  if (
+    ids.length < 2 ||
+    !client.checkJobs ||
+    context.now().getTime() >= context.deadline
+  ) {
+    return checkEach(client.checkJob, ids, run, context);
+  }
+  try {
+    const statuses = await client.checkJobs(ids);
+    return checkEach(
+      (id) => {
+        const known = statuses.get(id);
+        return known ? Promise.resolve(known) : client.checkJob(id);
+      },
+      ids,
+      run,
+      context
+    );
+  } catch (error) {
+    if (
+      skippable(error) ||
+      (error instanceof BordfeedApiError && [405, 422].includes(error.status))
+    ) {
+      return checkEach(client.checkJob, ids, run, context);
+    }
+    return { ...run, error };
+  }
+}
+
+async function checkEach(
+  check: BordfeedClient["checkJob"],
   ids: string[],
   run: CheckRun,
   context: TimedContext
@@ -1259,11 +1296,11 @@ async function checkEach(
 
   let result: Awaited<ReturnType<BordfeedClient["checkJob"]>>;
   try {
-    result = await client.checkJob(id);
+    result = await check(id);
   } catch (error) {
     if (skippable(error)) {
       const skipped = { ...run, checkAfter: id, skipError: error };
-      return checkEach(client, rest, skipped, context);
+      return checkEach(check, rest, skipped, context);
     }
     return { ...run, error };
   }
@@ -1271,12 +1308,12 @@ async function checkEach(
   const next: CheckRun = { ...run, checkAfter: id, checked: run.checked + 1 };
   if (result.status === "gone") {
     next.removedIds = new Set([...run.removedIds, id]);
-    return checkEach(client, rest, next, context);
+    return checkEach(check, rest, next, context);
   }
 
   const charged = result.charged ?? 0;
   if (charged <= 0) {
-    return checkEach(client, rest, next, context);
+    return checkEach(check, rest, next, context);
   }
 
   // A board job this workspace was never billed for, such as one fetched
@@ -1507,7 +1544,7 @@ async function checkBoardJobs(
   // rest of the board keeps getting checked on later syncs.
   const resumeCheckAfter = recheck ? plan.checkAfter : null;
   const ids = await nextBoardJobs(payload, sliceAfter, plan.checks);
-  const run = await checkEach(
+  const run = await checkSlice(
     client,
     ids,
     {

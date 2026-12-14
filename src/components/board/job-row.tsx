@@ -9,6 +9,7 @@ import {
   formatLocation,
   formatRelativePosted,
   formatSalary,
+  formatUtcDate,
   isNewJob,
 } from "@/lib/board/format";
 import { buildCompanyPath, buildJobPath } from "@/lib/board/paths";
@@ -49,11 +50,7 @@ export function compactRelative(iso: string, now: number): string {
     return `${Math.floor(age / MS_PER_WEEK)}w`;
   }
 
-  return new Date(posted).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+  return formatUtcDate(posted, false);
 }
 
 export function isClosingSoon(validThrough: string | null, now: number) {

@@ -32,8 +32,21 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const FEED_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
+const statusBatch = z.object({
+  data: z
+    .array(
+      z.object({
+        id: z.string(),
+        status: z.enum(["active", "gone", "unknown"]),
+      })
+    )
+    .max(200),
+  jobs_charged: z.literal(0),
+});
+
 export interface BordfeedClient {
   checkJob: (jobId: string) => Promise<JobCheck>;
+  checkJobs?: (ids: string[]) => Promise<Map<string, JobCheck>>;
   createFeed: (body: CreateFeedRequest) => Promise<{ id: string }>;
   fetchFeedPage: (feedId: string, query: FeedPageQuery) => Promise<FeedPage>;
   listTemplates: () => Promise<TemplatesResponse>;
@@ -404,6 +417,41 @@ export function createBordfeedClient(
   }
 
   return {
+    async checkJobs(ids) {
+      const known = new Map<string, JobCheck>();
+      const uuids = ids.filter((id) => FEED_ID.test(id));
+      if (uuids.length < 2) {
+        return known;
+      }
+      const response = await request(endpoint("/api/v1/job-statuses"), {
+        body: JSON.stringify({ ids: uuids }),
+        method: "POST",
+        allowNotFound: true,
+      });
+      // Older servers and legacy IDs still use the single-job lookup.
+      if (response.status === 404) {
+        return known;
+      }
+      const batch = parseSchema(statusBatch, response.body, response.status);
+      if (
+        batch.data.length !== uuids.length ||
+        batch.data.some((row, i) => row.id !== uuids[i]?.toLowerCase())
+      ) {
+        throw invalidResponse(response.status);
+      }
+      for (const [i, row] of batch.data.entries()) {
+        const id = uuids[i];
+        if (id && row.status !== "unknown") {
+          known.set(
+            id,
+            row.status === "gone"
+              ? { status: "gone" }
+              : { status: "active", charged: 0 }
+          );
+        }
+      }
+      return known;
+    },
     async checkJob(jobId) {
       const response = await request(
         endpoint(`/api/v1/jobs/${encodeURIComponent(jobId)}`),

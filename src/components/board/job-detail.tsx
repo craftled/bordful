@@ -19,7 +19,11 @@ import { SimilarJobs } from "@/components/board/similar-jobs";
 import { StickyApply } from "@/components/board/sticky-apply";
 import { httpUrl, jobApplyHref } from "@/lib/board/apply";
 import { bulletLinesToLists } from "@/lib/board/bullet-lists";
-import { formatRelativePosted, formatShortDate } from "@/lib/board/format";
+import {
+  formatRelativePosted,
+  formatShortDate,
+  formatUtcDate,
+} from "@/lib/board/format";
 import { buildCompanyPath } from "@/lib/board/paths";
 import { editorState } from "@/lib/board/plaintext";
 import type {
@@ -63,12 +67,7 @@ function postedDate(iso: string): string {
   if (Number.isNaN(parsed)) {
     return "";
   }
-  return new Date(parsed).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    year: "numeric",
-  });
+  return formatUtcDate(parsed);
 }
 
 function Monogram({ name, size }: { name: string; size: "lg" | "md" }) {
