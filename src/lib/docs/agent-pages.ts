@@ -42,11 +42,13 @@ import {
 } from "@/components/marketing/features-content";
 import { FEATURES_PAGE_ITEMS } from "@/components/marketing/features-page-grid";
 import {
+  HOME_ADMIN_PREVIEW,
   HOME_BENTO,
   HOME_BENTO_EXAMPLE,
   HOME_FINAL_CTA,
   HOME_HERO,
   HOME_JOB_POSTING_CODE,
+  HOME_REASSURANCE,
   HOME_STATEMENT,
   HOME_TECH_STACK,
   HOME_TIMELINE,
@@ -135,9 +137,11 @@ function homeMarkdown(siteUrl: string): string {
   const lines: string[] = [
     `${brand} ${intro} ${link(license, HOME_HERO.licenseUrl)} ${description}`,
     "",
-    `- ${internalLink(HOME_HERO.links.deploy, DEPLOY_URL, siteUrl)}`,
+    `- ${internalLink(HOME_HERO.links.getStarted, DEPLOY_URL, siteUrl)}`,
     `- ${internalLink(HOME_HERO.links.demo, "/jobs", siteUrl)}`,
     `- ${internalLink(HOME_HERO.links.docs, "/docs", siteUrl)}`,
+    "",
+    ...HOME_REASSURANCE.items.map((item) => `- ${item.title} ${item.body}`),
     "",
     `## ${HOME_TECH_STACK.heading}`,
     "",
@@ -158,6 +162,13 @@ function homeMarkdown(siteUrl: string): string {
     ...HOME_TIMELINE.steps.map(
       (step) => `- **${step.when}, ${step.title}**: ${step.body}`
     ),
+    "",
+    HOME_ADMIN_PREVIEW.eyebrow,
+    `## ${HOME_ADMIN_PREVIEW.heading}`,
+    "",
+    HOME_ADMIN_PREVIEW.description,
+    "",
+    HOME_ADMIN_PREVIEW.caption,
     "",
     `## ${HOME_BENTO.heading.join(" ")}`,
     "",
@@ -202,7 +213,7 @@ function homeMarkdown(siteUrl: string): string {
     "",
     HOME_FINAL_CTA.phoneLede,
     "",
-    `- ${internalLink(HOME_FINAL_CTA.links.deploy, DEPLOY_URL, siteUrl)}`,
+    `- ${internalLink(HOME_FINAL_CTA.links.getStarted, DEPLOY_URL, siteUrl)}`,
     `- ${link(HOME_FINAL_CTA.links.github, GITHUB_URL)}`,
     `- ${internalLink(HOME_FINAL_CTA.links.demo, "/jobs", siteUrl)}`,
   ];

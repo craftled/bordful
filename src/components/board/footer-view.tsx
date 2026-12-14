@@ -123,9 +123,12 @@ export function FooterView({
             {stats && stats.openRoles > 0
               ? ` · ${stats.openRoles.toLocaleString("en-US")} open ${
                   stats.openRoles === 1 ? "role" : "roles"
-                } from ${stats.companies.toLocaleString("en-US")} ${
-                  stats.companies === 1 ? "company" : "companies"
-                }`
+                }` +
+                (stats.companies
+                  ? ` from ${stats.companies.toLocaleString("en-US")} ${
+                      stats.companies === 1 ? "company" : "companies"
+                    }`
+                  : "")
               : ` ${name}`}
           </p>
           {showAttribution || logoDevCredit ? (

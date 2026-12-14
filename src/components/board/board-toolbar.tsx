@@ -3,6 +3,7 @@ import {
   buildFilterGroups,
   FilterChips,
 } from "@/components/board/board-filters";
+import { FilterScrollRow } from "@/components/board/filter-scroll-row";
 import { MenuDetails } from "@/components/board/menu-details";
 import { SaveSearchButton } from "@/components/board/save-search-button";
 import type { BoardFacets } from "@/lib/board/filter";
@@ -146,7 +147,7 @@ export function BoardToolbar({
     >
       <h2 className="sr-only">{title}</h2>
       {groups ? (
-        <div className="-mx-4 flex min-w-0 basis-full [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:shrink-0 lg:basis-auto lg:overflow-visible lg:px-0">
+        <FilterScrollRow className="-mx-4 flex min-w-0 basis-full [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:shrink-0 lg:basis-auto lg:overflow-visible lg:px-0">
           <FilterChips
             footer={{
               currentHref: boardStateHref(
@@ -180,7 +181,7 @@ export function BoardToolbar({
               href={saveSearch.href}
             />
           ) : null}
-        </div>
+        </FilterScrollRow>
       ) : null}
       <div className="flex min-w-0 basis-full items-center justify-between gap-3 pt-1 pb-2 lg:ml-auto lg:basis-auto lg:justify-end lg:gap-1.5 lg:pt-0 lg:pb-0">
         <p

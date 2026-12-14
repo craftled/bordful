@@ -165,7 +165,9 @@ export async function SiteFooter({
         stats={
           data
             ? {
-                companies: companiesFromPool(items).length,
+                companies: items.every((item) => item.companySlug)
+                  ? companiesFromPool(items).length
+                  : 0,
                 openRoles: data.pool.totalDocs,
               }
             : null

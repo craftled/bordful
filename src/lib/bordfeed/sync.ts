@@ -58,6 +58,7 @@ export interface SyncDeps {
   // rate limits.
   minIntervalMs?: number;
   now?: () => Date;
+  samplesOnly?: boolean;
   signal?: AbortSignal;
 }
 
@@ -1025,6 +1026,9 @@ export function runSampleSync(
   return guarded(payload, deps, async () => {
     const record = await readConnection(payload);
     const client = await clientFor(payload, record, deps, false);
+    if (deps?.samplesOnly && (record.state !== "sample" || record.lastSyncAt)) {
+      throw new Error("Sample import is no longer available.");
+    }
     const preview = await client.previewTemplate(
       record.templateId,
       previewQuerySchema.parse({ limit: 20 })
@@ -1686,7 +1690,7 @@ export async function runBordfeedSync(
   deps?: SyncDeps
 ): Promise<SyncSummary> {
   const record = await readConnection(payload);
-  return syncMode(record) === "feed"
+  return !deps?.samplesOnly && syncMode(record) === "feed"
     ? runFeedSync(payload, deps)
     : runSampleSync(payload, deps);
 }

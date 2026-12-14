@@ -209,3 +209,20 @@ export async function setAttributionAction(
     return setShowAttribution(payload, parsed.data.show === "true");
   });
 }
+
+export async function loadSamplesAction(
+  _prev: string,
+  _formData: FormData
+): Promise<string> {
+  const result = await withAdmin(async (payload) => {
+    const record = await readConnection(payload);
+    if (record.state !== "sample" || record.lastSyncAt) {
+      return denied(
+        payload,
+        "Refresh the dashboard to see the current import status."
+      );
+    }
+    return syncNow(payload, { samplesOnly: true });
+  });
+  return result.message;
+}

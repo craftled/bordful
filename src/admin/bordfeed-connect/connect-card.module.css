@@ -53,3 +53,93 @@
 .status {
   margin-block-end: var(--spacer-4);
 }
+
+.welcome,
+.integration {
+  max-inline-size: 48rem;
+  padding: var(--spacer-4);
+  margin-block-end: var(--spacer-3);
+  border: var(--stroke-width-small) solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+.welcome :is(p, h2, ol) {
+  margin: 0;
+}
+.welcome p,
+.welcome small {
+  color: var(--color-text-secondary);
+}
+.welcome p {
+  margin-block: var(--spacer-2) var(--spacer-3);
+}
+.welcome ol {
+  padding: 0;
+  list-style: none;
+}
+.welcome li,
+.top,
+.welcome a {
+  display: flex;
+  gap: var(--spacer-2);
+  align-items: center;
+}
+.welcome li,
+.top {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.welcome li {
+  padding-block: var(--spacer-2);
+  border-block-start: 1px solid var(--color-border);
+}
+.welcome a {
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.welcome span {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  background: var(--color-bg-secondary);
+  border-radius: 50%;
+}
+.welcome button,
+.top a {
+  padding: 0.5rem 0.85rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+.top a {
+  color: var(--color-bg);
+  background: var(--color-text);
+}
+.welcome a:hover,
+.welcome button:hover {
+  text-decoration: underline;
+}
+.welcome [role="status"]:not(:empty) {
+  margin-block-start: var(--spacer-2);
+}
+.integration summary {
+  font-weight: 550;
+  cursor: pointer;
+}
+.integration .card {
+  padding: 0;
+  margin: var(--spacer-3) 0 0;
+  border: 0;
+}
+.welcome h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.welcome small {
+  font-size: 0.875rem;
+}

@@ -13,7 +13,11 @@ function selectInstructions(event: FocusEvent<HTMLTextAreaElement>) {
   event.currentTarget.select();
 }
 
-export function CopyAgentInstructions() {
+export function CopyAgentInstructions({
+  tertiary = false,
+}: {
+  tertiary?: boolean;
+}) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -34,7 +38,11 @@ export function CopyAgentInstructions() {
     <div data-markdown-ignore>
       <div className="relative">
         <Button
-          className={`${MARKETING_BUTTON} marketing-deploy w-full`}
+          className={
+            tertiary
+              ? `${MARKETING_BUTTON} marketing-deploy text-muted-foreground hover:text-foreground bg-transparent underline decoration-current underline-offset-4 shadow-none hover:bg-transparent hover:underline`
+              : `${MARKETING_BUTTON} marketing-deploy w-full`
+          }
           onClick={copy}
           type="button"
         >
@@ -49,7 +57,7 @@ export function CopyAgentInstructions() {
               fillRule="evenodd"
             />
           </svg>
-          Copy agent instructions
+          Copy AI setup prompt
         </Button>
         <span
           className={`text-muted-foreground absolute left-1/2 -translate-x-1/2 text-xs whitespace-nowrap ${status === "copied" ? "bottom-full mb-1" : "top-full mt-1"}`}

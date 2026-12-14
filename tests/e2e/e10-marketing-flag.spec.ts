@@ -84,7 +84,7 @@ test.describe("E10 marketing-flag", { tag: ["@E10"] }, () => {
       page.getByRole("link", { name: "MIT licensed", exact: true })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Copy agent instructions" })
+      page.getByRole("button", { name: "Copy AI setup prompt" })
     ).toBeVisible();
     await expect(
       page

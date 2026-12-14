@@ -198,11 +198,26 @@ export async function querySiteSettings(
 export async function queryBordfeedConnectionPublic(
   payload: Payload
 ): Promise<BordfeedConnectionPublic> {
-  const doc = await payload.findGlobal({
-    depth: 0,
-    overrideAccess: false,
-    slug: "bordfeed-connection",
-  });
+  const [doc, bordfeedJobs] = await Promise.all([
+    payload.findGlobal({
+      depth: 0,
+      overrideAccess: false,
+      slug: "bordfeed-connection",
+    }),
+    // One visible Bordfeed (sample or connected import) job is enough to
+    // credit; limit 1 keeps the manual-only check cheap.
+    payload.find({
+      collection: "jobs",
+      depth: 0,
+      draft: false,
+      limit: 1,
+      overrideAccess: false,
+      select: { origin: true },
+      where: { origin: { in: ["bordfeed", "bordfeed_sample"] } },
+    }),
+  ]);
 
-  return toBordfeedConnectionPublic(doc);
+  return toBordfeedConnectionPublic(doc, {
+    hasBordfeedJobs: bordfeedJobs.totalDocs > 0,
+  });
 }

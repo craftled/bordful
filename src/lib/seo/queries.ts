@@ -1,5 +1,5 @@
-import { unstable_cache } from "next/cache";
 import type { Payload } from "payload";
+import { cachedRead } from "@/lib/read/cache";
 
 import { toJobListItem } from "@/lib/read/mappers";
 import { READ_TAGS } from "@/lib/read/tags";
@@ -77,19 +77,19 @@ async function payloadClient(): Promise<Payload> {
 export async function getFeedJobs(limit = 50): Promise<FeedJob[]> {
   // Over-fetch so jobs expiring inside the cache window do not shrink the feed
   // below `limit` before the next refresh.
-  const jobs = await unstable_cache(
+  const jobs = await cachedRead(
     async () => queryFeedJobs(await payloadClient(), limit * 2),
     ["queryFeedJobs", String(limit)],
-    { revalidate: 300, tags: [READ_TAGS.jobs, READ_TAGS.companies] }
-  )();
+    [READ_TAGS.jobs, READ_TAGS.companies]
+  );
   return dropExpired(jobs, new Date()).slice(0, limit);
 }
 
 export async function getSitemapJobs(): Promise<JobListItem[]> {
-  const jobs = await unstable_cache(
+  const jobs = await cachedRead(
     async () => querySitemapJobs(await payloadClient()),
     ["querySitemapJobs", "all-pages"],
-    { revalidate: 300, tags: [READ_TAGS.jobs] }
-  )();
+    [READ_TAGS.jobs]
+  );
   return dropExpired(jobs, new Date());
 }

@@ -310,3 +310,29 @@ textarea:focus-visible {
     }
   }
 }
+
+/* Phone filter chips: fade only the edge that still has chips beyond
+   it. Driven by FilterScrollRow data attributes; off from lg up. */
+.board-filter-scroll {
+  scroll-padding-inline: 2rem;
+}
+.board-filter-scroll[data-more-end="true"] {
+  mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+}
+.board-filter-scroll[data-more-start="true"][data-more-end="true"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 2rem,
+    black calc(100% - 2rem),
+    transparent
+  );
+}
+.board-filter-scroll[data-more-start="true"]:not([data-more-end="true"]) {
+  mask-image: linear-gradient(to right, transparent, black 2rem);
+}
+@media (min-width: 1024px) {
+  .board-filter-scroll {
+    mask-image: none;
+  }
+}

@@ -64,6 +64,10 @@ export default buildConfig({
   db: postgresAdapter({
     migrationDir: path.resolve(dirname, "migrations"),
     pool: {
+      // Payload checks slug uniqueness outside the write transaction. Leave
+      // room for those reads during batch posts and bound waits under overload.
+      max: 20,
+      connectionTimeoutMillis: 10_000,
       connectionString: pgConnectionString(process.env.DATABASE_URL ?? ""),
     },
     prodMigrations: migrations,

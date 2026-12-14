@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 We republished [v1.0.0](https://github.com/craftled/bordful/releases/tag/v1.0.0) with the changes below. The source archives and checksums changed. Existing 1.0.0 boards receive no update notice. Back up PostgreSQL, media and secrets and read [Upgrading](UPGRADING.md#within-1x) before deploying.
 
+### In development
+
+- Run `bun run setup` with an empty PostgreSQL 17 database or follow the Docker quick start. The admin dashboard includes setup steps and a sample import button.
+- The job editor groups fields by task. Staff publishing a manual or paid listing need a description and application URL or email. Publishing links a company by name when none was selected.
+- Manual-only boards no longer show a Bordfeed credit. CLI sync reports the cache delay.
+- The homepage shows the admin dashboard and separates hosting from optional services. Demo visitors can return to Bordful from the board navigation.
+
 ### Added
 
 - [Docker Compose](docs/deploy.md) with PostgreSQL 17, persistent media and optional host timers. The default Compose board starts empty. Set `BORDFUL_SEED_SAMPLES=true` to load sample jobs.

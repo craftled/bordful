@@ -1,7 +1,7 @@
 import config from "@payload-config";
-import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
 import { alertsReady } from "@/lib/alerts/config";
+import { cachedRead } from "@/lib/read/cache";
 
 import {
   queryBordfeedConnectionPublic,
@@ -13,20 +13,6 @@ import {
 } from "./queries";
 import { revalidateReadTags } from "./revalidate";
 import { companyTag, jobTag, READ_TAGS } from "./tags";
-
-// `next build` renders with the build machine's database. Caching that result
-// would serve it to real requests for five minutes after the deploy starts.
-function cachedRead<T>(
-  load: () => Promise<T>,
-  keyParts: string[],
-  tags: string[]
-): Promise<T> {
-  if (process.env.NEXT_PHASE === "phase-production-build") {
-    return load();
-  }
-
-  return unstable_cache(load, keyParts, { revalidate: 300, tags })();
-}
 
 export async function listPublishedJobs(input: {
   page: number;
@@ -114,6 +100,8 @@ export function getBordfeedConnectionPublic() {
       return queryBordfeedConnectionPublic(payload);
     },
     ["getBordfeedConnectionPublic"],
-    [READ_TAGS.bordfeedConnection]
+    // Jobs tag too: the credit depends on whether any visible Bordfeed
+    // job exists, and job writes revalidate only the jobs tag.
+    [READ_TAGS.bordfeedConnection, READ_TAGS.jobs]
   );
 }

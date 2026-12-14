@@ -10,10 +10,42 @@ export const HOME_HERO = {
   licenseUrl: `${GITHUB_URL}/blob/main/LICENSE`,
   links: {
     deploy: "Self-host Bordful",
-    demo: "Demo",
-    docs: "Read docs like a human",
+    demo: "Live demo",
+    docs: "Read documentation",
+    getStarted: "Get started",
   },
   release: "1.0",
+} as const;
+
+export const HOME_REASSURANCE = {
+  items: [
+    {
+      title: "No Bordful account to start",
+      body: "Run Bordful on your own server with Docker. No platform subscription required.",
+    },
+    {
+      title: "Where jobs come from",
+      body: "Publish jobs yourself, accept employer submissions or import listings from Bordfeed.",
+    },
+    {
+      title: "Hosting is the main cost",
+      body: "You pay your host for the app and database. Stripe and Resend are optional for paid listings and email alerts.",
+    },
+    {
+      title: "You own the upkeep",
+      body: "You manage updates, backups and server security. The deployment guide walks you through setup.",
+    },
+  ],
+} as const;
+
+export const HOME_ADMIN_PREVIEW = {
+  eyebrow: "Admin",
+  heading: "Your first steps in the dashboard",
+  description:
+    "Name your board, customize its appearance and publish your first job without editing code.",
+  alt: "Screenshot of the Bordful admin",
+  caption:
+    "Load sample jobs without an account or start with your own listing.",
 } as const;
 
 export const HOME_TECH_STACK = {

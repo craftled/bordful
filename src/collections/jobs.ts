@@ -22,6 +22,7 @@ import { toOptions } from "@/lib/domain/options";
 import { isReservedJobSlug } from "@/lib/domain/reserved-slugs";
 import { emptyToNull } from "./shared/empty-to-null";
 import { owned } from "./shared/owned";
+import { preparePublication } from "./shared/publish-job";
 import { relationId } from "./shared/relation-id";
 import { revalidateJobs, revalidateJobsDelete } from "./shared/revalidate";
 import { stringListField } from "./shared/string-list";
@@ -210,109 +211,304 @@ export const Jobs: CollectionConfig = {
     useAsTitle: "title",
   },
   fields: [
-    owned({ maxLength: 200, name: "title", required: true, type: "text" }),
-    owned({
-      index: true,
-      name: "slug",
-      type: "slug",
-      unique: true,
-      useAsSlug: "title",
-      validate: (value) => {
-        if (value && isReservedJobSlug(value)) {
-          return "This slug is reserved.";
-        }
+    {
+      tabs: [
+        {
+          label: "Basics",
+          fields: [
+            owned({
+              maxLength: 200,
+              name: "title",
+              required: true,
+              type: "text",
+            }),
+            owned({
+              index: true,
+              name: "slug",
+              type: "slug",
+              unique: true,
+              useAsSlug: "title",
+              validate: (value) => {
+                if (value && isReservedJobSlug(value)) {
+                  return "This slug is reserved.";
+                }
 
-        return true;
-      },
-    }),
-    owned({
-      name: "company",
-      relationTo: "companies",
-      type: "relationship",
-    }),
-    owned({ name: "companyName", required: true, type: "text" }),
-    owned({
-      admin: { readOnly: true },
-      index: true,
-      name: "companySlug",
-      type: "text",
-    }),
-    owned({
-      admin: { readOnly: true },
-      name: "companyLogo",
-      relationTo: "media",
-      type: "upload",
-    }),
-    owned({
-      admin: { readOnly: true },
-      name: "companyDomain",
-      type: "text",
-    }),
-    owned({
-      admin: {
-        description:
-          "A short plain-text summary of the role. Board search matches it.",
-      },
-      name: "summary",
-      type: "textarea",
-    }),
-    owned({ name: "description", type: "richText" }),
-    owned({ name: "applyUrl", type: "text", validate: httpUrl }),
-    owned({ name: "applyEmail", type: "email" }),
-    owned({ name: "applyMethod", type: "text" }),
-    owned({
-      index: true,
-      name: "employmentType",
-      options: toOptions(JOB_EMPLOYMENT_TYPES, JOB_EMPLOYMENT_LABELS),
-      type: "select",
-    }),
-    owned({
-      index: true,
-      name: "workplaceType",
-      options: toOptions(JOB_WORKPLACE_TYPES, JOB_WORKPLACE_LABELS),
-      type: "select",
-    }),
-    owned({ name: "locationDisplay", type: "text" }),
-    owned({ name: "locality", type: "text" }),
-    owned({ name: "region", type: "text" }),
-    owned({
-      index: true,
-      name: "countryCode",
-      type: "text",
-      validate: iso2,
-    }),
-    owned({ name: "remoteRegion", type: "text" }),
-    owned({ min: 0, name: "salaryMin", type: "number" }),
-    owned({ min: 0, name: "salaryMax", type: "number" }),
-    owned({ name: "salaryCurrency", type: "text", validate: iso4217 }),
-    owned({
-      admin: { description: "Annualized USD, used for filters." },
-      min: 0,
-      name: "salaryMinUsd",
-      type: "number",
-    }),
-    owned({
-      admin: { description: "Annualized USD, used for filters." },
-      min: 0,
-      name: "salaryMaxUsd",
-      type: "number",
-    }),
-    owned({
-      hasMany: true,
-      name: "careerLevel",
-      options: toOptions(CAREER_LEVELS),
-      type: "select",
-    }),
-    owned({
-      index: true,
-      name: "seniority",
-      options: toOptions(SENIORITIES),
-      type: "select",
-    }),
-    owned({ name: "visaSponsorship", type: "text" }),
-    owned(stringListField("languages", "Languages")),
-    owned(stringListField("categories", "Categories")),
-    owned(stringListField("skills", "Skills")),
+                return true;
+              },
+            }),
+            owned({
+              admin: {
+                description:
+                  "Leave blank for a new company: one is created from Company name when this job is published manually. Link an existing company to reuse its logo and details.",
+              },
+              name: "company",
+              relationTo: "companies",
+              type: "relationship",
+            }),
+            owned({
+              admin: {
+                description:
+                  "Company display name. If no company is linked, a new company is created from this name on manual publish.",
+              },
+              name: "companyName",
+              required: true,
+              type: "text",
+            }),
+            owned({
+              admin: {
+                description:
+                  "A short plain-text summary of the role. Board search matches it.",
+              },
+              name: "summary",
+              type: "textarea",
+            }),
+            owned({
+              index: true,
+              name: "employmentType",
+              options: toOptions(JOB_EMPLOYMENT_TYPES, JOB_EMPLOYMENT_LABELS),
+              type: "select",
+            }),
+            owned({
+              hasMany: true,
+              admin: {
+                description:
+                  "Choose all levels that fit the role. These appear in the Level filter.",
+              },
+              name: "careerLevel",
+              options: toOptions(CAREER_LEVELS),
+              type: "select",
+            }),
+            owned({
+              index: true,
+              admin: {
+                description:
+                  "Choose one seniority for this role. It supplies the level when Career Level is empty.",
+              },
+              name: "seniority",
+              options: toOptions(SENIORITIES),
+              type: "select",
+            }),
+            owned({
+              admin: {
+                description:
+                  "e.g. Visa sponsorship available, or No sponsorship. Shown as-is to candidates.",
+              },
+              name: "visaSponsorship",
+              type: "text",
+            }),
+            owned(stringListField("categories", "Categories")),
+            owned(stringListField("skills", "Skills")),
+            owned(stringListField("languages", "Languages")),
+          ],
+        },
+        {
+          label: "Description & apply",
+          fields: [
+            owned({ name: "description", type: "richText" }),
+            owned({
+              admin: {
+                description:
+                  "External application page candidates are sent to. Use this or the apply email below.",
+              },
+              label: "Application URL",
+              name: "applyUrl",
+              type: "text",
+              validate: httpUrl,
+            }),
+            owned({
+              admin: {
+                description:
+                  "Email candidates apply to. Use this or the apply URL above.",
+              },
+              name: "applyEmail",
+              type: "email",
+            }),
+            owned({
+              admin: {
+                description:
+                  "Optional note. The Apply button uses the URL first, then the email.",
+              },
+              name: "applyMethod",
+              type: "text",
+            }),
+            owned({
+              admin: {
+                description:
+                  "Original listing this job was imported from, for reference. Candidates do not apply here unless it is also the apply URL.",
+              },
+              name: "sourceListingUrl",
+              type: "text",
+              validate: httpUrl,
+            }),
+          ],
+        },
+        {
+          label: "Location & workplace",
+          fields: [
+            owned({
+              index: true,
+              name: "workplaceType",
+              options: toOptions(JOB_WORKPLACE_TYPES, JOB_WORKPLACE_LABELS),
+              type: "select",
+            }),
+            owned({
+              admin: {
+                description:
+                  "What visitors see, e.g. Remote - Europe. Structured fields below drive filters, so keep them consistent.",
+              },
+              name: "locationDisplay",
+              type: "text",
+            }),
+            owned({
+              admin: {
+                description:
+                  "City or locality for structured location filters.",
+              },
+              name: "locality",
+              type: "text",
+            }),
+            owned({
+              admin: {
+                description:
+                  "State, province or region for structured location filters.",
+              },
+              name: "region",
+              type: "text",
+            }),
+            owned({
+              admin: {
+                description:
+                  "Two-letter ISO country code, e.g. DE. Used for country filters.",
+              },
+              index: true,
+              name: "countryCode",
+              type: "text",
+              validate: iso2,
+            }),
+            owned({
+              admin: {
+                description:
+                  "Geographic limit for remote roles, e.g. EMEA or United States. Leave blank if worldwide.",
+              },
+              name: "remoteRegion",
+              type: "text",
+            }),
+          ],
+        },
+        {
+          label: "Compensation",
+          fields: [
+            owned({ min: 0, name: "salaryMin", type: "number" }),
+            owned({ min: 0, name: "salaryMax", type: "number" }),
+            owned({
+              admin: {
+                description:
+                  "Three-letter ISO currency of salary min/max, e.g. USD or EUR.",
+              },
+              name: "salaryCurrency",
+              type: "text",
+              validate: iso4217,
+            }),
+            owned({
+              admin: {
+                description:
+                  "Annualized USD override for filters. Normally leave blank: filters convert salary min/max from Salary currency. Set this only when you know the exact USD equivalent.",
+              },
+              min: 0,
+              name: "salaryMinUsd",
+              type: "number",
+            }),
+            owned({
+              admin: {
+                description:
+                  "Annualized USD override for filters. Normally leave blank: filters convert salary min/max from Salary currency. Set this only when you know the exact USD equivalent.",
+              },
+              min: 0,
+              name: "salaryMaxUsd",
+              type: "number",
+            }),
+          ],
+        },
+        {
+          label: "Advanced",
+          fields: [
+            {
+              admin: { initCollapsed: true },
+              fields: [
+                owned({
+                  defaultValue: "manual",
+                  index: true,
+                  name: "origin",
+                  options: toOptions(JOB_ORIGINS),
+                  required: true,
+                  type: "select",
+                  validate: syncOriginValidate,
+                }),
+                owned({
+                  admin: {
+                    description:
+                      "Derived automatically from the linked company. Do not edit.",
+                    readOnly: true,
+                  },
+                  index: true,
+                  name: "companySlug",
+                  type: "text",
+                }),
+                owned({
+                  admin: {
+                    description:
+                      "Derived automatically from the linked company. Do not edit.",
+                    readOnly: true,
+                  },
+                  name: "companyLogo",
+                  relationTo: "media",
+                  type: "upload",
+                }),
+                owned({
+                  admin: {
+                    description:
+                      "Derived automatically from the linked company. Do not edit.",
+                    readOnly: true,
+                  },
+                  name: "companyDomain",
+                  type: "text",
+                }),
+                {
+                  access: {
+                    create: denyAuthenticated,
+                    update: denyAuthenticated,
+                  },
+                  admin: { position: "sidebar", readOnly: true },
+                  hooks: { beforeValidate: [emptyToNull] },
+                  index: true,
+                  name: "bordfeedJobId",
+                  type: "text",
+                  unique: true,
+                },
+                {
+                  access: {
+                    create: denyAuthenticated,
+                    read: isStaffField,
+                    update: denyAuthenticated,
+                  },
+                  admin: { hidden: true, readOnly: true },
+                  name: "bordfeedDescriptionHash",
+                  type: "text",
+                },
+                {
+                  access: { read: isStaffField, update: syncOwnedFieldUpdate },
+                  name: "paymentReference",
+                  type: "text",
+                },
+              ],
+              label: "Internal metadata",
+              type: "collapsible",
+            },
+          ],
+        },
+      ],
+      type: "tabs",
+    },
     {
       admin: { position: "sidebar" },
       defaultValue: false,
@@ -331,46 +527,12 @@ export const Jobs: CollectionConfig = {
       name: "validThrough",
       type: "date",
     }),
-    owned({
-      admin: { position: "sidebar" },
-      defaultValue: "manual",
-      index: true,
-      name: "origin",
-      options: toOptions(JOB_ORIGINS),
-      required: true,
-      type: "select",
-      validate: syncOriginValidate,
-    }),
-    {
-      access: { create: denyAuthenticated, update: denyAuthenticated },
-      admin: { position: "sidebar", readOnly: true },
-      hooks: { beforeValidate: [emptyToNull] },
-      index: true,
-      name: "bordfeedJobId",
-      type: "text",
-      unique: true,
-    },
-    {
-      access: {
-        create: denyAuthenticated,
-        read: isStaffField,
-        update: denyAuthenticated,
-      },
-      admin: { hidden: true, readOnly: true },
-      name: "bordfeedDescriptionHash",
-      type: "text",
-    },
-    owned({ name: "sourceListingUrl", type: "text", validate: httpUrl }),
-    {
-      access: { read: isStaffField, update: syncOwnedFieldUpdate },
-      name: "paymentReference",
-      type: "text",
-    },
   ],
   hooks: {
     afterChange: [revalidateJobs],
     afterDelete: [revalidateJobsDelete],
     beforeChange: [
+      preparePublication,
       denormalizeCompany,
       stampPublishedAt,
       applyPaidExpiry,

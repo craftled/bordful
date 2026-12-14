@@ -2,9 +2,7 @@
 
 [Bordful](https://bordful.com/about) is Craftled’s free, MIT-licensed job board software built with Next.js, Payload CMS and PostgreSQL. [Self-host it with Docker](docs/deploy.md) or try the [live board](https://bordful.com/jobs).
 
-Bordful 1.0 is a rebuild on Payload 4. The Airtable edition (0.x, latest 0.2.0) lives on the [airtable branch](https://github.com/craftled/bordful/tree/airtable).
-
-The [v1.0.0 release](https://github.com/craftled/bordful/releases/tag/v1.0.0) includes Docker Compose. If you installed the [November snapshot](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f), [move media and scheduling](UPGRADING.md#moving-to-local-storage) before switching.
+**Choose one setup path.** [Docker Compose](#run-with-docker-compose) starts the app and database together. For development with your own PostgreSQL database, use [the interactive installer](#local-development-without-docker). No Bordful or Bordfeed account is required.
 
 ## Run with Docker Compose
 
@@ -24,7 +22,7 @@ You need Git, OpenSSL and Docker with the Compose plugin. Check that Docker is r
 )
 ```
 
-Open [the admin](http://localhost:3000/admin) **before making the site public**. Create your first user, then open **Jobs → Create New** and publish a listing. The [board](http://localhost:3000/) starts empty. [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is optional. You can [try sample jobs](docs/bordfeed.md#sample-mode) without an account.
+Open [the admin](http://localhost:3000/admin) **before making the site public**. Create your first user, then choose **Publish your first job**. Enter the title and company name. In **Description & apply**, add a description and either an application URL or email. Publish and select **View board**. The [board](http://localhost:3000/) starts empty. [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is optional. You can [try sample jobs](docs/bordfeed.md#sample-mode) without an account.
 
 Keep `bordful/.env` private. See [Deploy](docs/deploy.md) for restarts, remote access, HTTPS and the expiry schedule.
 
@@ -53,16 +51,15 @@ Keep `bordful/.env` private. See [Deploy](docs/deploy.md) for restarts, remote a
 Prerequisites: Bun 1.4.5, Node.js 26.13.1 or later in the 26 line (see .nvmrc), and Postgres 17.
 
 ```bash
-bun install --frozen-lockfile
-cp .env.example .env
-```
-
-Fill `DATABASE_URL`, `PAYLOAD_SECRET`, and `CRON_SECRET` in `.env`.
-
-```bash
-bun run payload migrate
+git clone https://github.com/craftled/bordful.git
+cd bordful
+bun run setup
 bun run dev
 ```
+
+Start PostgreSQL and create an empty database first (for example, `createdb bordful` if your local role can create databases). Paste its URL when prompted, for example `postgres://user:password@localhost:5432/bordful`. Setup installs locked dependencies, checks PostgreSQL, generates private secrets, offers sample jobs and runs migrations after confirmation. It leaves an existing `.env` untouched.
+
+For manual setup, run `bun install --frozen-lockfile`, copy `.env.example` to a new `.env`, set `DATABASE_URL` and generate separate values for `PAYLOAD_SECRET` and `CRON_SECRET` with `openssl rand -hex 32`. Run `bun run payload migrate`, then `bun run dev`.
 
 Open `http://localhost:3000/admin` and create the first admin. That user gets the admin role. On a deployed board, do this right away: until then, anyone who opens `/admin` can create it.
 
@@ -81,7 +78,7 @@ Open `http://localhost:3000/admin` and create the first admin. That user gets th
 - Payload 4 is still a beta upstream. Bordful pins it and bumps it by hand.
 - There are no admin password reset emails. See [Deploy](docs/deploy.md#admin-sign-in).
 - Production migrations run on the first database connection. Back up PostgreSQL and uploads before switching versions. Read the [rollback notes](UPGRADING.md#within-1x).
-- The admin checks for newer version numbers. If you installed 1.0.0 in November, follow the [upgrade guide](UPGRADING.md#within-1x) manually. The December release keeps the same version.
+- The admin checks for newer version numbers. If you installed 1.0.0 in November, follow the [upgrade guide](UPGRADING.md#within-1x) manually. The November and December 1.0.0 archives shared a version.
 - A new board's first sync can bring jobs from the last hour with only the employer name, because Bordfeed links companies after a job arrives. The sync joins a later job from the same employer to that company, but it does not fetch a job that is already on the board again, so a name-only company keeps its bare record until Bordfeed sends one of that employer's jobs again.
 - A third-party script needs `next/script`: current browsers ignore `csp.extraScriptOrigins` because of `'strict-dynamic'`. There is no option to allow images or iframes from other hosts. See [Configuration](docs/configuration.md#bordfulconfigts).
 - Disconnect removes imported jobs, including drafts, and keeps companies. [Local benchmarks](docs/bordfeed.md#disconnect-performance) cover 3,000 and 10,000 jobs. Large boards should test their own database and hosting time limits.
@@ -97,6 +94,10 @@ CI runs four integration workers with separate PostgreSQL databases. Local `bun 
 Keep your changes in admin settings, `bordful.config.ts`, and `src/custom/**`. See [Customization](docs/customization.md).
 
 ## Upgrading
+
+Bordful 1.0 is a rebuild on Payload 4. The Airtable edition (0.x, latest 0.2.0) lives on the [airtable branch](https://github.com/craftled/bordful/tree/airtable).
+
+The [v1.0.0 release](https://github.com/craftled/bordful/releases/tag/v1.0.0) includes Docker Compose. If you installed the [November snapshot](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f), [move media and scheduling](UPGRADING.md#moving-to-local-storage) before switching.
 
 Run `bun run bordful:upgrade`. It merges the latest `main` from craftled/bordful into your board. A board created before this command existed runs the upstream copy once. See [Upgrading](UPGRADING.md). The admin update notice links to Upgrading. Breaking notes are in [Changelog](CHANGELOG.md).
 

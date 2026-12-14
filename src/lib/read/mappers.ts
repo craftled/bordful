@@ -300,14 +300,21 @@ const CONNECTION_STATES = [
 ] as const;
 
 export function toBordfeedConnectionPublic(
-  doc: unknown
+  doc: unknown,
+  options?: { hasBordfeedJobs?: boolean }
 ): BordfeedConnectionPublic {
   const row = record(doc);
   const state = oneOf(CONNECTION_STATES, row.state) ?? "sample";
+  // Manual-only boards never credit Bordfeed, even while disconnected
+  // (sample state). Callers that know the board's jobs pass the flag;
+  // the default keeps the connection-only rule for pure mapping.
+  const hasBordfeedJobs = options?.hasBordfeedJobs ?? true;
 
   return {
     lastSyncAt: dateOrNull(row.lastSyncAt),
-    showAttribution: state !== "connected" || row.showAttribution !== false,
+    showAttribution:
+      hasBordfeedJobs &&
+      (state !== "connected" || row.showAttribution !== false),
     state,
     templateId: stringOrNull(row.templateId) ?? "fully-remote",
   };

@@ -2,6 +2,12 @@
 
 Run Bordful on one server with Docker Compose. The stack includes PostgreSQL 17 and a Next.js server with local file storage. No hosted database, storage account or job feed is required.
 
+## What you need
+
+For a local trial, use Docker on your computer. For a public board, budget for a server that can run the app and PostgreSQL together, persistent storage, off-site backups and a domain. For example, a $10/month server, $2/month backups and a $12/year domain would total $13/month before taxes and usage charges. This is a budgeting example. Check your host’s prices for traffic and storage. You manage updates, backups and HTTPS. Stripe payments, Resend email and a live Bordfeed feed are optional and have separate pricing.
+
+Developers with an existing PostgreSQL 17 server can use [interactive local setup](../README.md#local-development-without-docker) instead of Compose.
+
 ## Quick start
 
 Install Git, OpenSSL and Docker. Run `docker info` to check the engine and `docker compose version` to check Compose. If Docker reports an unknown `compose` command, install the Compose plugin before continuing.
@@ -26,7 +32,7 @@ Run the remaining commands inside `bordful`. Back up `.env` privately. To restar
 
 1. Keep the board private until you create the first administrator. On a remote host, run `ssh -N -L 3000:127.0.0.1:3000 user@your-server` from your computer and leave it running.
 2. Open [the admin](http://localhost:3000/admin) and create your account. The first user automatically becomes an administrator. If the page isn't ready, check `docker compose ps` and `docker compose logs web`.
-3. Open **Jobs → Create New**, enter a title and company name, then select **Publish changes**. Check [the board](http://localhost:3000/) for your listing. An empty board before your first post is expected. [Sample jobs](bordfeed.md#sample-mode) are optional.
+3. Choose **Publish your first job**. Enter a title and company name. Select an existing company or leave Company blank to match or create a profile by name. Open **Description & apply**, add a description and an application URL or email, then select **Publish changes**. You can save incomplete work as a draft. Check [the board](http://localhost:3000/) for your listing. An empty board before your first post is expected. [Sample jobs](bordfeed.md#sample-mode) are optional.
 4. Before going live, [schedule expiry](#crons) on the host. Compose runs the app and database only.
 
 ## Custom domain
