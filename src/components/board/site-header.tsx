@@ -243,6 +243,18 @@ export function SiteHeader({
           className="ml-auto flex items-center gap-3 lg:gap-4"
           data-testid="site-nav"
         >
+          {bordfulMark ? (
+            <Link
+              className={cn(
+                "text-muted-foreground hover:text-foreground hidden rounded-md px-2 py-1 text-[14px] font-medium whitespace-nowrap transition-colors md:block",
+                FOCUS
+              )}
+              data-testid="back-to-bordful"
+              href="/"
+            >
+              ← Back to Bordful
+            </Link>
+          ) : null}
           <nav aria-label="Primary">
             <ul className="hidden items-center gap-1 text-[14px] font-medium md:flex">
               {links.map((item) => {
@@ -313,7 +325,11 @@ export function SiteHeader({
               {cta.label}
             </Link>
           ) : null}
-          <MobileNav items={navItems} social={social} />
+          <MobileNav
+            bordfulLink={bordfulMark}
+            items={navItems}
+            social={social}
+          />
         </div>
       </div>
     </header>

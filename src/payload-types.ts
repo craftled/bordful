@@ -420,38 +420,23 @@ export interface Job {
   id: number;
   title: string;
   slug: string;
+  /**
+   * Leave blank for a new company: one is created from Company name when this job is published manually. Link an existing company to reuse its logo and details.
+   */
   company?: (number | null) | Company;
+  /**
+   * Company display name. If no company is linked, a new company is created from this name on manual publish.
+   */
   companyName: string;
-  companySlug?: string | null;
-  companyLogo?: (number | null) | Media;
-  companyDomain?: string | null;
   /**
    * A short plain-text summary of the role. Board search matches it.
    */
   summary?: string | null;
-  description?: LexicalRichText<LexicalNodes_A61051A9> | null;
-  applyUrl?: string | null;
-  applyEmail?: string | null;
-  applyMethod?: string | null;
   employmentType?:
     ('full-time' | 'part-time' | 'contract' | 'temporary' | 'internship' | 'volunteer' | 'per-diem' | 'other') | null;
-  workplaceType?: ('onsite' | 'hybrid' | 'remote') | null;
-  locationDisplay?: string | null;
-  locality?: string | null;
-  region?: string | null;
-  countryCode?: string | null;
-  remoteRegion?: string | null;
-  salaryMin?: number | null;
-  salaryMax?: number | null;
-  salaryCurrency?: string | null;
   /**
-   * Annualized USD, used for filters.
+   * Choose all levels that fit the role. These appear in the Level filter.
    */
-  salaryMinUsd?: number | null;
-  /**
-   * Annualized USD, used for filters.
-   */
-  salaryMaxUsd?: number | null;
   careerLevel?:
     | (
         | 'Internship'
@@ -467,14 +452,14 @@ export interface Job {
         | 'Founder'
       )[]
     | null;
+  /**
+   * Choose one seniority for this role. It supplies the level when Career Level is empty.
+   */
   seniority?: ('intern' | 'entry' | 'mid' | 'senior' | 'lead' | 'principal' | 'director' | 'vp' | 'c_level') | null;
+  /**
+   * e.g. Visa sponsorship available, or No sponsorship. Shown as-is to candidates.
+   */
   visaSponsorship?: string | null;
-  languages?:
-    | {
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
   categories?:
     | {
         value: string;
@@ -487,14 +472,83 @@ export interface Job {
         id?: string | null;
       }[]
     | null;
+  languages?:
+    | {
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  description?: LexicalRichText<LexicalNodes_A61051A9> | null;
+  /**
+   * External application page candidates are sent to. Use this or the apply email below.
+   */
+  applyUrl?: string | null;
+  /**
+   * Email candidates apply to. Use this or the apply URL above.
+   */
+  applyEmail?: string | null;
+  /**
+   * Optional note. The Apply button uses the URL first, then the email.
+   */
+  applyMethod?: string | null;
+  /**
+   * Original listing this job was imported from, for reference. Candidates do not apply here unless it is also the apply URL.
+   */
+  sourceListingUrl?: string | null;
+  workplaceType?: ('onsite' | 'hybrid' | 'remote') | null;
+  /**
+   * What visitors see, e.g. Remote - Europe. Structured fields below drive filters, so keep them consistent.
+   */
+  locationDisplay?: string | null;
+  /**
+   * City or locality for structured location filters.
+   */
+  locality?: string | null;
+  /**
+   * State, province or region for structured location filters.
+   */
+  region?: string | null;
+  /**
+   * Two-letter ISO country code, e.g. DE. Used for country filters.
+   */
+  countryCode?: string | null;
+  /**
+   * Geographic limit for remote roles, e.g. EMEA or United States. Leave blank if worldwide.
+   */
+  remoteRegion?: string | null;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  /**
+   * Three-letter ISO currency of salary min/max, e.g. USD or EUR.
+   */
+  salaryCurrency?: string | null;
+  /**
+   * Annualized USD override for filters. Normally leave blank: filters convert salary min/max from Salary currency. Set this only when you know the exact USD equivalent.
+   */
+  salaryMinUsd?: number | null;
+  /**
+   * Annualized USD override for filters. Normally leave blank: filters convert salary min/max from Salary currency. Set this only when you know the exact USD equivalent.
+   */
+  salaryMaxUsd?: number | null;
+  origin: 'manual' | 'paid' | 'bordfeed' | 'bordfeed_sample';
+  /**
+   * Derived automatically from the linked company. Do not edit.
+   */
+  companySlug?: string | null;
+  /**
+   * Derived automatically from the linked company. Do not edit.
+   */
+  companyLogo?: (number | null) | Media;
+  /**
+   * Derived automatically from the linked company. Do not edit.
+   */
+  companyDomain?: string | null;
+  bordfeedJobId?: string | null;
+  bordfeedDescriptionHash?: string | null;
+  paymentReference?: string | null;
   featured?: boolean | null;
   publishedAt?: string | null;
   validThrough?: string | null;
-  origin: 'manual' | 'paid' | 'bordfeed' | 'bordfeed_sample';
-  bordfeedJobId?: string | null;
-  bordfeedDescriptionHash?: string | null;
-  sourceListingUrl?: string | null;
-  paymentReference?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: number | User;
@@ -903,35 +957,11 @@ export interface JobsSelect<T extends boolean = true> {
   slug?: T;
   company?: T;
   companyName?: T;
-  companySlug?: T;
-  companyLogo?: T;
-  companyDomain?: T;
   summary?: T;
-  description?: T;
-  applyUrl?: T;
-  applyEmail?: T;
-  applyMethod?: T;
   employmentType?: T;
-  workplaceType?: T;
-  locationDisplay?: T;
-  locality?: T;
-  region?: T;
-  countryCode?: T;
-  remoteRegion?: T;
-  salaryMin?: T;
-  salaryMax?: T;
-  salaryCurrency?: T;
-  salaryMinUsd?: T;
-  salaryMaxUsd?: T;
   careerLevel?: T;
   seniority?: T;
   visaSponsorship?: T;
-  languages?:
-    | T
-    | {
-        value?: T;
-        id?: T;
-      };
   categories?:
     | T
     | {
@@ -944,14 +974,38 @@ export interface JobsSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
+  languages?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  description?: T;
+  applyUrl?: T;
+  applyEmail?: T;
+  applyMethod?: T;
+  sourceListingUrl?: T;
+  workplaceType?: T;
+  locationDisplay?: T;
+  locality?: T;
+  region?: T;
+  countryCode?: T;
+  remoteRegion?: T;
+  salaryMin?: T;
+  salaryMax?: T;
+  salaryCurrency?: T;
+  salaryMinUsd?: T;
+  salaryMaxUsd?: T;
+  origin?: T;
+  companySlug?: T;
+  companyLogo?: T;
+  companyDomain?: T;
+  bordfeedJobId?: T;
+  bordfeedDescriptionHash?: T;
+  paymentReference?: T;
   featured?: T;
   publishedAt?: T;
   validThrough?: T;
-  origin?: T;
-  bordfeedJobId?: T;
-  bordfeedDescriptionHash?: T;
-  sourceListingUrl?: T;
-  paymentReference?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;

@@ -6,15 +6,15 @@ Sample mode means there is no connected feed. A new Compose board starts empty.
 
 With startup samples enabled, Bordful loads up to 20 jobs from the template in `board.defaultTemplateId` (default `fully-remote`). That template id is stored on first boot, so a board that upgrades keeps its earlier template.
 
-To try samples without an account, add `BORDFUL_SEED_SAMPLES=true` to `.env` and run `docker compose up -d web`. The app checks for samples on startup until it records a sync. The optional [Bordfeed timer](deploy.md#crons) can also fetch samples even when startup imports are off.
+On a new board, click **Load sample jobs** on the admin dashboard. No account is needed. The listings become public immediately. For automatic loading, add `BORDFUL_SEED_SAMPLES=true` to `.env` and run `docker compose up -d web`. The app checks for samples on startup until it records a sync. The optional [Bordfeed timer](deploy.md#crons) can also fetch samples even when startup imports are off.
 
 Sample jobs use origin `bordfeed_sample`. They are `noindex`. They are left out of the sitemap, the RSS, Atom and JSON feeds, and JobPosting JSON-LD. They are never included in alert emails.
 
-The footer shows a "Jobs by Bordfeed" link while the board is in sample mode. You can hide that credit only when the connection state is `connected`.
+The footer only shows "Jobs by Bordfeed" when the board has a published, unexpired sample or imported job. An empty or manual-only board has no credit. You can hide that credit only when the connection state is `connected`.
 
 ## Connect in the admin
 
-Open `/admin`. The Connect Bordfeed card asks for:
+Open `/admin` and expand **Import jobs with Bordfeed (optional)**. The Connect Bordfeed card asks for:
 
 1. Your email and the board name.
 2. The 6-digit code Bordfeed emails you.

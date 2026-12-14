@@ -16,6 +16,7 @@
     "lint": "ultracite check",
     "lint:payload": "bun scripts/check-override-access.ts",
     "payload": "payload",
+    "setup": "node scripts/setup.ts",
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",

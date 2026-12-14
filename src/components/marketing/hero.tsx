@@ -7,7 +7,8 @@ import { marketingButton } from "@/components/marketing/button-styles";
 import { Container } from "./container";
 import { CopyAgentInstructions } from "./copy-agent-instructions";
 import { CursorIcon } from "./cursor-icon";
-import { HOME_HERO } from "./home-content";
+import { HOME_HERO, HOME_REASSURANCE } from "./home-content";
+import { DEPLOY_URL } from "./links";
 import { MarketingImage } from "./marketing-image";
 import { Section } from "./section";
 import { PhoneShot, ThemedImage } from "./shots";
@@ -59,25 +60,22 @@ export function Hero() {
             </a>{" "}
             {description}
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:gap-1.5">
-            <CopyAgentInstructions />
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-              <a
-                className={marketingButton("outline", "gap-1")}
-                data-testid="marketing-demo-link"
-                href="/jobs"
-              >
-                <CursorIcon />
-                {HOME_HERO.links.demo}
-              </a>{" "}
-              <Link
-                className="text-muted-foreground hover:text-foreground inline-flex min-h-8 items-center gap-1 text-[13px] leading-5 font-medium underline-offset-4 hover:underline"
-                href="/docs"
-              >
-                {HOME_HERO.links.docs}
-                <ChevronRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              className={marketingButton("default", "marketing-deploy")}
+              href={DEPLOY_URL}
+            >
+              {HOME_HERO.links.getStarted}
+            </a>{" "}
+            <a
+              className={marketingButton("outline", "gap-1")}
+              data-testid="marketing-demo-link"
+              href="/jobs"
+            >
+              <CursorIcon />
+              {HOME_HERO.links.demo}
+            </a>
+            <CopyAgentInstructions tertiary />
           </div>
           <a
             aria-label="Open the live demo board"
@@ -122,6 +120,24 @@ export function Hero() {
           name="mobileJob"
         />
       </div>
+      <Container className="pb-8">
+        {" "}
+        <ul
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          data-testid="hero-reassurance"
+        >
+          {HOME_REASSURANCE.items.map((item) => (
+            <li className="flex flex-col gap-0.5" key={item.title}>
+              <strong className="text-foreground text-[13px] leading-5 font-semibold">
+                {item.title}
+              </strong>{" "}
+              <span className="text-muted-foreground text-[13px] leading-5">
+                {item.body}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Container>
     </>
   );
 }

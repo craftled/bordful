@@ -5,6 +5,9 @@ import { changelogDateLabel, changelogEntries } from "./changelog-entries";
 test("changelog starts at 1.0.0 and names Airtable only on the legacy title", () => {
   expect(changelogEntries[0]?.version).toBe("1.0.0");
 
+  expect(new Set(changelogEntries.map((entry) => entry.version)).size).toBe(
+    changelogEntries.length
+  );
   for (const entry of changelogEntries) {
     const text = [
       entry.version,

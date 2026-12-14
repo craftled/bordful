@@ -8,7 +8,7 @@ import {
   toJobListItem,
   toSiteSettingsView,
 } from "./mappers";
-import { queryPublishedJobs } from "./queries";
+import { queryBordfeedConnectionPublic, queryPublishedJobs } from "./queries";
 
 test("isIndexable is false only for sample jobs", () => {
   expect(isIndexable({ origin: "manual" })).toBe(true);
@@ -102,6 +102,71 @@ test("sample attribution stays visible until the board is connected", () => {
   expect(toBordfeedConnectionPublic({ templateId: null }).templateId).toBe(
     "fully-remote"
   );
+});
+
+test("manual-only boards hide the credit even when disconnected", () => {
+  for (const state of ["sample", "awaiting_code", "error"] as const) {
+    expect(
+      toBordfeedConnectionPublic(
+        { showAttribution: true, state },
+        { hasBordfeedJobs: false }
+      ).showAttribution
+    ).toBe(false);
+  }
+});
+
+test("visible Bordfeed jobs preserve the connected credit rules", () => {
+  const opts = { hasBordfeedJobs: true };
+  expect(
+    toBordfeedConnectionPublic({ showAttribution: true, state: "sample" }, opts)
+      .showAttribution
+  ).toBe(true);
+  expect(
+    toBordfeedConnectionPublic(
+      { showAttribution: true, state: "connected" },
+      opts
+    ).showAttribution
+  ).toBe(true);
+  expect(
+    toBordfeedConnectionPublic(
+      { showAttribution: false, state: "connected" },
+      opts
+    ).showAttribution
+  ).toBe(false);
+  // Connected but opted out, and no Bordfeed jobs left: still hidden.
+  expect(
+    toBordfeedConnectionPublic(
+      { showAttribution: false, state: "connected" },
+      { hasBordfeedJobs: false }
+    ).showAttribution
+  ).toBe(false);
+});
+
+test("connection query checks for one visible Bordfeed job", async () => {
+  const findArgs: unknown[] = [];
+  const makePayload = (bordfeedCount: number) => ({
+    find: (args: unknown) => {
+      findArgs.push(args);
+      return { totalDocs: bordfeedCount };
+    },
+    findGlobal: () => ({ showAttribution: true, state: "sample" }),
+  });
+
+  const manualOnly = await queryBordfeedConnectionPublic(
+    makePayload(0) as unknown as Payload
+  );
+  expect(manualOnly.showAttribution).toBe(false);
+  expect(findArgs[0]).toMatchObject({
+    collection: "jobs",
+    draft: false,
+    limit: 1,
+    where: { origin: { in: ["bordfeed", "bordfeed_sample"] } },
+  });
+
+  const withSamples = await queryBordfeedConnectionPublic(
+    makePayload(1) as unknown as Payload
+  );
+  expect(withSamples.showAttribution).toBe(true);
 });
 
 test("empty site settings resolve to the documented defaults", () => {

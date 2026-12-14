@@ -44,7 +44,7 @@ function PhoneCta() {
             src="/marketing/logos/bordful.svg"
             width={15}
           />
-          {HOME_FINAL_CTA.links.deploy}
+          {HOME_FINAL_CTA.links.getStarted}
         </a>{" "}
         <a className={marketingButton("outline")} href="/jobs">
           <CursorIcon />
@@ -78,7 +78,7 @@ function DesktopCta() {
               src="/marketing/logos/bordful.svg"
               width={15}
             />
-            {HOME_FINAL_CTA.links.deploy}
+            {HOME_FINAL_CTA.links.getStarted}
           </a>{" "}
           <a
             className={marketingButton(

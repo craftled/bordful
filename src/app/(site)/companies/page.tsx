@@ -32,7 +32,8 @@ export default async function CompaniesPage() {
     };
   });
   const title = "Companies hiring";
-  const subtitle = `${rows.length} ${rows.length === 1 ? "company" : "companies"}, ${pool.length} open ${pool.length === 1 ? "role" : "roles"}.`;
+  const roles = rows.reduce((sum, row) => sum + row.count, 0);
+  const subtitle = `${rows.length} ${rows.length === 1 ? "company" : "companies"}, ${roles} open ${roles === 1 ? "role" : "roles"}.`;
 
   return (
     <BoardShell fullBleed>
@@ -49,7 +50,9 @@ export default async function CompaniesPage() {
           <>
             <PageTitle subtitle={subtitle}>{title}</PageTitle>
             <p className="text-muted-foreground">
-              No companies with open jobs.
+              {pool.length
+                ? "No company profiles are linked to the open jobs yet."
+                : "No companies with open jobs."}
             </p>
           </>
         )}

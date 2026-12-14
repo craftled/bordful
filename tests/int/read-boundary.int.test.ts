@@ -413,6 +413,7 @@ test("an editor cannot write bordfeed identity fields on manual rows", async () 
   await payload.update({
     collection: "jobs",
     data: {
+      applyUrl: "https://example.com/apply",
       bordfeedDescriptionHash: "h2",
       bordfeedJobId: "22222222-2222-4222-8222-222222222222",
     },
@@ -579,4 +580,50 @@ test("the job text index matches %, _ and \\ literally", async () => {
   expect(ids("a_b")).toEqual([String(backend.id)]);
   expect(ids("\\")).toEqual([String(analyst.id)]);
   expect(ids(String.raw`C:\data`)).toEqual([String(analyst.id)]);
+});
+
+test("staff can draft incomplete jobs and publish two roles with one new company", async () => {
+  const auth = {
+    collection: "jobs",
+    overrideAccess: false,
+    user: editorUser,
+    depth: 0,
+  } as const;
+  const data = {
+    companyName: "Orchard",
+    title: "Orchard designer",
+    slug: "orchard-designer",
+    origin: "manual",
+  } as const;
+  const draft = await payload.create({
+    ...auth,
+    data: { ...data, _status: "draft" },
+    draft: true,
+  });
+  await expect(
+    payload.update({ ...auth, id: draft.id, data: { _status: "published" } })
+  ).rejects.toMatchObject({
+    data: {
+      errors: expect.arrayContaining([
+        expect.objectContaining({ path: "description" }),
+        expect.objectContaining({ path: "applyUrl" }),
+      ]),
+    },
+  });
+  const complete = {
+    ...data,
+    _status: "published",
+    applyEmail: "jobs@example.com",
+    description: exampleDescription as NonNullable<Job["description"]>,
+  } as const;
+  const [first, second] = await Promise.all([
+    payload.update({ ...auth, id: draft.id, data: complete }),
+    payload.create({
+      ...auth,
+      data: { ...complete, slug: "orchard-editor", title: "Orchard editor" },
+    }),
+  ]);
+  expect(first.companySlug).toBe("orchard");
+  expect(second.company).toBe(first.company);
+  expect(first.company).toBeTruthy();
 });

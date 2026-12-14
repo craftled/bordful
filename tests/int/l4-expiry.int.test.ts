@@ -78,6 +78,7 @@ function createJob(data: {
   return payload.create({
     collection: "jobs",
     data: {
+      applyUrl: "https://example.com/apply",
       companyName: "Example Co",
       description: exampleDescription as NonNullable<Job["description"]>,
       ...data,

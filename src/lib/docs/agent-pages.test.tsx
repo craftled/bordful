@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { TAXONOMY_INDEX_PATH } from "@/components/board/taxonomy-tabs";
 import { LlmsTxtPointer } from "@/components/llms-txt-pointer";
+import { AdminPreview } from "@/components/marketing/admin-preview";
 import { AgentReadiness } from "@/components/marketing/agent-readiness";
 import { AlternativeView } from "@/components/marketing/alternatives/alternative-page";
 import { AlternativesHub } from "@/components/marketing/alternatives/alternatives-hub";
@@ -275,6 +276,7 @@ test("the home markdown matches the rendered sections", () => {
     render(<Statement />).container.innerHTML,
     render(<Walkthrough />).container.innerHTML,
     render(<Timeline />).container.innerHTML,
+    render(<AdminPreview />).container.innerHTML,
     render(<Bento />).container.innerHTML,
     render(<AgentReadiness />).container.innerHTML,
     render(<Faq />).container.innerHTML,

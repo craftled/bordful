@@ -94,7 +94,13 @@ export async function createJob(
   request: APIRequestContext,
   data: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
-  const response = await request.post("/api/jobs", { data });
+  const response = await request.post("/api/jobs", {
+    data: {
+      description: lexicalParagraph("Example role description."),
+      applyUrl: "https://example.com/apply",
+      ...data,
+    },
+  });
   return readBody(response);
 }
 

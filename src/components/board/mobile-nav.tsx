@@ -13,9 +13,11 @@ import type { NavItem } from "@/config/nav";
 const MD_BREAKPOINT_PX = 768;
 
 export function MobileNav({
+  bordfulLink = false,
   items,
   social,
 }: {
+  bordfulLink?: boolean;
   items: NavItem[];
   social: SocialProfiles;
 }) {
@@ -120,6 +122,18 @@ export function MobileNav({
       >
         <nav aria-label="Mobile" className="px-4 py-3">
           <ul className="flex flex-col">
+            {bordfulLink ? (
+              <li>
+                <Link
+                  className="text-muted-foreground hover:bg-muted hover:text-foreground block rounded-md px-2 py-2 text-[14px]"
+                  data-testid="back-to-bordful-mobile"
+                  href="/"
+                  onClick={close}
+                >
+                  ← Back to Bordful
+                </Link>
+              </li>
+            ) : null}
             {items.map((item) => {
               const active = isActiveItem(pathname, item);
               return (

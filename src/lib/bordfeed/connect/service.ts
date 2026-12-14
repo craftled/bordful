@@ -60,6 +60,7 @@ import { buildRegisterBody } from "./register-body";
 export interface ConnectDeps {
   client?: BordfeedClient;
   now?: () => Date;
+  samplesOnly?: boolean;
 }
 
 export interface ConnectStepResult {
@@ -680,6 +681,7 @@ export async function syncNow(
   const now = clock(deps);
   try {
     const summary = await runBordfeedSync(payload, {
+      samplesOnly: deps?.samplesOnly,
       client: deps?.client,
       now,
     });

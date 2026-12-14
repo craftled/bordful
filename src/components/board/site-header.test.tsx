@@ -262,3 +262,35 @@ test.each([
       .getAttribute("aria-current")
   ).toBe(current);
 });
+
+test("marketing demo shows Back to Bordful on desktop and in mobile menu", () => {
+  render(
+    <SiteHeader
+      bordfulMark
+      cta={null}
+      homeHref="/jobs"
+      logoUrl={null}
+      name="Bordful"
+      navItems={NAV}
+      social={SOCIAL}
+    />
+  );
+  const back = screen.getByTestId("back-to-bordful");
+  expect(back.getAttribute("href")).toBe("/");
+  expect(back.textContent).toContain("Back to Bordful");
+  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+  const mobile = screen.getByTestId("back-to-bordful-mobile");
+  expect(mobile.getAttribute("href")).toBe("/");
+  expect(
+    within(screen.getByRole("navigation", { name: "Mobile" })).getByTestId(
+      "back-to-bordful-mobile"
+    )
+  ).toBe(mobile);
+});
+
+test("custom installs without the Bordful mark get no Back to Bordful link", () => {
+  renderHeader(null);
+  expect(screen.queryByTestId("back-to-bordful")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+  expect(screen.queryByTestId("back-to-bordful-mobile")).toBeNull();
+});

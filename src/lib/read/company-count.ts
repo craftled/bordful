@@ -1,7 +1,7 @@
 import config from "@payload-config";
-import { unstable_cache } from "next/cache";
 import type { Payload } from "payload";
 import { getPayload } from "payload";
+import { cachedRead } from "@/lib/read/cache";
 
 import { READ_TAGS } from "./tags";
 
@@ -36,14 +36,9 @@ export function getCompanyJobCount(
     return queryCompanyJobCount(payload, companySlug, includeSamples);
   };
 
-  // Same rule as the other reads: never cache the build machine's database.
-  if (process.env.NEXT_PHASE === "phase-production-build") {
-    return load();
-  }
-
-  return unstable_cache(
+  return cachedRead(
     load,
     ["getCompanyJobCount", companySlug, includeSamples ? "samples" : "live"],
-    { revalidate: 300, tags: [READ_TAGS.jobs] }
-  )();
+    [READ_TAGS.jobs]
+  );
 }

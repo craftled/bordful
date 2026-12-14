@@ -47,8 +47,8 @@ test("the responsive stack presents all eight technologies once", () => {
 test("final CTA has a phone close and the desktop band", () => {
   render(<FinalCta />);
 
-  expect(
-    screen.getAllByRole("link", { name: "Self-host Bordful" })
-  ).toHaveLength(2);
+  const getStarted = screen.getAllByRole("link", { name: "Get started" });
+  expect(getStarted).toHaveLength(2);
+  expect(getStarted[0]?.getAttribute("href")).toBe("/docs/deploy");
   expect(screen.getByRole("link", { name: STAR_LINK })).toBeTruthy();
 });

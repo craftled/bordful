@@ -187,3 +187,8 @@ test("chips are left out when there are no facets", () => {
   expect(screen.queryByTestId("filter-clear")).toBeNull();
   expect(screen.queryByRole("button", { name: "Filters" })).toBeNull();
 });
+
+test("phone filter row is the scroll-cue scroller", () => {
+  render(withFacets(""));
+  expect(screen.getByTestId("board-filter-scroll-row")).toBeTruthy();
+});

@@ -1,8 +1,9 @@
 import { Banner } from "@payloadcms/ui";
 import type { ServerProps } from "payload";
 import type { JSX } from "react";
-
 import { hasRole } from "@/access/roles";
+import { isMarketingEnabled } from "@/config/flags";
+import { boardHomePath } from "@/config/nav";
 import { connectAdminDenial } from "@/lib/bordfeed/connect/admin";
 import { registrationIsExpired } from "@/lib/bordfeed/connection-machine";
 import { readConnection } from "@/lib/bordfeed/connection-store";
@@ -11,6 +12,7 @@ import { querySiteSettings } from "@/lib/read/queries";
 import styles from "./connect-card.module.css";
 import type { ConnectCardView } from "./connect-card-client";
 import { ConnectCardClient } from "./connect-card-client";
+import { Welcome } from "./welcome";
 
 function emailOf(user: NonNullable<ServerProps["user"]>): string {
   if ("email" in user && typeof user.email === "string") {
@@ -62,7 +64,7 @@ export async function BordfeedConnectCard({
     );
   }
 
-  const [settings, imported, limits] = await Promise.all([
+  const [settings, imported, limits, live] = await Promise.all([
     querySiteSettings(payload),
     payload.count({
       collection: "jobs",
@@ -70,6 +72,7 @@ export async function BordfeedConnectCard({
       where: { origin: { equals: "bordfeed" } },
     }),
     readSyncLimits(payload),
+    payload.count({ collection: "jobs", overrideAccess: false }),
   ]);
   const view: ConnectCardView = {
     boardName: settings.name,
@@ -85,5 +88,24 @@ export async function BordfeedConnectCard({
     state: record.state,
   };
 
-  return <ConnectCardClient view={view} />;
+  const card = <ConnectCardClient view={view} />;
+  if (record.state !== "sample") {
+    return card;
+  }
+  return (
+    <>
+      <Welcome
+        branded={Boolean(settings.logoUrl)}
+        canSample={!record.lastSyncAt}
+        home={boardHomePath(isMarketingEnabled())}
+        named={settings.name !== "Job Board"}
+        published={live.totalDocs > 0}
+        submissions={settings.postJob.enabled}
+      />
+      <details className={styles.integration}>
+        <summary>Import jobs with Bordfeed (optional)</summary>
+        {card}
+      </details>
+    </>
+  );
 }

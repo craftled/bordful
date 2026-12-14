@@ -68,6 +68,7 @@ test.describe("E6 bordfeed-connect", { tag: ["@E6"] }, () => {
     const card = page.getByTestId("bordfeed-connect-card");
     await expect(card).toHaveAttribute("data-state", "sample");
 
+    await page.getByText("Import jobs with Bordfeed (optional)").click();
     await page.getByTestId("bordfeed-email").fill("limited@example.com");
     await page.getByTestId("bordfeed-board-name").fill("Example Board");
     await page.getByTestId("bordfeed-register-submit").click();

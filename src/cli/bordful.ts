@@ -351,6 +351,9 @@ export const bordfulCommand = defineCLICommand({
       const result = await syncNow(payload);
       const record = await readConnection(payload);
       const lines = [result.message, ...statusLines(record)];
+      if (result.summary && result.summary.pages > 0) {
+        lines.push(REFRESH_LINE);
+      }
       return finish(
         isJSON,
         result.state === "error" ? 1 : 0,
