@@ -1,3 +1,4 @@
+import * as aliases from "./20261215_093400_browse_aliases";
 import * as browse from "./20261214_203000_browse";
 import * as migration_20261023_084704_initial from './20261023_084704_initial';
 import * as migration_20261103_014022_sync_budget from './20261103_014022_sync_budget';
@@ -80,4 +81,5 @@ export const migrations = [
   {up: migration_20261214_190000_board_discovery.up, down: migration_20261214_190000_board_discovery.down, name: '20261214_190000_board_discovery'},
   {up: syncCompanies.up, down: syncCompanies.down, name: '20261214_200000_sync_companies'},
   {up:browse.up,down:browse.down,name:"20261214_203000_browse"},
+  {up:aliases.up,down:aliases.down,name:"20261215_093400_browse_aliases"},
 ];

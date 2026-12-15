@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "bench": "bash scripts/bench/run.sh",
     "bordful": "payload bordful",
     "bordful:upgrade": "bun scripts/upgrade.ts",
     "build": "next build",

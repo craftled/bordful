@@ -53,26 +53,38 @@ function directory(groups: BrowseGroup[], page: number) {
   };
 }
 
+async function findGroup(kind: string, slug: string) {
+  // Catch-all params can carry encoded segments on a production server.
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(slug);
+  } catch {
+    notFound();
+  }
+  if (!decoded || decoded.includes("\0")) {
+    notFound();
+  }
+  const groups = await getBrowseGroups(kind, decoded);
+  return groups.find(
+    (g) =>
+      g.kind === kind &&
+      (g.slug === slug || encodeURIComponent(g.slug) === slug)
+  );
+}
+
 const resolvePage = cache(async (params: Props["params"]) => {
   const { path = [] } = await params;
-  const groups = await getBrowseGroups();
-  if (!path.length) {
-    return directory(groups, 1);
+  if (!path[0]) {
+    return directory(await getBrowseGroups(), 1);
   }
   if (path[0] === "page") {
     const current = parsePathPage(path[1] ?? "");
     if (path.length !== 2 || !current || current === 1) {
       notFound();
     }
-    return directory(groups, current);
+    return directory(await getBrowseGroups(), current);
   }
-  // Catch-all params can carry encoded segments on a production server.
-  const slug = path[1] ?? "";
-  const group = groups.find(
-    (g) =>
-      g.kind === path[0] &&
-      (g.slug === slug || encodeURIComponent(g.slug) === slug)
-  );
+  const group = await findGroup(path[0], path[1] ?? "");
   const paginated = path.length === 4 && path[2] === "page";
   if (path.length !== 2 && !paginated) {
     notFound();

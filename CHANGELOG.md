@@ -11,6 +11,8 @@ We republished [v1.0.0](https://github.com/craftled/bordful/releases/tag/v1.0.0)
 
 ### In development
 
+- Browse pages now look up a single group by its URL and count each job once across spelling variants. Searches for uncommon skills use indexed matches.
+
 - Search, filters and pagination now reach all live jobs. Larger boards use PostgreSQL indexes and cursor links. Filtered searches show a lower bound until the last page. Review the [database upgrade steps](UPGRADING.md#within-1x) before deploying.
 - Saved jobs load by slug, company pages paginate, and alerts scan the full delivery window in batches.
 
