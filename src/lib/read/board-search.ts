@@ -115,7 +115,11 @@ function signature(q: BoardQuery, archive: Archive | undefined, id: number) {
     .digest("base64url")
     .slice(0, 22);
 }
-const columns = sql`j.id,j.published_at as published,j.slug,${hi} as salary`;
+// Keep chronological lookups covered by board_hit_idx. Computing the currency
+// fallback here would fetch the full job row for every skill candidate.
+function columns(q: BoardQuery) {
+  return sql`j.id,j.published_at as published,j.slug,${q.sort === "salary" ? hi : sql`null::numeric`} as salary`;
+}
 async function pivot(q: BoardQuery, archive?: Archive, after?: string) {
   if (typeof after !== "string" || q.page < 2) {
     return;
@@ -128,7 +132,7 @@ async function pivot(q: BoardQuery, archive?: Archive, after?: string) {
     return;
   }
   const [hit] = await rows<Hit>(
-    sql`select ${columns} from jobs j where j.id=${id} and ${visible}`
+    sql`select ${columns(q)} from jobs j where j.id=${id} and ${visible}`
   );
   return hit;
 }
@@ -189,7 +193,7 @@ async function textHits(
   if (offset + limit <= 256) {
     const pattern = patternFor(q);
     const recent =
-      await rows<Hit>(sql`select ${columns} from (select * from jobs j where ${prefix} order by ${order(q)} limit 512) j
+      await rows<Hit>(sql`select ${columns(q)} from (select * from jobs j where ${prefix} order by ${order(q)} limit 512) j
  where ${where} and (board_text(j.title,j.company_name,j.location_display,j.remote_region,j.summary) like ${pattern}
  or exists(select 1 from jobs_skills s where s._parent_id=j.id and lower(s.value) like ${pattern}))
  order by ${order(q)} limit ${limit} offset ${offset}`);
@@ -204,33 +208,39 @@ async function textHits(
 async function skillClause(q: BoardQuery) {
   const pattern = patternFor(q);
   const fallback = sql`j.id in (select _parent_id from jobs_skills where lower(value) like ${pattern})`;
-  const matches = await rows<{ label: string | null }>(sql`
-  select null::text as label where exists(select 1 from jobs j where j.origin='bordfeed_sample' and ${visible})
-  union all (select distinct label from browse_counts where kind='skill' and lower(label) like ${pattern} limit 65)`);
+  const matches = await rows<{ label: string | null; n: string }>(sql`
+  select null::text as label,0 as n where exists(select 1 from jobs j where j.origin='bordfeed_sample' and ${visible})
+  union all (select label,sum(amount) from browse_counts where kind='skill' and expires>now() and lower(label) like ${pattern} group by label limit 65)`);
   if (
     matches.length > 64 ||
     matches.some(({ label }) => !label || Buffer.byteLength(label) > 1024)
   ) {
-    return fallback;
+    return { term: fallback, sparse: false };
   }
   const labels = matches.flatMap(({ label }) => label ?? []);
-  return labels.length
+  const term = labels.length
     ? sql`j.id in (select _parent_id from jobs_skills where octet_length(value)<=1024 and value collate "C" in (${choices(labels)}))`
     : sql`false`;
+  // A bound on live candidates, not a result cap. Avoid scanning the date
+  // index looking for a full page of a rare (or heavily filtered) skill.
+  return {
+    term,
+    sparse: matches.reduce((n, m) => n + Number(m.n), 0) <= 10_000,
+  };
 }
 function searchPage(
   q: BoardQuery,
   where: Statement,
   offset: number,
   limit: number,
-  skills: Statement
+  skills: { term: Statement; sparse: boolean }
 ) {
   const pattern = patternFor(q);
   // Separate branches let a rare term use both trigram indexes and a common
   // one stop after a page in chronological order. UNION removes duplicates.
   const branch = (
     term: Statement
-  ) => sql`(select ${columns} from jobs j where ${where} and ${term}
+  ) => sql`(select ${columns(q)} from jobs j where ${where} and ${term}
    order by ${order(q)} limit ${limit + offset})`;
   const text = sql`board_text(j.title,j.company_name,j.location_display,j.remote_region,j.summary) like ${pattern}`;
 
@@ -238,12 +248,15 @@ function searchPage(
   // for a skill whose text branch has no matches. OFFSET 0 isolates that
   // branch from the outer LIMIT so it can use the trigram index. Keep the
   // ordered plan available for deep pages and short terms.
+  const byMatches = (condition: Statement) =>
+    sql`(select * from (select ${columns(q)} from jobs j where ${where} and ${condition} offset 0) hits
+        order by ${order(q, true)} limit ${limit + offset})`;
   const textPage =
-    offset + limit <= 256 && q.q.length >= 3
-      ? sql`(select * from (select ${columns} from jobs j where ${where} and ${text} offset 0) text_hits
-        order by ${order(q, true)} limit ${limit + offset})`
-      : branch(text);
-  return sql`select * from (${textPage} union ${branch(skills)}) hits order by ${order(q, true)} limit ${limit} offset ${offset}`;
+    offset + limit <= 256 && q.q.length >= 3 ? byMatches(text) : branch(text);
+  const skillPage = skills.sparse
+    ? byMatches(skills.term)
+    : branch(skills.term);
+  return sql`select * from (${textPage} union ${skillPage}) hits order by ${order(q, true)} limit ${limit} offset ${offset}`;
 }
 // A direct link near the end should read from the nearer end of the
 // ordered index. Reverse every tie breaker, then restore display order.
@@ -267,12 +280,12 @@ async function orderedPage(
     const take = Math.min(limit, total - offset);
     const skip = total - offset - take;
     const results = await rows<Hit>(
-      sql`select ${columns} from jobs j where ${where} order by ${reverseOrder(q)} limit ${take} offset ${skip}`
+      sql`select ${columns(q)} from jobs j where ${where} order by ${reverseOrder(q)} limit ${take} offset ${skip}`
     );
     return results.reverse();
   }
   return rows<Hit>(
-    sql`select ${columns} from jobs j where ${where} order by ${order(q)} limit ${limit} offset ${offset}`
+    sql`select ${columns(q)} from jobs j where ${where} order by ${order(q)} limit ${limit} offset ${offset}`
   );
 }
 type Summary = Awaited<ReturnType<typeof boardSummary>>;

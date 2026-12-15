@@ -87,7 +87,7 @@ Open `http://localhost:3000/admin` and create the first admin. That user gets th
 
 Run `bun run check` for typechecking, lint, unit tests and the Payload access check. If you have no local `PAYLOAD_SECRET`, use `PAYLOAD_SECRET=$(openssl rand -hex 32) bun run check` for this command only. The database and browser suites run separately. Use disposable databases only. Integration tests reset the schema.
 
-CI runs four integration workers with separate PostgreSQL databases. Local `bun run test:int` uses one database by default. Set `DATABASE_URL_TEST` to a disposable database ending in `_int` or `_test`. The [workflow](.github/workflows/ci.yml) also builds once and runs accessibility tests and the remaining browser flows on separate copies of the migrated board. The large Disconnect benchmark is [opt-in](docs/bordfeed.md#disconnect-performance).
+CI runs four integration workers with separate PostgreSQL databases. Local `bun run test:int` uses one database by default. Set `DATABASE_URL_TEST` to a disposable database ending in `_int` or `_test`. The [workflow](.github/workflows/ci.yml) also builds once and runs accessibility tests and the remaining browser flows on separate copies of the migrated board. Run [the discovery benchmark](scripts/bench/README.md) with `bun run bench` to test search, browsing and a simulated feed import in a disposable local database. The large Disconnect benchmark is [opt-in](docs/bordfeed.md#disconnect-performance).
 
 ## Customizing your board
 
