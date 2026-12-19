@@ -1,8 +1,7 @@
 import type { SiteSettingsView } from "@/lib/read/types";
 
 export type AlertsReadiness =
-  | { ready: true }
-  | { ready: false; reason: string };
+  { ready: true } | { ready: false; reason: string };
 
 export function alertsReady(
   settings: SiteSettingsView,

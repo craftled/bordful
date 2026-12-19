@@ -83,8 +83,7 @@ export const FEED_PAGE_MAX = 100;
 // before any charge. An active job the workspace already received is free;
 // `charged` is what Bordfeed billed for this lookup (null when not reported).
 export type JobCheck =
-  | { charged: number | null; status: "active" }
-  | { status: "gone" };
+  { charged: number | null; status: "active" } | { status: "gone" };
 
 const jobCheckSchema = z.object({
   jobs_charged: z.number().int().min(0).nullable().optional(),
