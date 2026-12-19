@@ -144,6 +144,7 @@ function useSearchHotkey(enabled: boolean) {
     }
     function onKeyDown(event: KeyboardEvent) {
       if (
+        typeof event.key !== "string" ||
         event.key.toLowerCase() !== "k" ||
         !(event.metaKey || event.ctrlKey) ||
         event.altKey ||
