@@ -30,8 +30,7 @@ export type ConnectionEvent =
   | { show: boolean; type: "attribution_set" };
 
 export type ConnectionResult =
-  | { next: ConnectionRecord; ok: true }
-  | { ok: false; reason: string };
+  { next: ConnectionRecord; ok: true } | { ok: false; reason: string };
 
 function reject(reason: string): ConnectionResult {
   return { ok: false, reason };

@@ -20,10 +20,7 @@ export interface SafeError {
 }
 
 export type BordfeedConnectionState =
-  | "awaiting_code"
-  | "connected"
-  | "error"
-  | "sample";
+  "awaiting_code" | "connected" | "error" | "sample";
 
 export interface BordfeedTemplate {
   category: string;
