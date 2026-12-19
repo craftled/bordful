@@ -38,6 +38,10 @@ export function MarketingHotkeys() {
         return;
       }
 
+      if (typeof event.key !== "string") {
+        return;
+      }
+
       const url = HOTKEYS[event.key.toLowerCase()];
       if (url) {
         event.preventDefault();

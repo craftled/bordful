@@ -132,6 +132,14 @@ test("Cmd-click and narrow screens keep the real link", () => {
   expect(screen.queryByTestId("job-preview")).toBeNull();
 });
 
+test("ignores a keydown event without a key", () => {
+  renderBoard();
+  const event = new KeyboardEvent("keydown", { bubbles: true });
+  Object.defineProperty(event, "key", { value: undefined });
+  expect(() => document.dispatchEvent(event)).not.toThrow();
+  expect(event.defaultPrevented).toBe(false);
+});
+
 test("J moves the preview, S saves and Escape closes", () => {
   renderBoard();
   const [link] = screen.getAllByTestId("job-row-link");

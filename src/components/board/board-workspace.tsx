@@ -240,6 +240,9 @@ export function BoardWorkspace({
       ) {
         return;
       }
+      if (typeof event.key !== "string") {
+        return;
+      }
       const handled = handleBoardKey(event.key.toLowerCase(), {
         close,
         container: listRef.current,
