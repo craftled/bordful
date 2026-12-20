@@ -5,7 +5,7 @@
 | Version                 | Supported           |
 | ----------------------- | ------------------- |
 | 1.0.x                   | Supported           |
-| 0.2.x (airtable branch) | Security fixes only |
+| 0.2.x (airtable branch) | Unsupported         |
 
 ## Reporting a Vulnerability
 

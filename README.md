@@ -24,11 +24,11 @@ You need Git, OpenSSL and Docker with the Compose plugin. Check that Docker is r
 
 Open [the admin](http://localhost:3000/admin) **before making the site public**. Create your first user, then choose **Publish your first job**. Enter the title and company name. In **Description & apply**, add a description and either an application URL or email. Publish and select **View board**. The [board](http://localhost:3000/) starts empty. [Bordfeed](https://bordfeed.com/?ref=bordful&utm_source=bordful&utm_medium=readme) is optional. You can [try sample jobs](docs/bordfeed.md#sample-mode) without an account.
 
-Keep `bordful/.env` private. See [Deploy](docs/deploy.md) for restarts, remote access, HTTPS and the expiry schedule.
+Keep `bordful/.env` private. Compose publishes the app at `127.0.0.1:3000` by default. Set `APP_PORT` in `.env` to change the host port. Compose starts the app and database but does not schedule expiry, alerts or Bordfeed sync. Before going public, configure HTTPS and backups and schedule expiry. See [Deploy](docs/deploy.md) for restarts, remote access, proxy requirements, timers and the full environment-variable list.
 
 ## Features
 
-- A board with search, filters, and taxonomy archives. Visit `/browse` for skills, USD salary bands and companies hiring by category
+- A board with search, filters, and taxonomy archives. Search matches titles, company names, locations, remote regions, summaries and skills. Visit `/browse` for skills, USD salary bands and companies hiring by category. Each group counts a job once across spelling variants
 - Job and company pages, with JobPosting JSON-LD on eligible job pages
 - Saved and applied jobs, kept in the visitor's browser (`/saved`, not indexed)
 - RSS 2.0, Atom 1.0 and JSON Feed
@@ -40,7 +40,7 @@ Keep `bordful/.env` private. See [Deploy](docs/deploy.md) for restarts, remote a
 - Import blocklist for Bordfeed jobs
 - Light and dark themes, with a header toggle
 - Theme colors, fonts, radius, and logo in admin settings
-- An update notice in the admin, and `bun run bordful:upgrade` to merge upstream changes
+- An update notice in the admin, and `bun run bordful:upgrade` to merge upstream changes.
 - Company logos from Logo.dev for companies with no uploaded logo
 - `bun run bordful reset-password` for a lost admin password
 - Nonce-based CSP and security headers
@@ -78,7 +78,7 @@ Open `http://localhost:3000/admin` and create the first admin. That user gets th
 - Payload 4 is still a beta upstream. Bordful pins it and bumps it by hand.
 - There are no admin password reset emails. See [Deploy](docs/deploy.md#admin-sign-in).
 - Production migrations run on the first database connection. Back up PostgreSQL and uploads before switching versions. Read the [rollback notes](UPGRADING.md#within-1x).
-- The admin checks for newer version numbers. If you installed 1.0.0 in November, follow the [upgrade guide](UPGRADING.md#within-1x) manually. The November and December 1.0.0 archives shared a version.
+- The admin checks for newer version numbers. Earlier 1.0.0 installations receive no notice for the [December 19 archive](UPGRADING.md#within-1x).
 - A new board's first sync can bring jobs from the last hour with only the employer name, because Bordfeed links companies after a job arrives. The sync joins a later job from the same employer to that company, but it does not fetch a job that is already on the board again, so a name-only company keeps its bare record until Bordfeed sends one of that employer's jobs again.
 - A third-party script needs `next/script`: current browsers ignore `csp.extraScriptOrigins` because of `'strict-dynamic'`. There is no option to allow images or iframes from other hosts. See [Configuration](docs/configuration.md#bordfulconfigts).
 - Disconnect removes imported jobs, including drafts, and keeps companies. [Local benchmarks](docs/bordfeed.md#disconnect-performance) cover 3,000 and 10,000 jobs. Large boards should test their own database and hosting time limits.
@@ -95,7 +95,7 @@ Keep your changes in admin settings, `bordful.config.ts`, and `src/custom/**`. S
 
 ## Upgrading
 
-Bordful 1.0 is a rebuild on Payload 4. The Airtable edition (0.x, latest 0.2.0) lives on the [airtable branch](https://github.com/craftled/bordful/tree/airtable).
+Bordful 1.0 is a rebuild on Payload 4. The [Airtable edition](https://github.com/craftled/bordful/releases/tag/v0.2.0) is unsupported. Moving from 0.x requires a fresh installation.
 
 The [v1.0.0 release](https://github.com/craftled/bordful/releases/tag/v1.0.0) includes Docker Compose. If you installed the [November snapshot](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f), [move media and scheduling](UPGRADING.md#moving-to-local-storage) before switching.
 
