@@ -35,6 +35,13 @@ test("changelog starts at 1.0.0 and names Airtable only on the legacy title", ()
     throw new Error("changelog is missing the current or legacy entry");
   }
 
-  expect(changelogDateLabel(current)).toBe("December 14, 2026");
+  expect(changelogDateLabel(current)).toBe("December 19, 2026");
+  expect(current.link?.href).toBe(
+    "https://github.com/craftled/bordful/releases/tag/v1.0.0"
+  );
+  expect(current.paragraphs.join(" ")).toContain("search all live jobs");
   expect(changelogDateLabel(legacy)).toBe("Legacy");
+  expect(legacy.link?.href).toBe(
+    "https://github.com/craftled/bordful/releases/tag/v0.2.0"
+  );
 });

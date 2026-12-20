@@ -4,7 +4,7 @@
 
 There is no in-place upgrade. 1.0 is a new app: Payload 4 and Postgres, not Airtable.
 
-Stay on the [airtable branch](https://github.com/craftled/bordful/tree/airtable), or deploy 1.0 fresh and re-enter jobs. See [Deploy](docs/deploy.md).
+The [airtable branch](https://github.com/craftled/bordful/tree/airtable) preserves the unsupported 0.2.0 source. Deploy 1.0 fresh and re-enter jobs. See [Deploy](docs/deploy.md).
 
 ## Within 1.x
 
@@ -12,7 +12,7 @@ Back up Postgres before the first production connection. Check the [one-way Payl
 
 **Full-board search.** Migration `20261214_190000_board_discovery` needs PostgreSQL's `pg_trgm` extension. If the migration role cannot install extensions, have the database administrator enable it first. Allow space for new indexes and temporary files. Rehearse on a copy of the database to estimate the maintenance window. Index creation blocks writes to the affected tables. Pause imports and writes, run `bun run payload migrate` once with the new code, then start the app replicas. Verify that search finds a known older listing. The previous app can run with these additional indexes and counters in place. The down migration removes the search objects and leaves the shared extension installed.
 
-**Browse aliases.** Migration `20261215_093400_browse_aliases` uses PostgreSQL 17 with UTF-8 and the ICU `unicode` collation. It accounts for multiple spellings of a skill or category on one job, including jobs already in the database. It locks the jobs, skills and categories tables against writes during backfill. Use the same write pause as above. Verify a known mixed-case skill on `/browse` after migrating. The previous application ignores the extra counters. Roll back the application before removing them.
+**Browse aliases.** Migration `20261215_093400_browse_aliases` uses PostgreSQL 17 with UTF-8 and the ICU `unicode` collation. It accounts for multiple spellings of a skill or category that normalize to the same `/browse` URL, including repeated variants on one job and existing rows. It locks the jobs, skills and categories tables against writes during backfill. Use the same write pause as above. Verify a known aliased skill or category on `/browse` after migrating. The previous application ignores the extra counters. Roll back the application before removing them.
 
 **Rollback across the alert timestamp removal.** Back up the database before applying `20261212_183700_remove_last_sent_at`. An older build whose subscriber collection still declares `lastSentAt` can start successfully but fail when it reads subscribers. Prefer a build that omits that field. If you must return to the older mapping, stop writes and reverse the removal migration in isolation first. Its down migration restores a nullable column. Recover any required historical values from the backup. Verify a subscriber list query before resuming alerts.
 
@@ -138,9 +138,9 @@ If you have not deployed yet and you plan to pull upgrades, fork `craftled/bordf
 
 Redeploy with the existing database and media volume.
 
-The admin update notice links here. It appears when GitHub has a newer release than the `version` in this board's `package.json`. Drafts and prereleases (such as `v1.1.0-beta.1`) are skipped, unless the board itself runs a prerelease. The notice follows release tags, while `bun run bordful:upgrade` always merges `main`, so the command can bring in changes that no release announces yet.
+The admin update notice links here. It appears when GitHub has a newer release than the `version` in this board's `package.json`. Drafts are always skipped. Only boards already running a prerelease see newer prereleases. The notice follows release tags, while `bun run bordful:upgrade` always merges `main`, so the command can bring in changes that no release announces yet.
 
-We republished `v1.0.0` on December 14, 2026. The [November 3 source](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f) has the same version, so those boards receive no update notice. The archive checksums changed. If you pinned the original tag locally, check which commit you have with `git rev-parse v1.0.0`. The original starts with `c0c3060`. Follow [Within 1.x](#within-1x) before updating.
+The December 19, 2026 [v1.0.0 archive](https://github.com/craftled/bordful/releases/tag/v1.0.0) points to `6012409`. The [November 3 source](https://github.com/craftled/bordful/tree/c0c306057dffa964c64fcafbd6a0bd2f5c72369f) (`c0c3060`) and December 14 archive (`c78a347`) have the same version but different checksums. Neither receives an update notice. Compare `git rev-parse --short HEAD` with the release commit. A local tag can still point to an older archive. Follow [Within 1.x](#within-1x) before updating.
 
 ## Self-hosting
 
