@@ -2,10 +2,10 @@
 
 ## Supported Versions
 
-| Version                 | Supported           |
-| ----------------------- | ------------------- |
-| 1.0.x                   | Supported           |
-| 0.2.x (airtable branch) | Unsupported         |
+| Version                 | Supported   |
+| ----------------------- | ----------- |
+| 1.0.x                   | Supported   |
+| 0.2.x (airtable branch) | Unsupported |
 
 ## Reporting a Vulnerability
 
